@@ -3,36 +3,117 @@
 // GUID: 8AEE2B8E-D928-4E89-ADCF-477C8FB3F580
 // DATE: 23\10\2026
 // DIR: CAL\RE\RE_CAL_Float.c
+/*********************************************************************
+ *                  Flowcode CAL Float File
+ *
+ * File: RE_CAL_Float.c
+ *
+ * (c) 2016 Matrix TSL
+ * http://www.matrixtsl.com
+ *
+ * Software License Agreement
+ *
+ * The software supplied herewith by Matrix TSL (the
+ * “Company”) for its Flowcode graphical programming language is
+ * intended and supplied to you, the Company’s customer, for use
+ * solely and exclusively on the Company's products. The software
+ * is owned by the Company, and is protected under applicable
+ * copyright laws. All rights are reserved. Any use in violation
+ * of the foregoing restrictions may subject the user to criminal
+ * sanctions under applicable laws, as well as to civil liability
+ * for the breach of the terms and conditions of this licence.
+ *
+ * THIS SOFTWARE IS PROVIDED IN AN “AS IS” CONDITION. NO WARRANTIES,
+ * WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING, BUT NOT LIMITED
+ * TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+ * PARTICULAR PURPOSE APPLY TO THIS SOFTWARE. THE COMPANY SHALL NOT,
+ * IN ANY CIRCUMSTANCES, BE LIABLE FOR SPECIAL, INCIDENTAL OR
+ * CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * Changelog:
+ *
+ *  date  | by | description
+ * -------+----+-----------------------------------------------------
+ * 060911 | BR | Created
+ * 020312 | BR | Updated to v5.1 CAL Schema
+ */
 
-/* Flowcode CAL Float - Renesas RA (ARM Cortex-M4 with FPU, identical to STARM) */
+//Float functions to allow PIC imports to work correctly
+#define flt_add(a, b) ((a) + (b))			  	// Binary arithmetic
+#define flt_sub(a, b) ((a) - (b))
+#define flt_mul(a, b) ((a) * (b))
+#define flt_div(a, b) ((a) / (b))
+#define flt_rem(a, b) (fmod((a), (b)))
 
-#include <math.h>
+#define flt_neg(a) (-(a))					  	//Unary arithmetic
 
-typedef float MX_FLOAT;
-typedef unsigned char MX_UINT8;
-typedef signed int MX_SINT32;
+#define flt_eq(a, b) ((a) == (b))			  	//Comparisons
+#define flt_ne(a, b) ((a) != (b))
+#define flt_ge(a, b) ((a) >= (b))
+#define flt_gt(a, b) ((a) > (b))
+#define flt_le(a, b) ((a) <= (b))
+#define flt_lt(a, b) ((a) < (b))
 
-MX_FLOAT FC_CAL_Float_Add_(MX_FLOAT A, MX_FLOAT B)      { return A + B; }
-MX_FLOAT FC_CAL_Float_Sub_(MX_FLOAT A, MX_FLOAT B)      { return A - B; }
-MX_FLOAT FC_CAL_Float_Mul_(MX_FLOAT A, MX_FLOAT B)      { return A * B; }
-MX_FLOAT FC_CAL_Float_Div_(MX_FLOAT A, MX_FLOAT B)      { return (B != 0.0f) ? A / B : 0.0f; }
-MX_FLOAT FC_CAL_Float_Abs_(MX_FLOAT A)                  { return fabsf(A); }
-MX_FLOAT FC_CAL_Float_Sqrt_(MX_FLOAT A)                 { return sqrtf(A); }
-MX_FLOAT FC_CAL_Float_Sin_(MX_FLOAT A)                  { return sinf(A); }
-MX_FLOAT FC_CAL_Float_Cos_(MX_FLOAT A)                  { return cosf(A); }
-MX_FLOAT FC_CAL_Float_Tan_(MX_FLOAT A)                  { return tanf(A); }
-MX_FLOAT FC_CAL_Float_Asin_(MX_FLOAT A)                 { return asinf(A); }
-MX_FLOAT FC_CAL_Float_Acos_(MX_FLOAT A)                 { return acosf(A); }
-MX_FLOAT FC_CAL_Float_Atan_(MX_FLOAT A)                 { return atanf(A); }
-MX_FLOAT FC_CAL_Float_Atan2_(MX_FLOAT Y, MX_FLOAT X)   { return atan2f(Y, X); }
-MX_FLOAT FC_CAL_Float_Log_(MX_FLOAT A)                  { return logf(A); }
-MX_FLOAT FC_CAL_Float_Log10_(MX_FLOAT A)                { return log10f(A); }
-MX_FLOAT FC_CAL_Float_Exp_(MX_FLOAT A)                  { return expf(A); }
-MX_FLOAT FC_CAL_Float_Pow_(MX_FLOAT A, MX_FLOAT B)      { return powf(A, B); }
-MX_FLOAT FC_CAL_Float_Floor_(MX_FLOAT A)                { return floorf(A); }
-MX_FLOAT FC_CAL_Float_Ceil_(MX_FLOAT A)                 { return ceilf(A); }
-MX_SINT32 FC_CAL_Float_ToInt_(MX_FLOAT A)               { return (MX_SINT32)A; }
-MX_FLOAT FC_CAL_Float_FromInt_(MX_SINT32 A)             { return (MX_FLOAT)A; }
-MX_UINT8 FC_CAL_Float_Greater_(MX_FLOAT A, MX_FLOAT B)  { return (A > B) ? 1U : 0U; }
-MX_UINT8 FC_CAL_Float_Less_(MX_FLOAT A, MX_FLOAT B)     { return (A < B) ? 1U : 0U; }
-MX_UINT8 FC_CAL_Float_Equal_(MX_FLOAT A, MX_FLOAT B)    { return (A == B) ? 1U : 0U; }
+#define flt_toi(a)   ((long)(a))			  	//Assignment
+#define flt_fromi(a) ((float)(a))
+
+// Rounding functions - nearest, down, up
+#define flt_round(f) ((long)(((f)>=0.0)?(f)+0.5:(f)-0.5))
+#define flt_floor(f) ((long)(f))
+#define flt_ceil(f)  ((long)(f) + 1)
+
+//char isinf(float f);
+unsigned int float32_is_signaling_nan(float f);
+
+#define float32_sqrt(A)	sqrt(A)
+
+//Workaround to support missing fround function
+#define fround(a, b)  (flt_div(flt_round(flt_mul(a,pow(10,b))),pow(10,b)))
+
+
+//Mapping functions to convert one range to another
+MX_SINT32 MX_Map(MX_SINT32 x, MX_SINT32 in_min, MX_SINT32 in_max, MX_SINT32 out_min, MX_SINT32 out_max);
+MX_FLOAT MX_Map_Float(MX_FLOAT x, MX_FLOAT in_min, MX_FLOAT in_max, MX_FLOAT out_min, MX_FLOAT out_max);
+
+MX_SINT32 MX_Map(MX_SINT32 x, MX_SINT32 in_min, MX_SINT32 in_max, MX_SINT32 out_min, MX_SINT32 out_max)
+{
+  return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+}
+
+MX_FLOAT MX_Map_Float(MX_FLOAT x, MX_FLOAT in_min, MX_FLOAT in_max, MX_FLOAT out_min, MX_FLOAT out_max)
+{
+  return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+}
+
+
+
+/*
+char isinf(float f)
+{
+      char* b;
+      b = (char*)&f;
+      if ((b[0] == 0)   &&
+          (b[1] == 0)   &&
+          (b[2] == 128) &&
+          ((b[3] & 127) == 127))
+      {
+            return (255);
+      }
+      return (0);
+}
+*/
+
+unsigned int float32_is_signaling_nan(float f)
+{
+      char* b;
+      b = (char*)&f;
+      if ((b[0] == 0)   &&
+          (b[1] == 0)   &&
+          (b[2] == 128) &&
+          ((b[3] & 127) == 127))
+      {
+            return (0xFFFF);
+      }
+      return (0);
+}
+

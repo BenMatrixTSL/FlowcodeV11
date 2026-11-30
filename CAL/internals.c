@@ -73,6 +73,23 @@
 #ifndef internals_h
 #define internals_h
 
+	/*
+	 * Arduino boards on non-AVR silicon (Uno R4 = Renesas RA4M1, Uno Q = STM32U585, ...)
+	 *
+	 * Every chip in the Arduino (ARD) pack has product='ARD', so Flowcode always emits
+	 * MX_ARD and MX_CAL_ARD, and MX_CAL_ARD selects the AVR CAL. A non-AVR Arduino board
+	 * sets compiler/cal to its real family and adds that family's CAL define in the
+	 * chip's <inline><defines> (e.g. '#define MX_CAL_RE'). When one is present, drop
+	 * MX_CAL_ARD so the correct CAL is used. MX_ARD stays defined and MX_ARD_BOARD is
+	 * set so component code can still tell it is running on an Arduino-branded board.
+	 */
+	#ifdef MX_CAL_ARD
+		#define MX_ARD_BOARD
+		#if defined(MX_CAL_RE) || defined(MX_CAL_STARM) || defined(MX_CAL_ESP32) || defined(MX_CAL_PICO) || defined(MX_CAL_PIC32) || defined(MX_CAL_ARM)
+			#undef MX_CAL_ARD
+		#endif
+	#endif
+
 	#define CAL_APD(a, b) 		a##b
 	#define CAL_APPEND(a, b) 	CAL_APD(a, b)
 
@@ -655,7 +672,26 @@
 	#endif
 
 	#ifdef MX_CAL_RE
+		#include "ra_device.h"			//Renesas FSP device header (FCD\RE\inc)
+
+		#define FC_CAL_Bit_Call1(Apre, Alett, Apost, B)				Apre##Alett##_##Apost(B)
+		#define FC_CAL_Bit_Call2(Apre, Alett, Apost, B, C)			Apre##Alett##_##Apost(C, B)
+
+		#include <stdint.h>
 		#include <stdio.h>
+		#include <stdlib.h>
+		#include <math.h>
+
+		#define MX_CLEAR_WATCHDOG
+
+		// Bit manipulation
+		#define clear_bit( reg, bitNumb )	((reg) &= ~(1 << (bitNumb)))
+		#define set_bit( reg, bitNumb )		((reg) |= (1 << (bitNumb)))
+		#define test_bit( reg, bitNumb )	((reg) & (1 << (bitNumb)))
+
+		#define cr_bit						clear_bit
+		#define st_bit						set_bit
+		#define ts_bit						test_bit
 
 		#include "RE\RE_CAL_TypeDefs.c"	//Variable Type Definitions
 		#include "RE\RE_CAL_IO.c"			//I/O Definitions and Functions
@@ -667,14 +703,14 @@
 		#define ROMARRAY_(t)				const t
 		#define ROMARRAY_E					[]
 
-		#define nop()						tight_loop_contents()
+		#define nop()						__asm volatile ("nop")
 
 		#ifdef USE_FLOWCODE_ICD2		//ICD2 SPECIFICS
-			#include "RE\RE_CAL_ICD2.c"
+			#error "Flowcode ICD2 is not supported on Renesas RA devices"
 		#endif
 		#ifdef USE_FLOWCODE_ICD3		//ICD3 SPECIFICS
 			//ICD3.c handled in includes to allow it to come after CAL function defines
-			#include "RE\RE_CAL_ICD3.h"
+			//No separate ICD3 header for RE
 		#endif
 	#endif
 

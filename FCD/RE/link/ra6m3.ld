@@ -20,7 +20,7 @@ ENTRY(Reset_Handler)
 
 SECTIONS
 {
-  .isr_vector : { . = ALIGN(4); KEEP(*(.isr_vector)) . = ALIGN(4); } >FLASH
+  .isr_vector : { . = ALIGN(4); KEEP(*(.isr_vector)) . = 0x400; KEEP(*(.option_setting)) . = 0x500; } >FLASH =0xFFFFFFFF
   .text : { . = ALIGN(4); *(.text) *(.text*) KEEP(*(.init)) KEEP(*(.fini)) . = ALIGN(4); _etext = .; } >FLASH
   .rodata : { . = ALIGN(4); *(.rodata) *(.rodata*) . = ALIGN(4); } >FLASH
   _sidata = LOADADDR(.data);

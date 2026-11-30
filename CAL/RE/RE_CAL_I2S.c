@@ -3,25 +3,21 @@
 // GUID: 959441F7-B892-4063-A4AF-3E0FDAE6CA0C
 // DATE: 23\10\2026
 // DIR: CAL\RE\RE_CAL_I2S.c
+/*********************************************************************
+ *                  Flowcode CAL I2S File
+ *
+ * File: RE_CAL_I2S.c
+ *
+ * (c) 2026 Matrix TSL
+ * http://www.matrixtsl.com
+ *
+ * Changelog:
+ *
+ *  date  | by | description
+ * -------+----+-----------------------------------------------------
+ * 301126 |    | Placeholder: the previous version used an API and register
+ *        |    | map that did not match Flowcode or the RA4M1, so it has been
+ *        |    | withdrawn until a proper port exists.
+ */
 
-/* Flowcode CAL I2S - Renesas RA (stub - I2S/SSI not on all RA4M1 variants) */
-
-CALFUNCTION(void, FC_CAL_I2S_Init_, (MX_UINT32 SampleRate, MX_UINT8 BitsPerSample))
-{
-    (void)SampleRate; (void)BitsPerSample;
-}
-
-CALFUNCTION(void, FC_CAL_I2S_Uninit_, (void))
-{
-}
-
-CALFUNCTION(void, FC_CAL_I2S_Write_, (MX_UINT32 Left, MX_UINT32 Right))
-{
-    (void)Left; (void)Right;
-}
-
-CALFUNCTION(void, FC_CAL_I2S_Read_, (MX_UINT32* Left, MX_UINT32* Right))
-{
-    if (Left)  *Left  = 0U;
-    if (Right) *Right = 0U;
-}
+#error "I2S is not yet supported on Renesas RA devices (RE CAL)"

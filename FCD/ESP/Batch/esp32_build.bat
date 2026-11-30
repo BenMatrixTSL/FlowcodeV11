@@ -106,6 +106,23 @@ SET PATH=%IDF_PYTHON_DIR%;%IDF_GIT_DIR%;%PATH%
 @ECHO IDF Version: %IDFVERSION% ...
 @POPD
 
+@REM An undefined IDFVERSION breaks the "%IDFVERSION:~1,1%" tests below with a syntax error
+@IF NOT DEFINED IDFVERSION SET IDFVERSION=unknown
+
+@REM Optional IDF components - only added when the generated code asks for them ...
+@REM Camera: the Camera_ESP32 component emits "#define FC_USES_ESP32_CAMERA"
+@FINDSTR /C:"FC_USES_ESP32_CAMERA" "%DOS_BUILD_DIR%\main\esp-project.c" > NUL 2> NUL
+@IF ERRORLEVEL 1 GOTO NOCAMERA
+@IF "%IDFVERSION:~1,1%"=="4" ECHO ERROR: Camera support requires ESP-IDF v5.1 or later - found %IDFVERSION%
+@REM New component folders are only picked up when CMake reconfigures, so force it on first use
+@IF NOT EXIST "%DOS_BUILD_DIR%\components\esp32-camera\CMakeLists.txt" DEL "%DOS_BUILD_DIR%\build\CMakeCache.txt" > NUL 2> NUL
+@XCOPY "%~dp0components\esp32-camera" "%DOS_BUILD_DIR%\components\esp32-camera" /E /I /Y /Q > NUL
+@XCOPY "%~dp0components\esp_jpeg"     "%DOS_BUILD_DIR%\components\esp_jpeg"     /E /I /Y /Q > NUL
+@ECHO Camera support: esp32-camera and esp_jpeg components added to build
+@FINDSTR /B /C:"CONFIG_SPIRAM=y" "%DOS_BUILD_DIR%\sdkconfig" > NUL 2> NUL
+@IF ERRORLEVEL 1 ECHO WARNING: PSRAM is not enabled in sdkconfig - camera frame buffers are limited to internal RAM, use small frame sizes or enable PSRAM via "%DOS_BUILD_DIR%\menuconfig.bat"
+:NOCAMERA
+
 @REM Do the build ...
 @PUSHD "%DOS_BUILD_DIR%"
 @CALL  "%TOOLS_DIR%export.bat"

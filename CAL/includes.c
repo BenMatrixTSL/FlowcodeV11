@@ -2632,6 +2632,9 @@
 	#if defined MX_CAL_ESP32_ZIGBEE
 		#include "ESP\ESP_CAL_ZIGBEE.c"
 	#endif
+	#if defined MX_CAL_ESP32_CAMERA
+		#include "ESP\ESP_CAL_Camera.c"
+	#endif
 #endif
 
 

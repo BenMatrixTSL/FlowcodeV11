@@ -32,8 +32,10 @@ SECTIONS
   {
     . = ALIGN(4);
     KEEP(*(.isr_vector))
-    . = ALIGN(4);
-  } >FLASH
+    . = 0x400;                    /* Option-setting memory: OFS0, OFS1, security MPU */
+    KEEP(*(.option_setting))
+    . = 0x500;
+  } >FLASH =0xFFFFFFFF
 
   .text :
   {

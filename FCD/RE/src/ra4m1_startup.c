@@ -23,6 +23,7 @@ extern uint32_t _estack;   /* Top of stack */
 /* Forward declarations */
 int main(void);
 void SystemInit(void);
+extern void (* const g_vector_table[])(void);
 
 /* Default weak handlers - user/CAL code can override */
 void Default_Handler(void) { while (1) {} }
@@ -74,6 +75,10 @@ __attribute__((weak, alias("Default_Handler"))) void IRQ31_Handler(void);
 /* Reset handler - entry point */
 void Reset_Handler(void)
 {
+    /* Point VTOR at our own vector table. Required when linked above a
+       bootloader (e.g. Arduino Uno R4 apps start at 0x4000), harmless at 0x0. */
+    (*(volatile uint32_t *)0xE000ED08UL) = (uint32_t)g_vector_table;
+
     /* Copy .data section from flash to RAM */
     uint32_t *src = &_sidata;
     uint32_t *dst = &_sdata;
@@ -126,4 +131,41 @@ void (* const g_vector_table[])(void) =
     IRQ20_Handler,  IRQ21_Handler,  IRQ22_Handler,  IRQ23_Handler,
     IRQ24_Handler,  IRQ25_Handler,  IRQ26_Handler,  IRQ27_Handler,
     IRQ28_Handler,  IRQ29_Handler,  IRQ30_Handler,  IRQ31_Handler,
+};
+
+/*
+ * Option-setting memory, 0x400-0x43B: OFS0, OFS1, security MPU regions, SECMPUAC.
+ *
+ * Only the bare-chip linker scripts place this section (at 0x400); without it
+ * program code would land on these words and could enable the watchdogs or the
+ * security MPU. Linker scripts used above a bootloader discard it, since the
+ * bootloader owns this area.
+ *
+ * OFS0     = all 1s: IWDT and WDT not started automatically.
+ * OFS1     = HOCO running after reset (HOCOEN = 0), HOCO frequency in bits 14:12,
+ *            voltage monitor 0 off. Same encoding as the Renesas FSP / Arduino core.
+ * SECMPU   = all 1s: security MPU disabled (SECMPUAC = 0xFFFFFFFF).
+ */
+#if defined(RA4M1)
+    #if   RA4M1_SYSCLK == 24000000UL
+        #define RA_OFS1_HOCOFRQ  0U
+    #elif RA4M1_SYSCLK == 32000000UL
+        #define RA_OFS1_HOCOFRQ  2U
+    #else
+        #define RA_OFS1_HOCOFRQ  4U     /* 48 MHz */
+    #endif
+#else
+    #define RA_OFS1_HOCOFRQ      2U     /* RA6M1/M2/M3: 20 MHz HOCO feeding the PLL */
+#endif
+#define RA_OFS1_VALUE   ((0xFFFFFEDFUL & 0xFFFF8FFFUL) | ((uint32_t)RA_OFS1_HOCOFRQ << 12))
+
+__attribute__((section(".option_setting"), used))
+const uint32_t g_option_setting[15] =
+{
+    0xFFFFFFFFUL,       /* 0x400 OFS0 */
+    RA_OFS1_VALUE,      /* 0x404 OFS1 */
+    0xFFFFFFFFUL, 0xFFFFFFFFUL, 0xFFFFFFFFUL, 0xFFFFFFFFUL,     /* PC0/PC1 start/end */
+    0xFFFFFFFFUL, 0xFFFFFFFFUL, 0xFFFFFFFFUL, 0xFFFFFFFFUL,     /* S0/S1 start/end */
+    0xFFFFFFFFUL, 0xFFFFFFFFUL, 0xFFFFFFFFUL, 0xFFFFFFFFUL,     /* S2/S3 start/end */
+    0xFFFFFFFFUL        /* 0x438 SECMPUAC */
 };

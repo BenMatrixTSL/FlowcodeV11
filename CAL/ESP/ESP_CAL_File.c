@@ -252,8 +252,18 @@ CALFUNCTION(MX_UINT8, FC_CAL_FILE_CreateFile_, (MX_STRING *FCL_FILENAME, unsigne
 	FCI_CONCATENATE(MX_FILE_DIR_X[MX_FILE_IDX_X], MX_FILE_DIR_SIZE_X, FCL_FILENAME, length, FCL_FILEPATH, MX_FILE_DIR_SIZE_X);
 	//ESP_LOGI(TAG, "Reading file: %s", (char *) FCL_FILEPATH);
 
+	//Close any file still open on this index so its handle is not leaked
+	if (MX_FILE_OPEN_X[MX_FILE_IDX_X])
+		fclose(MX_FILE_FP_X[MX_FILE_IDX_X]);
+	MX_FILE_OPEN_X[MX_FILE_IDX_X] = 0;
+
 	//Open file for append and reading - also create new file
 	MX_FILE_FP_X[MX_FILE_IDX_X] = fopen (FCL_FILEPATH, "a+");
+	if (MX_FILE_FP_X[MX_FILE_IDX_X] == NULL)
+		return 1;		//File could not be created
+
+	//Flag the file as open so CloseFile flushes and closes it
+	MX_FILE_OPEN_X[MX_FILE_IDX_X] = 1;
 
 	//Flag file pointer is at the EOF
 	MX_FILE_RW_X[MX_FILE_IDX_X] = 1;
@@ -292,7 +302,11 @@ CALFUNCTION(MX_UINT32, FC_CAL_FILE_ReadFileSize_, ())
 CALFUNCTION(MX_UINT8, FC_CAL_FILE_AppendByteToFile_, (MX_UINT8 FCL_BYTE))
 {
 	//Append a character to the end of the file
-	return fputc(FCL_BYTE, MX_FILE_FP_X[MX_FILE_IDX_X]);
+	//Returns 0 for success - AppendByteArrayToFile stops on a non-zero return,
+	//so returning the fputc() result (the byte written) stopped it after the first non-zero byte
+	if (!MX_FILE_OPEN_X[MX_FILE_IDX_X])
+		return 1;
+	return (fputc(FCL_BYTE, MX_FILE_FP_X[MX_FILE_IDX_X]) == EOF) ? 1 : 0;
 }
 
 
@@ -383,7 +397,7 @@ CALFUNCTION(MX_UINT8, FC_CAL_FILE_SetFileIndex_, (MX_UINT8 FCL_Index))
 }
 
 
-CALFUNCTION(MX_UINT8, FC_CAL_FILE_OpenFolder_, (MX_STRING *FCL_STR, unsigned int length))
+CALFUNCTION(MX_UINT8, FC_CAL_FILE_OpenFolder_, (MX_STRING FCL_STR, unsigned int length))
 {
 	if (MX_FILE_INIT_X[MX_FILE_IDX_X] == 0)
 	{
@@ -401,8 +415,9 @@ CALFUNCTION(MX_UINT8, FC_CAL_FILE_OpenFolder_, (MX_STRING *FCL_STR, unsigned int
 		//Combine folder with current directory
 		FCI_CONCATENATE(MX_FILE_DIR_X[MX_FILE_IDX_X], MX_FILE_DIR_SIZE_X, FCL_STR, length, MX_FILE_DIR_X[MX_FILE_IDX_X], MX_FILE_DIR_SIZE_X);
 
+		//FCL_STR is a char string - it was declared MX_STRING* so this compared a pointer with '/'
 		MX_UINT16 len = FCI_GETLENGTH(FCL_STR, length);
-		if (FCL_STR[len - 1] != '/')
+		if ((len > 0) && (FCL_STR[len - 1] != '/'))
 		{
 			//Combine folder with current directory
 			FCI_CONCATENATE(MX_FILE_DIR_X[MX_FILE_IDX_X], MX_FILE_DIR_SIZE_X, "/", 1, MX_FILE_DIR_X[MX_FILE_IDX_X], MX_FILE_DIR_SIZE_X);

@@ -47,16 +47,18 @@
         RA4M1 LQFP-64 full pin listing (bare chip, no Arduino header)
         Port notation: port=N → Pnxx, bit=N → Pxx N
         Peripheral function select (PSEL):
-          1 = IIC  (SDA/SCL)
-          3 = RSPI (RSPCK/MOSI/MISO/SSL)
-          4 = SCI  (TXD/RXD)
-          6 = GPT  (GTIOCA/GTIOCB)
+          7 = IIC  (SDA/SCL)
+          6 = RSPI (RSPCK/MOSI/MISO/SSL)
+          4 = SCI  (TXD/RXD), channels 0/2/4/6/8
+          5 = SCI  (TXD/RXD), channels 1/3/5/7/9
+          3 = GPT  (GTIOCA/GTIOCB)
+          (Renesas FSP IOPORT_PERIPHERAL_*; the RE CAL derives PSEL itself)
         SCI0: TXD=P101, RXD=P100
-        SCI1: TXD=P401, RXD=P402 (tentative - verify P402 against datasheet)
+        SCI1: TXD=P401, RXD=P402
         SCI2: TXD=P302, RXD=P301
         SCI9: TXD=P109, RXD=P110
         IIC0: SCL=P400, SDA=P401
-        IIC1: SCL=P100, SDA=P101 (alt: SCL=P505, SDA=P506)
+        IIC1: SCL=P100, SDA=P101 (alt: SCL=P205, SDA=P206)
     -->
     <pins sides='4' smd='1' >
         <pin name='VCC'  />
@@ -67,28 +69,28 @@
         <pin name='NRST' />
 
         <!-- Port 0: analog (AN000-AN009) -->
-        <pin name='P000' port='0' bit='0'  adc='0'  />
-        <pin name='P001' port='0' bit='1'  adc='1'  />
-        <pin name='P002' port='0' bit='2'  adc='2'  />
-        <pin name='P003' port='0' bit='3'  adc='3'  />
-        <pin name='P004' port='0' bit='4'  adc='4'  />
-        <pin name='P005' port='0' bit='5'  adc='5'  />
-        <pin name='P006' port='0' bit='6'  adc='6'  />
-        <pin name='P007' port='0' bit='7'  adc='7'  />
+        <pin name='P000' port='0' bit='0' adc='0'  />
+        <pin name='P001' port='0' bit='1' adc='1'  />
+        <pin name='P002' port='0' bit='2' adc='2'  />
+        <pin name='P003' port='0' bit='3' adc='3'  />
+        <pin name='P004' port='0' bit='4' adc='4'  />
+        <pin name='P005' port='0' bit='5'  />
+        <pin name='P006' port='0' bit='6'  />
+        <pin name='P007' port='0' bit='7'  />
         <pin name='P008' port='0' bit='8'  />
         <pin name='P009' port='0' bit='9'  />
-        <pin name='P010' port='0' bit='10' />
-        <pin name='P011' port='0' bit='11' />
-        <pin name='P012' port='0' bit='12' />
-        <pin name='P013' port='0' bit='13' />
-        <pin name='P014' port='0' bit='14' adc='8'  />
-        <pin name='P015' port='0' bit='15' adc='9'  />
+        <pin name='P010' port='0' bit='10' adc='5' />
+        <pin name='P011' port='0' bit='11' adc='6' />
+        <pin name='P012' port='0' bit='12' adc='7' />
+        <pin name='P013' port='0' bit='13' adc='8' />
+        <pin name='P014' port='0' bit='14' adc='9'  />
+        <pin name='P015' port='0' bit='15' adc='10'  />
 
         <!-- Port 1: SPI/UART/GPIO -->
-        <pin name='P100' port='1' bit='0'  />
-        <pin name='P101' port='1' bit='1'  />
-        <pin name='P102' port='1' bit='2'  />
-        <pin name='P103' port='1' bit='3'  />
+        <pin name='P100' port='1' bit='0' adc='22'  />
+        <pin name='P101' port='1' bit='1' adc='21'  />
+        <pin name='P102' port='1' bit='2' adc='20'  />
+        <pin name='P103' port='1' bit='3' adc='19'  />
         <pin name='P104' port='1' bit='4'  />
         <pin name='P105' port='1' bit='5'  />
         <pin name='P106' port='1' bit='6'  />
@@ -140,9 +142,9 @@
         <pin name='P415' port='4' bit='15' />
 
         <!-- Port 5 -->
-        <pin name='P500' port='5' bit='0'  />
-        <pin name='P501' port='5' bit='1'  />
-        <pin name='P502' port='5' bit='2'  />
+        <pin name='P500' port='5' bit='0' adc='16'  />
+        <pin name='P501' port='5' bit='1' adc='17'  />
+        <pin name='P502' port='5' bit='2' adc='18'  />
         <pin name='P503' port='5' bit='3'  />
         <pin name='P504' port='5' bit='4'  />
         <pin name='P505' port='5' bit='5'  />
@@ -161,11 +163,21 @@
         </speed>
     </adc>
 
-    <!-- SPI0 (RSPI0): primary pins P102(SCK)/P100(MISO)/P101(MOSI). PSEL=3. -->
+    <!-- DAC12: DA0 on P014 (Arduino A0). -->
+    <dac type='1' bits='12' >
+        <vref>
+            <option name='AVCC0' value='0' />
+            <option name='VREFH/VREFL' value='1' />
+            <option name='Internal' value='2' />
+        </vref>
+        <out port='0' pin='14' />
+    </dac>
+
+    <!-- SPI0 (RSPI0): primary pins P102(SCK)/P100(MISO)/P101(MOSI). PSEL=6. -->
     <spi remappable='1' name='SPI0' >
-        <clk  af0='3' port0='1' pin0='2' />
-        <miso af0='3' port0='1' pin0='0' />
-        <mosi af0='3' port0='1' pin0='1' />
+        <clk  af0='6' port0='1' pin0='2' />
+        <miso af0='6' port0='1' pin0='0' />
+        <mosi af0='6' port0='1' pin0='1' />
     </spi>
 
     <!-- SCI0: TXD0=P101, RXD0=P100. PSEL=4. -->
@@ -174,10 +186,10 @@
         <rx af0='4' port0='1' pin0='0' />
     </uart>
 
-    <!-- SCI1: TXD1=P401, RXD1=P402 (P402 tentative). PSEL=4. -->
+    <!-- SCI1: TXD1=P401, RXD1=P402. PSEL=5. -->
     <uart remappable='1' name='SCI1' >
-        <tx af0='4' port0='4' pin0='1' />
-        <rx af0='4' port0='4' pin0='2' />
+        <tx af0='5' port0='4' pin0='1' />
+        <rx af0='5' port0='4' pin0='2' />
     </uart>
 
     <!-- SCI2: TXD2=P302, RXD2=P301. PSEL=4. (Arduino D1/D0 serial) -->
@@ -186,27 +198,29 @@
         <rx af0='4' port0='3' pin0='1' />
     </uart>
 
-    <!-- SCI9: TXD9=P109, RXD9=P110. PSEL=4. -->
+    <!-- SCI9: TXD9=P109, RXD9=P110. PSEL=5. -->
     <uart remappable='1' name='SCI9' >
-        <tx af0='4' port0='1' pin0='9'  />
-        <rx af0='4' port0='1' pin0='10' />
+        <tx af0='5' port0='1' pin0='9'  />
+        <rx af0='5' port0='1' pin0='10' />
     </uart>
 
-    <!-- IIC0: SCL=P400, SDA=P401. PSEL=1. -->
+    <!-- IIC0: SCL=P400, SDA=P401. PSEL=7. -->
     <i2c remappable='1' name='IIC0' >
-        <scl af0='1' port0='4' pin0='0' />
-        <sda af0='1' port0='4' pin0='1' />
+        <scl af0='7' port0='4' pin0='0' />
+        <sda af0='7' port0='4' pin0='1' />
     </i2c>
 
-    <!-- IIC1: SCL=P100, SDA=P101 (primary); SCL=P505, SDA=P506 (alt). PSEL=1. -->
+    <!-- IIC1: SCL=P100, SDA=P101 (primary); SCL=P205, SDA=P206 (alt). PSEL=7. -->
     <i2c remappable='2' name='IIC1' >
-        <scl af0='1' port0='1' pin0='0' af1='1' port1='5' pin1='5' />
-        <sda af0='1' port0='1' pin0='1' af1='1' port1='5' pin1='6' />
+        <scl af0='7' port0='1' pin0='0' af1='7' port1='2' pin1='5' />
+        <sda af0='7' port0='1' pin0='1' af1='7' port1='2' pin1='6' />
     </i2c>
 
-    <!-- GPT PWM: PSEL=6 selects GTIOC function. -->
-    <pwm regset='1' remappable='1' >
-        <timer><option name='Fixed' value='1' count='14' /></timer>
+    <!-- GPT PWM. name = GPTn_CHx: Flowcode generates MX_PWM_NAME = GPTn and MX_PWM_NUMBER = x (A/B).
+         All GPT pins of the 64-pin package (Arduino RA4M1 pinmux.inc); SWD pins P300/P108 listed last.
+         af = GPT PSEL (3); the RE CAL derives it anyway. -->
+    <pwm regset='1' remappable='2' >
+        <timer><option name='Fixed' value='1' count='8' /></timer>
         <prescaler >
             <option name="1"    value="1"    />
             <option name="4"    value="4"    />
@@ -215,21 +229,22 @@
             <option name="256"  value="256"  />
             <option name="1024" value="1024" />
         </prescaler>
-        <out name='GPT0_A' af0='6' port0='1' pin0='7'  />
-        <out name='GPT0_B' af0='6' port0='1' pin0='6'  />
-        <out name='GPT1_A' af0='6' port0='1' pin0='5'  />
-        <out name='GPT1_A' af0='6' port0='1' pin0='9'  />
-        <out name='GPT1_B' af0='6' port0='1' pin0='4'  />
-        <out name='GPT1_B' af0='6' port0='1' pin0='10' />
-        <out name='GPT2_B' af0='6' port0='1' pin0='2'  />
-        <out name='GPT3_A' af0='6' port0='1' pin0='11' />
-        <out name='GPT3_B' af0='6' port0='1' pin0='12' />
-        <out name='GPT5_A' af0='6' port0='1' pin0='1'  />
-        <out name='GPT5_B' af0='6' port0='1' pin0='0'  />
-        <out name='GPT6_A' af0='6' port0='4' pin0='0'  />
-        <out name='GPT6_B' af0='6' port0='4' pin0='1'  />
-        <out name='GPT7_A' af0='6' port0='3' pin0='4'  />
-        <out name='GPT7_B' af0='6' port0='3' pin0='3'  />
+        <out name='GPT0_CHA' af0='3' port0='1' pin0='7'  af1='3' port1='3' pin1='0'  />
+        <out name='GPT0_CHB' af0='3' port0='1' pin0='6'  af1='3' port1='1' pin1='8'  />
+        <out name='GPT1_CHA' af0='3' port0='1' pin0='5'  af1='3' port1='1' pin1='9'  />
+        <out name='GPT1_CHB' af0='3' port0='1' pin0='4'  af1='3' port1='1' pin1='10' />
+        <out name='GPT2_CHA' af0='3' port0='1' pin0='3'  af1='3' port1='1' pin1='13' af2='3' port2='5' pin2='0' />
+        <out name='GPT2_CHB' af0='3' port0='1' pin0='2'  af1='3' port1='5' pin1='1'  />
+        <out name='GPT3_CHA' af0='3' port0='1' pin0='11' />
+        <out name='GPT3_CHB' af0='3' port0='1' pin0='12' af1='3' port1='5' pin1='2'  />
+        <out name='GPT4_CHA' af0='3' port0='3' pin0='2'  af1='3' port1='2' pin1='5'  />
+        <out name='GPT4_CHB' af0='3' port0='3' pin0='1'  af1='3' port1='2' pin1='4'  />
+        <out name='GPT5_CHA' af0='3' port0='1' pin0='1'  af1='3' port1='4' pin1='9'  />
+        <out name='GPT5_CHB' af0='3' port0='1' pin0='0'  af1='3' port1='4' pin1='8'  />
+        <out name='GPT6_CHA' af0='3' port0='4' pin0='0'  af1='3' port1='4' pin1='11' />
+        <out name='GPT6_CHB' af0='3' port0='4' pin0='1'  af1='3' port1='4' pin1='10' />
+        <out name='GPT7_CHA' af0='3' port0='3' pin0='4'  />
+        <out name='GPT7_CHB' af0='3' port0='3' pin0='3'  />
     </pwm>
 
     <interrupts >

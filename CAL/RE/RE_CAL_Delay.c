@@ -3,87 +3,189 @@
 // GUID: 35580B71-1986-417F-90FA-9B7E320923B2
 // DATE: 23\10\2026
 // DIR: CAL\RE\RE_CAL_Delay.c
-
-/*
- * Flowcode CAL Delay - Renesas RA4M1 (ARM Cortex-M4)
+/*********************************************************************
+ *                  Flowcode CAL Delays File
  *
- * Uses SysTick down-counter at processor clock frequency.
- * RA4M1 default clock: 48MHz HOCO. Adjust RA4M1_SYSCLK if different.
+ * File: AVR_CAL_Delay.c
  *
- * SysTick counts DOWN from LOAD to 0, then sets COUNTFLAG.
- * Max single delay: ~350ms at 48MHz (24-bit counter @ 48M ticks/s).
+ * (c) 2011 Matrix Multimedia Ltd.
+ * http://www.matrixmultimedia.com
+ *
+ * Software License Agreement
+ *
+ * The software supplied herewith by Matrix Multimedia Ltd (the
+ * “Company”) for its Flowcode graphical programming language is
+ * intended and supplied to you, the Company’s customer, for use
+ * solely and exclusively on the Company's products. The software
+ * is owned by the Company, and is protected under applicable
+ * copyright laws. All rights are reserved. Any use in violation
+ * of the foregoing restrictions may subject the user to criminal
+ * sanctions under applicable laws, as well as to civil liability
+ * for the breach of the terms and conditions of this licence.
+ *
+ * THIS SOFTWARE IS PROVIDED IN AN “AS IS” CONDITION. NO WARRANTIES,
+ * WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING, BUT NOT LIMITED
+ * TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+ * PARTICULAR PURPOSE APPLY TO THIS SOFTWARE. THE COMPANY SHALL NOT,
+ * IN ANY CIRCUMSTANCES, BE LIABLE FOR SPECIAL, INCIDENTAL OR
+ * CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * Changelog:
+ *
+ *  date  | by | description
+ * -------+----+-----------------------------------------------------
+ * 280414 | SK | Created
  */
 
-#include "ra4m1.h"
 
-/* Byte-level delay wrappers */
-#define FCI_DELAYBYTE_US(x)          delay_us(x)
-#define FCI_DELAYBYTEWDT_US(x)       delay_us(x)
-#define FCI_DELAYBYTE_10US(x)        delay_10us(x)
-#define FCI_DELAYBYTEWDT_10US(x)     delay_10us(x)
-#define FCI_DELAYBYTE_MS(x)          delay_ms(x)
-#define FCI_DELAYBYTEWDT_MS(x)       delay_ms(x)
-#define FCI_DELAYBYTE_S(x)           delay_s(x)
-#define FCI_DELAYBYTEWDT_S(x)        delay_s(x)
+// Delay by bytes
+#define FCI_DELAYBYTE_S(count)     delay_s((count))
+#define FCI_DELAYBYTE_MS(count)    delay_ms((count))
+#define FCI_DELAYBYTE_US(count)    delay_us((count))
 
-/* Integer (16-bit) delay wrappers */
-#define FCI_DELAYINT_US(x)           delay_us((unsigned long)(x))
-#define FCI_DELAYINTWDT_US(x)        delay_us((unsigned long)(x))
-#define FCI_DELAYINT_10US(x)         delay_10us((unsigned long)(x))
-#define FCI_DELAYINTWDT_10US(x)      delay_10us((unsigned long)(x))
-#define FCI_DELAYINT_MS(x)           delay_ms((unsigned long)(x))
-#define FCI_DELAYINTWDT_MS(x)        delay_ms((unsigned long)(x))
-#define FCI_DELAYINT_S(x)            delay_s((unsigned long)(x))
-#define FCI_DELAYINTWDT_S(x)         delay_s((unsigned long)(x))
+// With watchdog timer
+#define FCI_DELAYBYTEWDT_S(count)  Wdt_Delay_S((count))
+#define FCI_DELAYBYTEWDT_MS(count) Wdt_Delay_Ms((count))
+#define FCI_DELAYBYTEWDT_US(count) delay_us((count))
 
-/* Cycles per microsecond at the system clock */
-#define RA_CYCLES_PER_US  (RA4M1_SYSCLK / 1000000UL)
 
-/* Overhead compensation: approximate cycles consumed before the loop */
-#define RA_DELAY_OVERHEAD_CYCLES  12UL
+static void delay_us(uint32_t __us);
+static inline void delay_10us(uint32_t __us10);
+static inline void delay_ms(uint32_t __ms);
+static inline void delay_s(uint32_t __ms);
 
-static void delay_us(unsigned long us)
+
+static void delay_us(uint32_t __us)
 {
-    if (us == 0UL)
-        return;
+	__IO uint32_t tNow;
+	uint32_t tPrev, tTarget;
+	uint32_t us_res = (SysTick->LOAD + 1) / 1000;
+	uint16_t cycle = 1;
 
-    /* Cap at ~350ms to avoid 24-bit overflow */
-    if (us > 349000UL)
-        us = 349000UL;
+	if(__us)	// Terminate immediately if the count value is 0
+	{
+		tNow = SysTick->VAL;	// Sample current SysTick count value (down counter)
 
-    unsigned long ticks = us * RA_CYCLES_PER_US;
-    if (ticks > RA_DELAY_OVERHEAD_CYCLES)
-        ticks -= RA_DELAY_OVERHEAD_CYCLES;
+		/* Decrement the delay value to compensate for the call overhead */
+		
+		if(--__us > 999999)		// Limit us delay function to 1s
+			__us = 999999;
+	
+		if(__us >= 1000)		// Each whole ms delay is a full cycle of the SysTick counter
+		{
+			cycle += (__us / 1000);
+			__us %= 1000;
+		}
+	
+		__us *= us_res;		// Delay (after ms removal) = us * resolution
+	
+		if(__us > tNow)		// Target value will wrap at 0 (result would be -ve)
+		{
+			tTarget = (tNow + SysTick->LOAD) - __us;	// Calculate wrapped value and allow additional counter cycle
+			cycle++;
+		} else {
+			tTarget = tNow - __us;						// Calculate value without wrap adjustment
+		}
+	
+		while(cycle)
+		{
+			tPrev = tNow;
+			tNow = SysTick->VAL;
+		
+			/* Compare consecutive samples of the SysTick counter value
+				- 	If the current value is greater than the previous value (down counter)
+					the counter has wrapped (1ms boundary) */
+			if(tNow > tPrev)		
+				cycle--;
 
-    SysTick->LOAD = ticks - 1UL;
-    SysTick->VAL  = 0UL;
-    SysTick->CTRL = SysTick_CTRL_ENABLE | SysTick_CTRL_CLKSOURCE;
-
-    while ((SysTick->CTRL & SysTick_CTRL_COUNTFLAG) == 0U)
-        ;
-
-    SysTick->CTRL = 0UL;
+			/*	-	If the SysTick is on its final cycle (cycle == 1) and the current count value is less than
+					the target value, terminate the function by clearing the cycle value */		
+			if((cycle == 1) && (tNow <= tTarget))
+				cycle--;
+		}
+	}
 }
 
-static void delay_10us(unsigned long tens_of_us)
+
+static inline void delay_10us(uint32_t __us10)
 {
-    delay_us(tens_of_us * 10UL);
+	delay_us(__us10 * 10);
 }
 
-static void delay_ms(unsigned long ms)
+
+static inline void delay_ms(uint32_t __ms)
 {
-    unsigned long i;
-    for (i = 0UL; i < ms; i++)
-        delay_us(1000UL);
+	while(__ms--)
+		delay_us(1000);
 }
 
-static void delay_s(unsigned long s)
+
+static inline void delay_s(uint32_t __s)
 {
-    unsigned long i;
-    for (i = 0UL; i < s; i++)
-        delay_ms(1000UL);
+	while(__s--)
+		delay_us(1000000);
 }
 
-/* Watchdog variants - same as plain (no WDT on RA4M1 via CAL yet) */
-static void Wdt_Delay_Ms(unsigned long ms)  { delay_ms(ms); }
-static void Wdt_Delay_S(unsigned long s)    { delay_s(s); }
+
+//Original Byte Delays
+void Wdt_Delay_S(char delay);
+void Wdt_Delay_Ms(char delay);
+
+//New Int Delays
+void FCI_DELAYINT_US(MX_UINT16 Delay);
+
+void FCI_DELAYINT_MS(MX_UINT16 Delay);
+void FCI_DELAYINTWDT_MS(MX_UINT16 Delay);
+
+void FCI_DELAYINT_S(MX_UINT16 Delay);
+void FCI_DELAYINTWDT_S(MX_UINT16 Delay);
+
+
+
+void Wdt_Delay_S(char delay)
+{
+    char i;
+    short j;
+    for (i=0; i<delay; i++)
+    {
+        for (j=0; j<999; j++)
+        {
+            delay_ms(1); // Delay_Ms(1);
+        }
+    }
+}
+
+void Wdt_Delay_Ms(char delay)
+{
+    char i;
+    for (i=0; i<delay; i++)
+    {
+        //MX_CLEAR_WATCHDOG;        //Clear Watchdog Timer
+        delay_ms(1);
+    }
+}
+
+void FCI_DELAYINT_US(MX_UINT16 Delay)
+{
+  	delay_us(Delay);
+}
+
+void FCI_DELAYINT_MS(MX_UINT16 Delay)
+{
+  	delay_ms(Delay);
+}
+
+void FCI_DELAYINTWDT_MS(MX_UINT16 Delay)
+{
+  	Wdt_Delay_Ms(Delay);
+}
+
+void FCI_DELAYINT_S(MX_UINT16 Delay)
+{
+  	delay_s(Delay);
+}
+
+void FCI_DELAYINTWDT_S(MX_UINT16 Delay)
+{
+  	Wdt_Delay_S(Delay);
+}

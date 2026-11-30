@@ -4,75 +4,83 @@
 // DATE: 25\06\2026
 // DIR: FCD\RE\src\system_ra4m1.c
 /*
- * RA4M1 System Initialization
+ * RA4M1 system initialisation for Flowcode
  *
- * The RA4M1 powers on with the HOCO (High-speed On-Chip Oscillator) at 24MHz.
- * Flowcode targets 48MHz, achieved by enabling HOCO at 48MHz via CGC HOCOR.
+ * Clock tree (RA4M1 limits: ICLK/PCLKA <= 48 MHz, PCLKB/FCLK <= 32 MHz,
+ * PCLKC/PCLKD <= 64 MHz, BCLK must equal PCLKB):
  *
- * Register references:
- *   CGC (Clock Generation Circuit): 0x4001E000
- *   HOCOCR: 0x4001E036 - HOCO Control (bit0: HCSTP=0 to enable)
- *   HOCOR:  Not separate - frequency set via HOCOWTCR (0x4001E0A5) and MOMCR
- *   SCKDIVCR: 0x4001E020 - System clock division
- *   SCKSCR:   0x4001E026 - System clock source select (01=HOCO)
+ *   HOCO (24/32/48 MHz, frequency fixed by OFS1 option word) -> system clock
+ *     ICLK  = HOCO / 1      CPU
+ *     PCLKA = HOCO / 1      SCI, SPI
+ *     PCLKB = HOCO / 2      IIC, AGT, register access
+ *     PCLKC = HOCO / 1      ADC conversion clock
+ *     PCLKD = HOCO / 1      GPT
+ *     FCLK  = HOCO / 2      flash interface
+ *     BCLK  = HOCO / 2
  *
- * RA4M1 HOCO supports 16/18/20/24/32/36/40/48 MHz.
- * At POR, HOCO starts at 24MHz (reset state of HOCOWTCR bits).
- * To get 48MHz: write HOCOWTCR.HSTS = 6 before enabling HOCO.
+ * On an Arduino Uno R4 the bootloader's OFS1 selects HOCO = 48 MHz. For a
+ * bare chip the startup code writes OFS1 from RA4M1_SYSCLK (racomp.bat).
+ *
+ * SysTick is left free-running at 1 ms per wrap with no interrupt; the CAL
+ * delay routines time against it.
  */
+#include "ra_device.h"
 
-#include <stdint.h>
+#ifndef RA4M1_SYSCLK
+    #define RA4M1_SYSCLK 48000000UL
+#endif
 
-/* CGC registers */
-#define R_CGC_BASE      0x4001E000UL
-#define R_SCKDIVCR      (*(volatile uint32_t *)(R_CGC_BASE + 0x020UL))
-#define R_SCKSCR        (*(volatile uint8_t  *)(R_CGC_BASE + 0x026UL))
-#define R_HOCOCR        (*(volatile uint8_t  *)(R_CGC_BASE + 0x036UL))
-#define R_HOCOCR2       (*(volatile uint8_t  *)(R_CGC_BASE + 0x037UL))
-#define R_HOCOWTCR      (*(volatile uint8_t  *)(R_CGC_BASE + 0x0A5UL))
-#define R_OSCSF         (*(volatile uint8_t  *)(R_CGC_BASE + 0x03CUL))
-#define R_MEMWAIT       (*(volatile uint8_t  *)(0x407FB19CUL))
+uint32_t SystemCoreClock = RA4M1_SYSCLK;
 
-/* PRCR - Protect register (unlock/lock clock/LVD/reset settings) */
-#define R_SYSTEM_PRCR   (*(volatile uint16_t *)(0x4001E3FEUL))
-#define PRCR_KEY        0xA500U
-#define PRCR_PRC0       0x0001U  /* Reset/clock register write enable */
-
-/* FPU - enable hardware FPU for Cortex-M4 */
-#define CPACR           (*(volatile uint32_t *)(0xE000ED88UL))
+#define RA_SCKDIV(fck, ick, bck, pcka, pckb, pckc, pckd) \
+    (((uint32_t)(fck) << 28) | ((uint32_t)(ick) << 24) | ((uint32_t)(bck) << 16) | \
+     ((uint32_t)(pcka) << 12) | ((uint32_t)(pckb) << 8) | ((uint32_t)(pckc) << 4) | (uint32_t)(pckd))
 
 void SystemInit(void)
 {
-    /* Enable FPU (Cortex-M4 coprocessors CP10 and CP11) */
-    CPACR |= (3UL << 20) | (3UL << 22);
-    __asm volatile("dsb");
-    __asm volatile("isb");
+    /* Enable the FPU (CP10/CP11 full access) - code is built with -mfloat-abi=hard */
+    SCB->CPACR |= (3UL << 20) | (3UL << 22);
+    __DSB();
+    __ISB();
 
-    /* Unlock clock registers */
-    R_SYSTEM_PRCR = PRCR_KEY | PRCR_PRC0;
+    /* Unlock clock generation (PRC0) and low power / operating mode (PRC1) registers */
+    RA_PRCR_UNLOCK((1U << 0) | (1U << 1));
 
-    /* Add flash wait state for 48MHz (required for >24MHz operation on RA4M1) */
-    R_MEMWAIT = 0x01U;
+    /* High-speed operating mode is required above 32 MHz (OPCM = 0) */
+    if (R_SYSTEM->OPCCR != 0U)
+    {
+        while (R_SYSTEM->OPCCR & (1U << 4)) { }      /* OPCMTSF: wait for any transition */
+        R_SYSTEM->OPCCR = 0U;
+        while (R_SYSTEM->OPCCR & (1U << 4)) { }
+    }
 
-    /* Set HOCO to 48MHz (HSTS[2:0] = 110b = 6 → 48MHz) */
-    R_HOCOCR  = 0x01U;          /* Stop HOCO first */
-    R_HOCOWTCR = 0x06U;         /* Set 48MHz */
-    R_HOCOCR  = 0x00U;          /* Start HOCO */
+    /* Start the HOCO (frequency comes from OFS1) and wait for it to stabilise */
+    R_SYSTEM->HOCOCR = 0U;
+    while ((R_SYSTEM->OSCSF & 0x01U) == 0U) { }      /* HOCOSF */
 
-    /* Wait for HOCO stable */
-    while (!(R_OSCSF & 0x01U))
-        ;
+    /* One flash wait state above 32 MHz - must be set before ICLK is raised */
+#if RA4M1_SYSCLK > 32000000UL
+    R_SYSTEM->MEMWAIT = 1U;
+#else
+    R_SYSTEM->MEMWAIT = 0U;
+#endif
 
-    /* All clock dividers = /1 (ICLK/PCLKA/B/D at 48MHz) */
-    R_SCKDIVCR = 0x00000000UL;
+    /* Dividers first (values are log2 of the division ratio), then select HOCO */
+#if RA4M1_SYSCLK > 32000000UL
+    R_SYSTEM->SCKDIVCR = RA_SCKDIV(1, 0, 1, 0, 1, 0, 0);   /* FCLK, BCLK, PCLKB = /2 */
+#else
+    R_SYSTEM->SCKDIVCR = RA_SCKDIV(0, 0, 0, 0, 0, 0, 0);
+#endif
+    R_SYSTEM->SCKSCR = 0U;                                  /* CKSEL = 000: HOCO */
+    while (R_SYSTEM->SCKSCR != 0U) { }
 
-    /* Switch system clock source to HOCO (0x01) */
-    R_SCKSCR = 0x01U;
+    RA_PRCR_LOCK();
 
-    /* Wait for clock source switch complete */
-    while ((R_SCKSCR & 0x07U) != 0x01U)
-        ;
+    SystemCoreClock = RA4M1_SYSCLK;
 
-    /* Lock clock registers */
-    R_SYSTEM_PRCR = PRCR_KEY | 0x0000U;
+    /* Free-running 1 ms SysTick from the CPU clock, no interrupt */
+    SysTick->CTRL = 0U;
+    SysTick->LOAD = (SystemCoreClock / 1000UL) - 1UL;
+    SysTick->VAL  = 0U;
+    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_ENABLE_Msk;
 }

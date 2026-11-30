@@ -37,7 +37,7 @@ REM DIR: FCD\RE\batch\racomp.bat
 
 @SET MX_CFLAGS=-mcpu=%MX_CORE% -mthumb %MX_FPU% -Os
 @SET MX_DEFINES=-D%MX_CHIPALT% -DRA_%MX_FAMILY% -DUSE_FULL_ASSERT=0 -DRA4M1_SYSCLK=%MX_CLOCK%UL
-@SET MX_HEADERS=-I"%MX_RE%\inc"
+@SET MX_HEADERS=-I"%MX_RE%\inc" -I"%MX_RE%\inc\cmsis"
 @SET MX_CTRL=-fmessage-length=0 -fdata-sections -ffunction-sections -w -c
 
 @REM Select system clock init based on device family (RA4=HOCO, RA6=HOCO+PLL)

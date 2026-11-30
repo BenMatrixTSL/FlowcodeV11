@@ -3,29 +3,21 @@
 // GUID: B84EFAE0-BE67-47FD-98EB-8EB8449912E5
 // DATE: 23\10\2026
 // DIR: CAL\RE\RE_CAL_CAN.c
+/*********************************************************************
+ *                  Flowcode CAL CAN File
+ *
+ * File: RE_CAL_CAN.c
+ *
+ * (c) 2026 Matrix TSL
+ * http://www.matrixtsl.com
+ *
+ * Changelog:
+ *
+ *  date  | by | description
+ * -------+----+-----------------------------------------------------
+ * 301126 |    | Placeholder: the previous version used an API and register
+ *        |    | map that did not match Flowcode or the RA4M1, so it has been
+ *        |    | withdrawn until a proper port exists.
+ */
 
-/* Flowcode CAL CAN - Renesas RA (stub - CAN not present on RA4M1 base device) */
-
-/* The RA4M1 does not include a CAN peripheral. This stub satisfies the
- * includes.c include chain. RA6M devices with CAN would implement this fully. */
-
-CALFUNCTION(void, FC_CAL_CAN_Init_, (MX_UINT32 Baud))
-{
-    (void)Baud;
-}
-
-CALFUNCTION(void, FC_CAL_CAN_Uninit_, (void))
-{
-}
-
-CALFUNCTION(MX_UINT8, FC_CAL_CAN_Tx_, (MX_UINT32 ID, MX_UINT8* Data, MX_UINT8 Len))
-{
-    (void)ID; (void)Data; (void)Len;
-    return 0U;
-}
-
-CALFUNCTION(MX_UINT8, FC_CAL_CAN_Rx_, (MX_UINT32* ID, MX_UINT8* Data, MX_UINT8* Len))
-{
-    (void)ID; (void)Data; (void)Len;
-    return 0U;
-}
+#error "The internal CAN peripheral is not yet supported on Renesas RA devices (RE CAL)"

@@ -3,140 +3,134 @@
 // GUID: B4DCF4E3-47B7-4710-9EF4-A6BB7FC83516
 // DATE: 23\10\2026
 // DIR: CAL\RE\RE_CAL_IO.c
-
-/*
- * Flowcode CAL IO - Renesas RA4M1
+/*********************************************************************
+ *                  Flowcode CAL IO File
  *
- * Uses RA4M1 IOPORT PCNTRx registers for port-level operations:
- *   PCNTR1: PDR (direction, upper 16) | PODR (output, lower 16)
- *   PCNTR2: EIDR (event, upper 16) | PIDR (input, lower 16)
- *   PCNTR3: POSR (set, upper 16) | PORR (reset, lower 16)
+ * File: RE_CAL_IO.c
  *
- * Pin direction must be configured by user code or the fcdx <inline> init.
- * Flowcode components that need DDR control call FC_CAL_Port_SetDir__x().
+ * (c) 2026 Matrix TSL
+ * http://www.matrixtsl.com
+ *
+ * Software License Agreement
+ *
+ * The software supplied herewith by Matrix TSL (the
+ * solely and exclusively on the Company's products. The software
+ * is owned by the Company, and is protected under applicable
+ * copyright laws. All rights are reserved. Any use in violation
+ * of the foregoing restrictions may subject the user to criminal
+ * sanctions under applicable laws, as well as to civil liability
+ * for the breach of the terms and conditions of this licence.
+ *
+ * WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING, BUT NOT LIMITED
+ * TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+ * PARTICULAR PURPOSE APPLY TO THIS SOFTWARE. THE COMPANY SHALL NOT,
+ * IN ANY CIRCUMSTANCES, BE LIABLE FOR SPECIAL, INCIDENTAL OR
+ * CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * Changelog:
+ *
+ *  date  | by | description
+ * -------+----+-----------------------------------------------------
+ * 301126 |    | Rewritten to the STARM CAL interface on the Renesas FSP
+ *        |    | device header (R7FA*.h via ra_device.h)
  */
 
-#include "ra4m1.h"
+/*
+ * RA port registers, always accessed as 32-bit words (the 16-bit aliases in
+ * the vendor header are mirrored relative to the 32-bit bit positions):
+ *
+ *   PCNTR1  bits 15:0 PDR  (1 = output)      bits 31:16 PODR (output data)
+ *   PCNTR2  bits 15:0 PIDR (input data)      bits 31:16 EIDR
+ *   PCNTR3  bits 15:0 POSR (write 1 = set)   bits 31:16 PORR (write 1 = clear)
+ *
+ * Like the STARM CAL, the _DDR variants also return a pin to plain GPIO if a
+ * peripheral (PmnPFS.PMR) or analog input (PmnPFS.ASEL) had claimed it. Pull-up
+ * and open-drain settings in PmnPFS are left as they are.
+ */
 
-/* -------------------------------------------------------------------------
-   Generic port read/write helpers - all ports share the same register layout
-   ------------------------------------------------------------------------- */
+#include "RE_CAL_IO.h"
 
-static inline unsigned short ra_port_read(unsigned int port_num)
+
+// Clear PMR/ASEL on any masked pin that a peripheral or the ADC has claimed
+static void FC_CAL_Port_ToGPIO__x (RA_PORT_TypeDef *PORT, MX_UINT16 Mask)
 {
-    return (unsigned short)(R_PORT(port_num)->PIDR);
+	MX_UINT32 port = RA_PORT_INDEX(PORT);
+	MX_UINT32 m = Mask;
+	MX_UINT32 pin;
+
+	while (m)
+	{
+		pin = (MX_UINT32)__builtin_ctz(m);
+		m &= m - 1U;
+		if (RA_PFS(port, pin) & (RA_PFS_PMR | RA_PFS_ASEL))
+			RA_PinGPIO(port, pin);
+	}
 }
 
-static inline void ra_port_write(unsigned int port_num, unsigned short mask, unsigned short value)
+
+static void FC_CAL_Port_Out__x (RA_PORT_TypeDef *PORT, MX_UINT16 OutMask, MX_UINT16 OutValue)
 {
-    /* Use POSR (set) and PORR (reset) for atomic bit manipulation */
-    R_PORT(port_num)->POSR = (unsigned short)(mask & value);
-    R_PORT(port_num)->PORR = (unsigned short)(mask & ~value);
+	MX_UINT32 set = (MX_UINT32)(OutValue & OutMask);
+	MX_UINT32 clr = (MX_UINT32)(~OutValue & OutMask);
+
+	PORT->PCNTR3 = set | (clr << 16);
 }
 
-static inline void ra_port_setdir(unsigned int port_num, unsigned short mask, unsigned char is_output)
+
+static void FC_CAL_Port_Out_DDR__x (RA_PORT_TypeDef *PORT, MX_UINT16 OutMask, MX_UINT16 OutValue)
 {
-    unsigned short pdr = R_PORT(port_num)->PDR;
-    if (is_output)
-        R_PORT(port_num)->PDR = (unsigned short)(pdr | mask);
-    else
-        R_PORT(port_num)->PDR = (unsigned short)(pdr & ~mask);
+	// Output level first, then direction, so the pin does not glitch
+	FC_CAL_Port_Out__x(PORT, OutMask, OutValue);
+	PORT->PCNTR1 |= (MX_UINT32)OutMask;
+	FC_CAL_Port_ToGPIO__x(PORT, OutMask);
 }
 
-/* -------------------------------------------------------------------------
-   Port 0
-   ------------------------------------------------------------------------- */
-void FC_CAL_Port_Out__0(unsigned short Mask, unsigned char Shift, unsigned short Value)
+
+static MX_UINT16 FC_CAL_Port_In__x (RA_PORT_TypeDef *PORT, MX_UINT16 InMask, MX_UINT16 Shift)
 {
-    ra_port_write(0, Mask, (unsigned short)(Value << Shift));
+	return (MX_UINT16)(((PORT->PCNTR2 & 0xFFFFUL) & InMask) >> Shift);
 }
 
-unsigned short FC_CAL_Port_In__0(unsigned short Mask, unsigned char Shift)
+
+// Switch the selected pins to digital inputs without touching pull-up configuration
+static void FC_CAL_Port_SetInput__x (RA_PORT_TypeDef *PORT, MX_UINT16 InMask)
 {
-    return (unsigned short)((ra_port_read(0) & Mask) >> Shift);
+	PORT->PCNTR1 &= ~(MX_UINT32)InMask;
+	FC_CAL_Port_ToGPIO__x(PORT, InMask);
 }
 
-void FC_CAL_Port_SetDir__0(unsigned short Mask, unsigned char IsOutput)
+
+static MX_UINT16 FC_CAL_Port_In_DDR__x (RA_PORT_TypeDef *PORT, MX_UINT16 InMask, MX_UINT16 Shift)
 {
-    ra_port_setdir(0, Mask, IsOutput);
+	FC_CAL_Port_SetInput__x(PORT, InMask);
+
+	return (MX_UINT16)(((PORT->PCNTR2 & 0xFFFFUL) & InMask) >> Shift);
 }
 
-/* -------------------------------------------------------------------------
-   Port 1
-   ------------------------------------------------------------------------- */
-void FC_CAL_Port_Out__1(unsigned short Mask, unsigned char Shift, unsigned short Value)
+
+static MX_UINT16 FC_CAL_Bit_In__x (RA_PORT_TypeDef *PORT, MX_UINT16 Pin)
 {
-    ra_port_write(1, Mask, (unsigned short)(Value << Shift));
+	return (MX_UINT16)((PORT->PCNTR2 >> Pin) & 1UL);
 }
 
-unsigned short FC_CAL_Port_In__1(unsigned short Mask, unsigned char Shift)
+
+static MX_UINT16 FC_CAL_Bit_In_DDR__x (RA_PORT_TypeDef *PORT, MX_UINT16 Pin)
 {
-    return (unsigned short)((ra_port_read(1) & Mask) >> Shift);
+	FC_CAL_Port_SetInput__x(PORT, (MX_UINT16)(1U << Pin));
+
+	return (MX_UINT16)((PORT->PCNTR2 >> Pin) & 1UL);
 }
 
-void FC_CAL_Port_SetDir__1(unsigned short Mask, unsigned char IsOutput)
-{
-    ra_port_setdir(1, Mask, IsOutput);
-}
 
-/* -------------------------------------------------------------------------
-   Port 2
-   ------------------------------------------------------------------------- */
-void FC_CAL_Port_Out__2(unsigned short Mask, unsigned char Shift, unsigned short Value)
+// Enable or disable the internal pull-up on a pin (RA has pull-ups only)
+static void FC_CAL_Port_SetPullUp__x (RA_PORT_TypeDef *PORT, MX_UINT16 Pin, MX_UINT8 Enable)
 {
-    ra_port_write(2, Mask, (unsigned short)(Value << Shift));
-}
+	MX_UINT32 port = RA_PORT_INDEX(PORT);
 
-unsigned short FC_CAL_Port_In__2(unsigned short Mask, unsigned char Shift)
-{
-    return (unsigned short)((ra_port_read(2) & Mask) >> Shift);
-}
-
-void FC_CAL_Port_SetDir__2(unsigned short Mask, unsigned char IsOutput)
-{
-    ra_port_setdir(2, Mask, IsOutput);
-}
-
-/* -------------------------------------------------------------------------
-   Port 3
-   ------------------------------------------------------------------------- */
-void FC_CAL_Port_Out__3(unsigned short Mask, unsigned char Shift, unsigned short Value)
-{
-    ra_port_write(3, Mask, (unsigned short)(Value << Shift));
-}
-
-unsigned short FC_CAL_Port_In__3(unsigned short Mask, unsigned char Shift)
-{
-    return (unsigned short)((ra_port_read(3) & Mask) >> Shift);
-}
-
-void FC_CAL_Port_SetDir__3(unsigned short Mask, unsigned char IsOutput)
-{
-    ra_port_setdir(3, Mask, IsOutput);
-}
-
-/* -------------------------------------------------------------------------
-   Port 4
-   ------------------------------------------------------------------------- */
-void FC_CAL_Port_Out__4(unsigned short Mask, unsigned char Shift, unsigned short Value)
-{
-    ra_port_write(4, Mask, (unsigned short)(Value << Shift));
-}
-
-unsigned short FC_CAL_Port_In__4(unsigned short Mask, unsigned char Shift)
-{
-    return (unsigned short)((ra_port_read(4) & Mask) >> Shift);
-}
-
-void FC_CAL_Port_SetDir__4(unsigned short Mask, unsigned char IsOutput)
-{
-    ra_port_setdir(4, Mask, IsOutput);
-}
-
-/* -------------------------------------------------------------------------
-   EXTI / external interrupt pin init (stub - expanded per chip FCD)
-   ------------------------------------------------------------------------- */
-void MX_EXTI_PinInit(void)
-{
-    /* Configured per pin in the FCDX <inline> init section */
+	RA_PFS_UNLOCK();
+	if (Enable)
+		RA_PFS(port, Pin) |= RA_PFS_PCR;
+	else
+		RA_PFS(port, Pin) &= ~RA_PFS_PCR;
+	RA_PFS_LOCK();
 }

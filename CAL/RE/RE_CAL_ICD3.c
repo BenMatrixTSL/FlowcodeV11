@@ -3,16 +3,21 @@
 // GUID: 1E3C3BB6-D688-400C-8792-F005BAFEA995
 // DATE: 23\10\2026
 // DIR: CAL\RE\RE_CAL_ICD3.c
+/*********************************************************************
+ *                  Flowcode CAL ICD3 File
+ *
+ * File: RE_CAL_ICD3.c
+ *
+ * (c) 2026 Matrix TSL
+ * http://www.matrixtsl.com
+ *
+ * Changelog:
+ *
+ *  date  | by | description
+ * -------+----+-----------------------------------------------------
+ * 301126 |    | Placeholder: the previous version used an API and register
+ *        |    | map that did not match Flowcode or the RA4M1, so it has been
+ *        |    | withdrawn until a proper port exists.
+ */
 
-/* Flowcode CAL ICD3 - Renesas RA (debug/ICD stub - not applicable, no ICD3 on ARM) */
-
-/* ICD3 is a PIC-family debugger interface. This stub satisfies the include chain
- * for ARM-based RE targets where ICD3 is not used. */
-
-CALFUNCTION(void, FC_CAL_ICD3_Init_, (void))
-{
-}
-
-CALFUNCTION(void, FC_CAL_ICD3_Uninit_, (void))
-{
-}
+#error "Flowcode ICD (In-Circuit Debug) is not yet supported on Renesas RA devices (RE CAL)"

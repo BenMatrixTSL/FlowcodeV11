@@ -6,22 +6,23 @@
 
 /*
  * Renesas RA4M1 Linker Script (Arduino Uno R4 bootloader offset)
- * App starts at 0x00008000 (after 32KB bootloader area).
- * Flash: 256KB total, app uses 224KB from offset 0x8000
+ * App starts at 0x00004000 (after 16KB Arduino bootloader area).
+ * Flash: 256KB total, app uses 240KB from offset 0x4000
+ * (matches ArduinoCore-renesas FLASH_IMAGE_START = 0x4000, Minima and WiFi)
  * RAM:    32KB at 0x20000000
  *
- * Program using DFU (bossac/dfu-util) over USB from bootloader.
+ * Minima: dfu-util over USB. WiFi: bossac via the ESP32-S3 USB bridge.
  */
 
 _Min_Heap_Size  = 0x200;
 _Min_Stack_Size = 0x400;
 
-/* Bootloader occupies 0x00000000-0x00007FFF (32KB) */
-_BOOT_SIZE = 0x8000;
+/* Bootloader occupies 0x00000000-0x00003FFF (16KB) */
+_BOOT_SIZE = 0x4000;
 
 MEMORY
 {
-  FLASH (rx)  : ORIGIN = 0x00008000, LENGTH = _ROMSIZE - _BOOT_SIZE
+  FLASH (rx)  : ORIGIN = _BOOT_SIZE, LENGTH = _ROMSIZE - _BOOT_SIZE
   RAM   (xrw) : ORIGIN = 0x20000000, LENGTH = _RAMSIZE
 }
 
@@ -94,6 +95,7 @@ SECTIONS
 
   /DISCARD/ :
   {
+    *(.option_setting)            /* bootloader owns the option-setting memory */
     libc.a(*)
     libm.a(*)
     libgcc.a(*)
