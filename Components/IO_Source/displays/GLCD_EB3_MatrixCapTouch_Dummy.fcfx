@@ -1,5 +1,5 @@
 <root>
-<document scada='0' projtype='1' schema='103' license='1,BenR,C9TN1M' title='New Embedded Project' description='' fcversion='720896' target='ARD.ATMEGA.E-Blocks3 ArdMega Programmer' >
+<document scada='0' projtype='1' schema='103' license='1,82702381,95CJQR' title='New Embedded Project' description='' fcversion='720899' target='ARD.ATMEGA.E-Blocks3 ArdMega Programmer' >
 	<config data='' clkspd='16000000' simspd='0' usewdt='0' constif='0' Use3V3='0' />
 	<plugins >
 		<dll_models enabled='1' />
@@ -57,7 +57,7 @@
 	<components >
 		<settings autoimg='0' center='1' unitscale='0' fixedscale='0' fixedx='25' fixedy='25' fixedz='25' headcode='0' />
 		<definition guid='c04afb7a-8f2f-4408-8699-9e171190e54e' vstate='40' vmin='0' vmaj='1' srcleaf='GLCD_ILI9488_MatrixCapTouch_Dummy.fcfx' visiblename='GLCD (E-BLOCKS 3) Dummy' description='' category='Graphical Color' category2='' category3='' bIs2dOnly='0' bIs3dOnly='0' bIsWysiwyg='0' catenable='1' author='Matrix TSL' manuname='' manucode='' sysinfo='11' keywords='' dynamic='0' scadaCompatible='0' embeddedCompatible='1' showmacros='1' iconpath='' />
-		<component class_type='root' codename='gLCD_EB3_Dummy' panelId='-1' x='0' y='0' z='0' xsz='1' ysz='1' zsz='1' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='0' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' >
+		<component class_type='root' codename='gLCD_EB3_Dummy' panelId='-1' x='0' y='0' z='0' xsz='1' ysz='1' zsz='1' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='0' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='0' >
 			<resources />
 			<properties />
 			<values />
@@ -65,10 +65,13 @@
 			<apis >
 				<api name='DrawBitmapScaled' alt='DrawBitmapScaled_Sim' type='1' proto='1' />
 				<api name='DrawQRCode' alt='DrawQRCode_Sim' type='1' proto='1' />
+				<api name='GraphCreate' alt='GraphCreate_Sim' type='1' proto='1' />
 				<api name='SetBitmapTransparency' alt='SetBitmapTransparency_Sim' type='1' proto='1' />
 				<api name='DrawBitmap' alt='DrawBitmap_Sim' type='1' proto='1' />
-				<api name='SendBinaryScene' alt='SendBinaryScene' type='1' proto='1' />
 				<api name='DrawBezier' alt='DrawBezierSim' type='1' proto='1' />
+				<api name='SendBinaryScene' alt='SendBinaryScene' type='1' proto='1' />
+				<api name='SetColourPalette' alt='SetColourPalette_Sim' type='1' proto='1' />
+				<api name='GraphAddData' alt='GraphAddData_Sim' type='1' proto='1' />
 			</apis>
 			<variables >
 				<variable public='0' >
@@ -114,8 +117,7 @@
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='SetBitmapTransparency_Sim' description='Assigns the colour to use as the transparent mask. 
-Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Transparent parameter is set.' statediag='0' >
+					<flowline name='SetBitmapTransparency_Sim' description='Assigns the colour to use as the transparent mask. &#10;Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Transparent parameter is set.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<param name='R' type='u8' description='Colour channel. Range: 0 to 255' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='G' type='u8' description='Colour channel. Range: 0 to 255' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -134,8 +136,27 @@ Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Trans
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='SetBitmapTransparency' description='Assigns the colour to use as the transparent mask. 
-Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Transparent parameter is set.' statediag='0' >
+					<flowline name='GraphCreate' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster&#10;than drawing the graph from the microcontroller. Only one graph can be active at a time, creating a new graph&#10;replaces the old one. The border, background, grid and minor grid colours come from the selected colour&#10;palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X' type='u16' description='Left edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='u16' description='Top edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Width' type='u16' description='The graph is drawn from X to X + Width' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Height' type='u16' description='The graph is drawn from Y to Y + Height' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MinX' type='s16' description='XY graphs only: value represented by the left edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MaxX' type='s16' description='XY graphs only: value represented by the right edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MinY' type='s16' description='Value represented by the bottom edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MaxY' type='s16' description='Value represented by the top edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Type' type='u8' description='0 = Scrolling, 1 = XY' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='NumPoints' type='u8' description='Scrolling graphs: number of points across the graph, maximum 180' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Palette' type='u8' description='Colour palette 0 to 9' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='XDiv' type='u8' description='Number of major X grid divisions, 0 or 1 = no grid lines' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='XSubDiv' type='u8' description='Number of minor divisions in each major X division, 0 or 1 = none' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='YDiv' type='u8' description='Number of major Y grid divisions, 0 or 1 = no grid lines' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='YSubDiv' type='u8' description='Number of minor divisions in each major Y division, 0 or 1 = none' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='SetBitmapTransparency' description='Assigns the colour to use as the transparent mask. &#10;Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Transparent parameter is set.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<param name='R' type='u8' description='Colour channel. Range: 0 to 255' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='G' type='u8' description='Colour channel. Range: 0 to 255' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -177,28 +198,12 @@ Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Trans
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='SendBinaryScene' description='' statediag='0' >
+					<flowline name='GraphAddData_Sim' description='Adds a data point to a trace on the graph created by GraphCreate (API command M).&#10;Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest&#10;trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<param name='Data' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
-							<array size='2048' />
-						</param>
-						<param name='Length' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Main' description='' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='DrawQRCode_Sim' description='' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<param name='X1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Y1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Scaler' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Text' type='T8*' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
-							<array size='20' />
-						</param>
+						<param name='Trace' type='u8' description='Trace index 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='X' type='s16' description='XY graphs only: X value, ignored for scrolling graphs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='s16' description='Y value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='Drawn by the display firmware, not simulated.&#10;The Display Creator Graph draws the graph manually during simulation.' textarea='12,0,12,0' />
 					</flowline>
 				</macro>
 				<macro >
@@ -224,101 +229,15 @@ Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Trans
 						<local name='dist1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='dist2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='CurveSize' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='Default resolution if zero' exp='.Resolution = 0' swap='0' >
-							<flowline >
-								<command class_type='calculation' title='Estimate curve size' >
-									<exp exp='.dx = .CX - .X0' />
-									<exp exp='.dy = .CY - .Y0' />
-								</command>
-								<command class_type='decision' title='abs(dx)' exp='.dx &lt; 0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.dx = 0 - .dx' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='decision' title='abs(dy)' exp='.dy &lt; 0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.dy = 0 - .dy' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.dist1 = .dx + .dy' />
-									<exp exp='.dx = .X2 - .CX' />
-									<exp exp='.dy = .Y2 - .CY' />
-								</command>
-								<command class_type='decision' title='abs(dx)' exp='.dx &lt; 0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.dx = 0 - .dx' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='decision' title='abs(dy)' exp='.dy &lt; 0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.dy = 0 - .dy' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.dist2 = .dx + .dy' />
-									<exp exp='.CurveSize = .dist1 + .dist2' />
-									<exp exp='.Resolution = .CurveSize / 3' />
-								</command>
-								<command class_type='decision' title='Clamp minimum resolution' exp='.Resolution &lt; 8' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Resolution = 8' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='decision' title='Clamp maximum resolution' exp='.Resolution &gt; 128' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Resolution = 128' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-						<command class_type='calculation' title='Initialise t and step' >
-							<exp exp='.t = 0.0' />
-							<exp exp='.step = 1.0 / FLOAT .Resolution' />
-						</command>
-						<command class_type='loop' title='Loop' type='2' forvar='.i' exp='.Resolution + 1' >
-							<flowline >
-								<command class_type='calculation' title='Bezier calculation' >
-									<exp exp='.one_minus_t = 1.0 - .t' />
-									<exp exp='.fx = (.one_minus_t * .one_minus_t * FLOAT .X0) + (2.0 * .one_minus_t * .t * FLOAT .CX) + (.t * .t * FLOAT .X2)' />
-									<exp exp='.fy = (.one_minus_t * .one_minus_t * FLOAT .Y0) + (2.0 * .one_minus_t * .t * FLOAT .CY) + (.t * .t * FLOAT .Y2)' />
-									<exp exp='.Xp = round(.fx)' />
-									<exp exp='.Yp = round(.fy)' />
-								</command>
-								<command class_type='call' title='Plot point' macro='DrawLine' >
-									<argument exp='.X0' />
-									<argument exp='.Y0' />
-									<argument exp='.Xp' />
-									<argument exp='.Yp' />
-								</command>
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.X0 = .Xp' />
-									<exp exp='.Y0 = .Yp' />
-								</command>
-								<command class_type='calculation' title='Increment t' >
-									<exp exp='.t = .t + .step' />
-								</command>
-							</flowline>
-						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='SendBinaryScene' description='' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Data' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='2048' />
+						</param>
+						<param name='Length' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 					</flowline>
 				</macro>
 				<macro >
@@ -331,15 +250,72 @@ Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Trans
 						<param name='X2' type='u16' description='End X coordinate' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y2' type='u16' description='End Y coordinate' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Resolution' type='u16' description='Number of segments to approximate the curve, 0 chooses an automatic value based on curve size.' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='sim' title='Component Macro' component='Base_GLCD' macro='DrawBezier' >
-							<argument exp='.X0' />
-							<argument exp='.Y0' />
-							<argument exp='.CX' />
-							<argument exp='.CY' />
-							<argument exp='.X2' />
-							<argument exp='.Y2' />
-							<argument exp='.Resolution' />
-						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='SetColourPalette' description='Sets the four colours of one of the ten colour palettes held by the display firmware (API command u).&#10;Colours are 0xBBGGRR as used by Flowcode colour properties.&#10;Graphs use 0 = Border, 1 = Background, 2 = Grid, 3 = Minor grid.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Palette' type='u8' description='Colour palette 0 to 9' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour0' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour1' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour2' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour3' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GraphCreate_Sim' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster&#10;than drawing the graph from the microcontroller. Only one graph can be active at a time, creating a new graph&#10;replaces the old one. The border, background, grid and minor grid colours come from the selected colour&#10;palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X' type='u16' description='Left edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='u16' description='Top edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Width' type='u16' description='The graph is drawn from X to X + Width' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Height' type='u16' description='The graph is drawn from Y to Y + Height' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MinX' type='s16' description='XY graphs only: value represented by the left edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MaxX' type='s16' description='XY graphs only: value represented by the right edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MinY' type='s16' description='Value represented by the bottom edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MaxY' type='s16' description='Value represented by the top edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Type' type='u8' description='0 = Scrolling, 1 = XY' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='NumPoints' type='u8' description='Scrolling graphs: number of points across the graph, maximum 180' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Palette' type='u8' description='Colour palette 0 to 9' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='XDiv' type='u8' description='Number of major X grid divisions, 0 or 1 = no grid lines' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='XSubDiv' type='u8' description='Number of minor divisions in each major X division, 0 or 1 = none' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='YDiv' type='u8' description='Number of major Y grid divisions, 0 or 1 = no grid lines' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='YSubDiv' type='u8' description='Number of minor divisions in each major Y division, 0 or 1 = none' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='Drawn by the display firmware, not simulated.&#10;The Display Creator Graph draws the graph manually during simulation.' textarea='12,0,12,0' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='SetColourPalette_Sim' description='Sets the four colours of one of the ten colour palettes held by the display firmware (API command u).&#10;Colours are 0xBBGGRR as used by Flowcode colour properties.&#10;Graphs use 0 = Border, 1 = Background, 2 = Grid, 3 = Minor grid.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Palette' type='u8' description='Colour palette 0 to 9' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour0' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour1' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour2' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour3' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='Drawn by the display firmware, not simulated.&#10;The Display Creator Graph draws the graph manually during simulation.' textarea='12,0,12,0' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Main' description='' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='DrawQRCode_Sim' description='' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Scaler' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Text' type='T8*' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</param>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GraphAddData' description='Adds a data point to a trace on the graph created by GraphCreate (API command M).&#10;Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest&#10;trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Trace' type='u8' description='Trace index 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='X' type='s16' description='XY graphs only: X value, ignored for scrolling graphs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='s16' description='Y value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 					</flowline>
 				</macro>
 			</macros>
@@ -349,10 +325,10 @@ Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Trans
 	<keymap />
 	<panel2d shadows='0' lighting='2' brightness='0' >
 		<background rgb='7292207' img='' style='0' />
-		<camera xe='0' ye='0' ze='2280.62' xt='0' yt='0' zt='0' xquat='0' yquat='0' zquat='0' wquat='1' />
-		<viewport dx='569' dy='849' zoom='30.1887' fix_topleft='0' />
+		<camera xe='0' ye='0' ze='2136.33' xt='0' yt='0' zt='0' xquat='0' yquat='0' zquat='0' wquat='1' />
+		<viewport dx='533' dy='849' zoom='30.1887' fix_topleft='0' />
 		<page x='1000' y='1000' show='0' rgb='7360576' />
-		<winpos ID='7005' RectRecentFloat='724,181,1378,735' RectRecentDocked='0,0,569,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
+		<winpos ID='7005' RectRecentFloat='724,181,1378,735' RectRecentDocked='0,0,533,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
 	</panel2d>
 	<panel3d shadows='0' lighting='2' brightness='0' perspective='1' >
 		<background rgb='8409120' img='' style='0' />
@@ -365,23 +341,28 @@ Anything in this specific colour will not be drawn when the DrawBitmap-&gt;Trans
 		<camerakey4 xe='-300' ye='-6.66134e-14' ze='6.66134e-14' xt='0' yt='0' zt='0' xquat='-0.5' yquat='0.5' zquat='0.5' wquat='0.5' />
 		<camerakey5 xe='300' ye='-6.66134e-14' ze='6.66134e-14' xt='0' yt='0' zt='0' xquat='-0.5' yquat='-0.5' zquat='-0.5' wquat='0.5' />
 		<camerakey6 xe='-173.205' ye='-173.205' ze='173.205' xt='0' yt='0' zt='0' xquat='-0.424708' yquat='0.17592' zquat='0.339851' wquat='0.820473' />
-		<winpos ID='7004' RectRecentFloat='0,630,650,1080' RectRecentDocked='0,0,484,450' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
+		<winpos ID='7004' RectRecentFloat='0,630,650,1080' RectRecentDocked='0,0,265,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
 	</panel3d>
 	<panels2d count='1' >
 		<panel2d_0 id='0' name='2D Panel' type='0' >
-			<winpos ID='1171' RectRecentFloat='652,352,1302,802' RectRecentDocked='865,141,1434,1013' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
+			<winpos ID='1171' RectRecentFloat='652,352,1302,802' RectRecentDocked='915,141,1451,1013' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
 			<background fill='288230376151053813' showgrid='1' gridstyle='1' gridsize='10' gridbrush='71776119075691740' snaptogrid='1' fitcomp='0' disp_x='300' disp_y='400' scale='100' disp_col='16777215' />
 		</panel2d_0>
 	</panels2d>
 	<layout >
-		<view type='0' name='Main' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAbQQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='DrawBitmap' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAbQQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='DrawBitmap_Sim' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAbQQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='DrawBitmapScaled' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAbQQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='DrawBitmapScaled_Sim' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAbQQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='DrawQRCode' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAbQQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='DrawQRCode_Sim' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAbQQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='SendBinaryScene' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAbQQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Main' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawBitmap' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawBitmap_Sim' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawBitmapScaled' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawBitmapScaled_Sim' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawQRCode' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawQRCode_Sim' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='SendBinaryScene' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawBezier' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawBezierSim' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GraphAddData' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GraphAddData_Sim' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GraphCreate' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
 	</layout>
 </document>
 </root>

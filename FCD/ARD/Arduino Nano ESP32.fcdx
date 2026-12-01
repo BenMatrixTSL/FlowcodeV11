@@ -1,0 +1,740 @@
+<!-- CRC: 2A91787DEE406C1E1E100DE8DD2FBD097BB5476ED29E05126DCA357C5EEE6730A5C1245919434F1F2FE4F859B83E1AF842A3931DBD3AB6463F9D29A28A2D6CE4E1AAA3F9717AFC52EAF54DB39CA65553D40765EF942CB299A9B11F738DF98E15BDBBE71BF272D5EAAA28D451422BD2BA7E1A1F2BA55C6B548A4344D65EFEEB8F6520BF54832C8FD121302EBBE5B0FA9DF729B37E14C7962F4BABFDDDCBC1232EE9135EA5D1C2B2C23ECE6775204879279AA1C8E4C2264969086944AE325796A6288075A593F8578DBF2E96E29B820D8CFDFAEBA33F70462EACA9CE2DF1EA8436E42CFE37638C9748 -->
+<!-- REVISION: 1.0 -->
+<!-- GUID: 2C8A7097-99D1-4155-B52A-766B9F296C57 -->
+<!-- DATE: 01\12\2026 -->
+<!-- DIR: FCD\ARD\Arduino|Nano|ESP32.fcdx -->
+<!-- REVISION: 1.0 -->
+<!-- GUID: 2C8A7097-99D1-4155-B52A-766B9F296C57 -->
+<!-- DATE: 01\12\2026 -->
+<!-- DIR: FCD\ARD\Arduino|Nano|ESP32.fcdx -->
+<root>
+
+<build>
+<compiler   exe="$(fcddir)ESP\Batch\esp32_build.bat" params="&quot;$(compileresp)&quot; &quot;$(target)&quot; &quot;$(outdir)&quot; esp32_s3_sdkconfig  esp32s3 " />
+<linker     exe="$(appdir)tools\DoNothing\DoNothing.exe" params="" />
+<programmer exe="$(fcddir)ESP\Batch\esp32_prog.bat"  params="&quot;$(compileresp)&quot; &quot;$(target)&quot; &quot;$(outdir)&quot; $(comport) 115200 esp32_s3_sdkconfig  esp32s3 " UsesComm="1" />
+</build>
+
+
+<!-- Arduino Nano ESP32 (ABX00083): u-blox NORA-W106 module (ESP32-S3), 16 MB flash.
+     product='ARD' puts it in the Arduino pack; compiler/cal='ESP' and the MX_CAL_ESP32 define in <inline><defines>
+     select the ESP toolchain and CAL (CAL\internals.c then drops MX_CAL_ARD).
+     Builds with the same ESP-IDF config as the other ESP32-S3 targets (esp32_s3_sdkconfig): PSRAM is not enabled. -->
+<device file='Arduino Nano ESP32'
+		name='NORA-W106'
+		namealt='esp32s3'
+		product='ARD' compiler='ESP'
+		cal='ESP'
+		family='ESP32'
+		bits='32' >
+
+    <comminfo>
+        <com pid="1001" vid="303A" devdesc="USB JTAG/serial debug unit" />
+        <com pid="0070" vid="2341" devdesc="Arduino Nano ESP32" />
+    </comminfo>
+	
+    <clock max_speed='240000000' master_divider='1' default='240000000' />
+    
+    <memory >
+        <flash bytes='16777216' />
+        <ram bytes='327680' />
+    </memory>
+
+    <!-- Header pins: left side top to bottom (USB at the top), then right side bottom to top, followed by the
+         on-board RGB LED. GPIO numbers from arduino-esp32 variants/arduino_nano_nora/pins_arduino.h.
+         B0 / B1 are listed without a GPIO (not defined in pins_arduino.h). -->
+    <pins sides='2' smd='0' alt_pin_refs="1" >
+		<pin name='D13 / SCK / LED / IO48' port='1' bit='16' rpreg='48' rpnum='48' caption="D13" />
+		<pin name='3V3' />
+		<pin name='B0' />
+		<pin name='A0 / IO1 / ADC0' port='0' bit='1' adc='0' rpreg='1' rpnum='1' caption="A0" />
+		<pin name='A1 / IO2 / ADC1' port='0' bit='2' adc='1' rpreg='2' rpnum='2' caption="A1" />
+		<pin name='A2 / IO3 / ADC2' port='0' bit='3' adc='2' rpreg='3' rpnum='3' caption="A2" />
+		<pin name='A3 / IO4 / ADC3' port='0' bit='4' adc='3' rpreg='4' rpnum='4' caption="A3" />
+		<pin name='A4 / SDA / IO11 / ADC32' port='0' bit='11' adc='32' rpreg='11' rpnum='11' caption="A4" />
+		<pin name='A5 / SCL / IO12 / ADC33' port='0' bit='12' adc='33' rpreg='12' rpnum='12' caption="A5" />
+		<pin name='A6 / IO13 / ADC34' port='0' bit='13' adc='34' rpreg='13' rpnum='13' caption="A6" />
+		<pin name='A7 / IO14 / ADC35' port='0' bit='14' adc='35' rpreg='14' rpnum='14' caption="A7" />
+		<pin name='VBUS' />
+		<pin name='B1' />
+		<pin name='GND' />
+		<pin name='VIN' />
+		<pin name='D1 / TX / IO43' port='1' bit='11' rpreg='43' rpnum='43' caption="D1" />
+		<pin name='D0 / RX / IO44' port='1' bit='12' rpreg='44' rpnum='44' caption="D0" />
+		<pin name='RST' />
+		<pin name='GND' />
+		<pin name='D2 / IO5 / ADC4' port='0' bit='5' adc='4' rpreg='5' rpnum='5' caption="D2" />
+		<pin name='D3 / IO6 / ADC5' port='0' bit='6' adc='5' rpreg='6' rpnum='6' caption="D3" />
+		<pin name='D4 / IO7 / ADC6' port='0' bit='7' adc='6' rpreg='7' rpnum='7' caption="D4" />
+		<pin name='D5 / IO8 / ADC7' port='0' bit='8' adc='7' rpreg='8' rpnum='8' caption="D5" />
+		<pin name='D6 / IO9 / ADC8' port='0' bit='9' adc='8' rpreg='9' rpnum='9' caption="D6" />
+		<pin name='D7 / IO10 / ADC9' port='0' bit='10' adc='9' rpreg='10' rpnum='10' caption="D7" />
+		<pin name='D8 / IO17 / ADC38' port='0' bit='17' adc='38' rpreg='17' rpnum='17' caption="D8" />
+		<pin name='D9 / IO18 / ADC39' port='0' bit='18' adc='39' rpreg='18' rpnum='18' caption="D9" />
+		<pin name='D10 / SS / IO21' port='0' bit='21' rpreg='21' rpnum='21' caption="D10" />
+		<pin name='D11 / MOSI / IO38' port='1' bit='6' rpreg='38' rpnum='38' caption="D11" />
+		<pin name='D12 / MISO / IO47' port='1' bit='15' rpreg='47' rpnum='47' caption="D12" />
+		<pin name='LED_RED / IO46' port='1' bit='14' rpreg='46' rpnum='46' caption="LED_RED" />
+		<pin name='LED_GREEN / IO0' port='0' bit='0' rpreg='0' rpnum='0' caption="LED_GREEN" />
+		<pin name='LED_BLUE / IO45' port='1' bit='13' rpreg='45' rpnum='45' caption="LED_BLUE" />
+    </pins>
+    
+    <biasresistors allpins='1' mode='3' >
+    	<code>
+	    <pullup code='gpio_set_pull_mode(xxx, GPIO_PULLUP_ONLY);' />
+	    <pulldown code='gpio_set_pull_mode(xxx, GPIO_PULLDOWN_ONLY);' />
+	    <disable code='gpio_set_pull_mode(xxx, GPIO_FLOATING);' />
+    	</code>
+    </biasresistors>
+    
+    <adc type='1' bits='12' >
+        <speed >
+            <option name='Fixed' value='3' />
+        </speed>
+        <vref>
+            <option name='2450mV' value='0' />
+            <option name='1750mV' value='1' />
+            <option name='1250mV' value='2' />
+            <option name='950mV' value='3' />
+        </vref>
+    </adc>
+
+    <!-- No DAC: the ESP32-S3 has no DAC peripheral. -->
+	
+    <eeprom type='1' bytes='128' address='0' />
+	
+    <spi remappable='1' >
+        <clk  rpnum='1' caption="GPIO39" />
+        <miso rpreg='SPI1' />
+        <mosi rpnum='1' caption="GPIO39" />
+    </spi>
+
+    <spi remappable='1' >
+        <clk  rpnum='1' caption="GPIO39" />
+        <miso rpreg='SPI2' />
+        <mosi rpnum='1' caption="GPIO39" />
+    </spi>
+
+    <i2c remappable='1' >
+        <sda rpnum='1' caption="GPIO39" rpreg='I2C1' />
+        <scl rpreg='I2C2' />
+    </i2c>
+
+    <i2c remappable='1' >
+        <sda rpnum='1' caption="GPIO39" rpreg='I2C3' />
+        <scl rpreg='I2C4' />
+    </i2c>
+
+    <i2s type='1' remappable='1' >
+        <ck rpnum='1' caption="GPIO39" rpreg='I2S1' />
+	<ws rpnum='1' caption="GPIO39" rpreg='I2S2' />
+	<do rpnum='1' caption="GPIO39" rpreg='I2S3' />
+	<di rpreg='I2S4' />
+    </i2s>
+    
+    <uart remappable='0' >
+        <tx port='1' pin='11' />
+        <rx port='1' pin='12' />
+    </uart>   
+    
+    <uart remappable='1' >
+        <tx rpnum='1' caption="GPIO39" />
+        <rx rpreg='U2' />
+    </uart>   
+    
+    <pwm remappable='1' >
+    	<timer />
+        <prescaler />
+        <out rpnum='1' />
+        <out rpnum='2' />
+        <out rpnum='3' />
+        <out rpnum='4' />
+        <out rpnum='5' />
+        <out rpnum='6' />
+        <out rpnum='7' />
+        <out rpnum='8' />
+    </pwm>
+    
+    <sd remappable='1' />
+    
+    <interrupts >
+        <interrupt ident='RXINT0' type='comms' name='UART0 RX' 
+			global='\n#define MX_UART0_INT\n'
+			handler='#ifndef MX_INTHANDLER_RXINT0\n#define MX_INTHANDLER_RXINT0\nMX_UART_INT_CH1_FUNC FCM_%n();\nMX_UART_INT_FUNC_END\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='uart0_interrupt_enabled = 1;\n' 
+			disable='uart0_interrupt_enabled = 0;\n' />
+        <interrupt ident='RXINT1' type='comms' name='UART1 RX' 
+			global='\n#define MX_UART1_INT\n'
+			handler='#ifndef MX_INTHANDLER_RXINT1\n#define MX_INTHANDLER_RXINT1\nMX_UART_INT_CH2_FUNC FCM_%n();\nMX_UART_INT_FUNC_END\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='uart1_interrupt_enabled = 1;\n' 
+			disable='uart1_interrupt_enabled = 0;\n' />
+
+        <interrupt ident='TMR0' name='Timer 0' regl='TMR0' regh='' type='timer8'
+			handler='#ifndef MX_INTHANDLER_TIMER0\n#define MX_INTHANDLER_TIMER0\nvoid FC_CAL_Timer_0_ISR(void* p)\n{\n\tFCM_%n();\n\tFC_CAL_Timer_Rearm(0);\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='FC_CAL_Timer_Init(0, FC_CAL_Timer_Period * FC_CAL_Timer_Multiplier, FC_CAL_Timer_0_ISR);\n' 
+			disable='FC_CAL_Timer_Deinit(0);\n' >
+            <timer overflow='4294967295' extrange='0' />
+            <options >
+				<rollover name='Timer Period (integer)' >
+                    <entry name='1000' min='1' max='4294967295' value='FC_CAL_Timer_Period = %d;\n' />
+                </rollover>
+			    <option name='Timer Resolution' >
+			    		<entry name='microseconds (experimental)' value='FC_CAL_Timer_Multiplier = 1;\n' />
+					<entry name='milliseconds' value='FC_CAL_Timer_Multiplier = 1000;\n' />
+					<entry name='seconds'      value='FC_CAL_Timer_Multiplier = 1000000;\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR1' name='Timer 1' regl='TMR1' regh='' type='timer8'
+			handler='#ifndef MX_INTHANDLER_TIMER1\n#define MX_INTHANDLER_TIMER1\nvoid FC_CAL_Timer_1_ISR(void* p)\n{\n\tFCM_%n();\n\tFC_CAL_Timer_Rearm(1);\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='FC_CAL_Timer_Init(1, FC_CAL_Timer_Period * FC_CAL_Timer_Multiplier, FC_CAL_Timer_1_ISR);\n' 
+			disable='FC_CAL_Timer_Deinit(1);\n' >
+            <timer overflow='4294967295' extrange='0' />
+            <options >
+				<rollover name='Timer Period (integer)' >
+                    <entry name='1000' min='1' max='4294967295' value='FC_CAL_Timer_Period = %d;\n' />
+                </rollover>
+			    <option name='Timer Resolution' >
+			    		<entry name='microseconds (experimental)' value='FC_CAL_Timer_Multiplier = 1;\n' />
+					<entry name='milliseconds' value='FC_CAL_Timer_Multiplier = 1000;\n' />
+					<entry name='seconds'      value='FC_CAL_Timer_Multiplier = 1000000;\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR2' name='Timer 2' regl='TMR2' regh='' type='timer8'
+			handler='#ifndef MX_INTHANDLER_TIMER2\n#define MX_INTHANDLER_TIMER2\nvoid FC_CAL_Timer_2_ISR(void* p)\n{\n\tFCM_%n();\n\tFC_CAL_Timer_Rearm(2);\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='FC_CAL_Timer_Init(2, FC_CAL_Timer_Period * FC_CAL_Timer_Multiplier, FC_CAL_Timer_2_ISR);\n' 
+			disable='FC_CAL_Timer_Deinit(2);\n' >
+            <timer overflow='4294967295' extrange='0' />
+            <options >
+				<rollover name='Timer Period (integer)' >
+                    <entry name='1000' min='1' max='4294967295' value='FC_CAL_Timer_Period = %d;\n' />
+                </rollover>
+			    <option name='Timer Resolution' >
+			    		<entry name='microseconds (experimental)' value='FC_CAL_Timer_Multiplier = 1;\n' />
+					<entry name='milliseconds' value='FC_CAL_Timer_Multiplier = 1000;\n' />
+					<entry name='seconds'      value='FC_CAL_Timer_Multiplier = 1000000;\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR3' name='Timer 3' regl='TMR3' regh='' type='timer8'
+			handler='#ifndef MX_INTHANDLER_TIMER3\n#define MX_INTHANDLER_TIMER3\nvoid FC_CAL_Timer_3_ISR(void* p)\n{\n\tFCM_%n();\n\tFC_CAL_Timer_Rearm(3);\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='FC_CAL_Timer_Init(3, FC_CAL_Timer_Period * FC_CAL_Timer_Multiplier, FC_CAL_Timer_3_ISR);\n' 
+			disable='FC_CAL_Timer_Deinit(3);\n' >
+            <timer overflow='4294967295' extrange='0' />
+            <options >
+				<rollover name='Timer Period (integer)' >
+                    <entry name='1000' min='1' max='4294967295' value='FC_CAL_Timer_Period = %d;\n' />
+                </rollover>
+			    <option name='Timer Resolution' >
+			    		<entry name='microseconds (experimental)' value='FC_CAL_Timer_Multiplier = 1;\n' />
+					<entry name='milliseconds' value='FC_CAL_Timer_Multiplier = 1000;\n' />
+					<entry name='seconds'      value='FC_CAL_Timer_Multiplier = 1000000;\n' />
+                </option>
+            </options>
+        </interrupt>
+
+	<interrupt ident='GPIO0' type='pin' name='GPIO0' 
+			global='\nvoid MX_ISR_GPIO0(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO0_DEF\n#define MX_ISR_GPIO0_DEF\nvoid MX_ISR_GPIO0(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_0);\ngpio_set_direction(GPIO_NUM_0, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_0, MX_ISR_GPIO0, (void*) GPIO_NUM_0);\ngpio_intr_enable(GPIO_NUM_0);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_0);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x1' />
+                <falling port='0' mask='0x1' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_0, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_0, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_0, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+        <interrupt ident='GPIO1' type='pin' name='GPIO1' 
+			global='\nvoid MX_ISR_GPIO1(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO1_DEF\n#define MX_ISR_GPIO1_DEF\nvoid MX_ISR_GPIO1(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_1);\ngpio_set_direction(GPIO_NUM_1, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_1, MX_ISR_GPIO1, (void*) GPIO_NUM_1);\ngpio_intr_enable(GPIO_NUM_1);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_1);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x2' />
+                <falling port='0' mask='0x2' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_1, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_1, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_1, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+		
+        <interrupt ident='GPIO2' type='pin' name='GPIO2' 
+			global='\nvoid MX_ISR_GPIO2(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO2_DEF\n#define MX_ISR_GPIO2_DEF\nvoid MX_ISR_GPIO2(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_2);\ngpio_set_direction(GPIO_NUM_2, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_2, MX_ISR_GPIO2, (void*) GPIO_NUM_2);\ngpio_intr_enable(GPIO_NUM_2);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_2);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x4' />
+                <falling port='0' mask='0x4' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_2, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_2, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_2, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+		
+        <interrupt ident='GPIO3' type='pin' name='GPIO3' 
+			global='\nvoid MX_ISR_GPIO3(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO3_DEF\n#define MX_ISR_GPIO3_DEF\nvoid MX_ISR_GPIO3(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_3);\ngpio_set_direction(GPIO_NUM_3, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_3, MX_ISR_GPIO3, (void*) GPIO_NUM_3);\ngpio_intr_enable(GPIO_NUM_3);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_3);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x8' />
+                <falling port='0' mask='0x8' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_3, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_3, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_3, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+		
+        <interrupt ident='GPIO4' type='pin' name='GPIO4' 
+			global='\nvoid MX_ISR_GPIO4(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO4_DEF\n#define MX_ISR_GPIO4_DEF\nvoid MX_ISR_GPIO4(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_4);\ngpio_set_direction(GPIO_NUM_4, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_4, MX_ISR_GPIO4, (void*) GPIO_NUM_4);\ngpio_intr_enable(GPIO_NUM_4);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_4);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x10' />
+                <falling port='0' mask='0x10' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_4, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_4, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_4, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+        <interrupt ident='GPIO5' type='pin' name='GPIO5' 
+			global='\nvoid MX_ISR_GPIO5(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO5_DEF\n#define MX_ISR_GPIO5_DEF\nvoid MX_ISR_GPIO5(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_5);\ngpio_set_direction(GPIO_NUM_5, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_5, MX_ISR_GPIO5, (void*) GPIO_NUM_5);\ngpio_intr_enable(GPIO_NUM_5);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_5);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x20' />
+                <falling port='0' mask='0x20' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_5, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_5, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_5, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+        <interrupt ident='GPIO6' type='pin' name='GPIO6' 
+			global='\nvoid MX_ISR_GPIO6(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO6_DEF\n#define MX_ISR_GPIO6_DEF\nvoid MX_ISR_GPIO6(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_6);\ngpio_set_direction(GPIO_NUM_6, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_6, MX_ISR_GPIO6, (void*) GPIO_NUM_6);\ngpio_intr_enable(GPIO_NUM_6);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_6);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x40' />
+                <falling port='0' mask='0x40' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_6, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_6, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_6, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+        <interrupt ident='GPIO7' type='pin' name='GPIO7' 
+			global='\nvoid MX_ISR_GPIO7(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO7_DEF\n#define MX_ISR_GPIO7_DEF\nvoid MX_ISR_GPIO7(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_7);\ngpio_set_direction(GPIO_NUM_7, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_7, MX_ISR_GPIO7, (void*) GPIO_NUM_7);\ngpio_intr_enable(GPIO_NUM_7);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_7);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x80' />
+                <falling port='0' mask='0x80' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_7, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_7, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_7, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+
+        <interrupt ident='GPIO8' type='pin' name='GPIO8' 
+			global='\nvoid MX_ISR_GPIO8(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO8_DEF\n#define MX_ISR_GPIO8_DEF\nvoid MX_ISR_GPIO8(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_8);\ngpio_set_direction(GPIO_NUM_8, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_8, MX_ISR_GPIO8, (void*) GPIO_NUM_8);\ngpio_intr_enable(GPIO_NUM_8);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_8);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x100' />
+                <falling port='0' mask='0x100' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_8, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_8, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_8, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+        <interrupt ident='GPIO9' type='pin' name='GPIO9' 
+			global='\nvoid MX_ISR_GPIO9(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO9_DEF\n#define MX_ISR_GPIO9_DEF\nvoid MX_ISR_GPIO9(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_9);\ngpio_set_direction(GPIO_NUM_9, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_9, MX_ISR_GPIO9, (void*) GPIO_NUM_9);\ngpio_intr_enable(GPIO_NUM_9);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_9);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x200' />
+                <falling port='0' mask='0x200' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_9, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_9, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_9, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+        <interrupt ident='GPIO10' type='pin' name='GPIO10' 
+			global='\nvoid MX_ISR_GPIO10(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO10_DEF\n#define MX_ISR_GPIO10_DEF\nvoid MX_ISR_GPIO10(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_10);\ngpio_set_direction(GPIO_NUM_10, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_10, MX_ISR_GPIO10, (void*) GPIO_NUM_10);\ngpio_intr_enable(GPIO_NUM_10);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_10);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x400' />
+                <falling port='0' mask='0x400' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_10, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_10, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_10, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+        <interrupt ident='GPIO11' type='pin' name='GPIO11' 
+			global='\nvoid MX_ISR_GPIO11(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO11_DEF\n#define MX_ISR_GPIO11_DEF\nvoid MX_ISR_GPIO11(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_11);\ngpio_set_direction(GPIO_NUM_11, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_11, MX_ISR_GPIO11, (void*) GPIO_NUM_11);\ngpio_intr_enable(GPIO_NUM_11);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_11);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x800' />
+                <falling port='0' mask='0x800' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_11, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_11, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_11, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+        
+        <interrupt ident='GPIO12' type='pin' name='GPIO12' 
+			global='\nvoid MX_ISR_GPIO12(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO12_DEF\n#define MX_ISR_GPIO12_DEF\nvoid MX_ISR_GPIO12(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_12);\ngpio_set_direction(GPIO_NUM_12, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_12, MX_ISR_GPIO12, (void*) GPIO_NUM_12);\ngpio_intr_enable(GPIO_NUM_12);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_12);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x1000' />
+                <falling port='0' mask='0x1000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_12, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_12, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_12, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+		
+        <interrupt ident='GPIO13' type='pin' name='GPIO13' 
+			global='\nvoid MX_ISR_GPIO13(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO13_DEF\n#define MX_ISR_GPIO13_DEF\nvoid MX_ISR_GPIO13(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_13);\ngpio_set_direction(GPIO_NUM_13, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_13, MX_ISR_GPIO13, (void*) GPIO_NUM_13);\ngpio_intr_enable(GPIO_NUM_13);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_13);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x2000' />
+                <falling port='0' mask='0x2000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_13, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_13, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_13, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+		
+        <interrupt ident='GPIO14' type='pin' name='GPIO14' 
+			global='\nvoid MX_ISR_GPIO14(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO14_DEF\n#define MX_ISR_GPIO14_DEF\nvoid MX_ISR_GPIO14(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_14);\ngpio_set_direction(GPIO_NUM_14, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_14, MX_ISR_GPIO14, (void*) GPIO_NUM_14);\ngpio_intr_enable(GPIO_NUM_14);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_14);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x4000' />
+                <falling port='0' mask='0x4000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_14, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_14, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_14, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+
+		
+		<interrupt ident='GPIO17' type='pin' name='GPIO17' 
+			global='\nvoid MX_ISR_GPIO17(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO17_DEF\n#define MX_ISR_GPIO17_DEF\nvoid MX_ISR_GPIO17(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_17);\ngpio_set_direction(GPIO_NUM_17, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_17, MX_ISR_GPIO17, (void*) GPIO_NUM_17);\ngpio_intr_enable(GPIO_NUM_17);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_17);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x20000' />
+                <falling port='0' mask='0x20000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_17, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_17, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_17, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+		<interrupt ident='GPIO18' type='pin' name='GPIO18' 
+			global='\nvoid MX_ISR_GPIO18(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO18_DEF\n#define MX_ISR_GPIO18_DEF\nvoid MX_ISR_GPIO18(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_18);\ngpio_set_direction(GPIO_NUM_18, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_18, MX_ISR_GPIO18, (void*) GPIO_NUM_18);\ngpio_intr_enable(GPIO_NUM_18);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_18);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x40000' />
+                <falling port='0' mask='0x40000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_18, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_18, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_18, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+
+
+		<interrupt ident='GPIO21' type='pin' name='GPIO21' 
+			global='\nvoid MX_ISR_GPIO21(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO21_DEF\n#define MX_ISR_GPIO21_DEF\nvoid MX_ISR_GPIO21(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_21);\ngpio_set_direction(GPIO_NUM_21, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_21, MX_ISR_GPIO21, (void*) GPIO_NUM_21);\ngpio_intr_enable(GPIO_NUM_21);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_21);\n' >
+            <ioc config='3' >
+                <rising port='0' mask='0x200000' />
+                <falling port='0' mask='0x200000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_21, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_21, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_21, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+		
+
+
+		<interrupt ident='GPIO38' type='pin' name='GPIO38' 
+			global='\nvoid MX_ISR_GPIO38(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO38_DEF\n#define MX_ISR_GPIO38_DEF\nvoid MX_ISR_GPIO38(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_38);\ngpio_set_direction(GPIO_NUM_38, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_38, MX_ISR_GPIO38, (void*) GPIO_NUM_38);\ngpio_intr_enable(GPIO_NUM_38);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_38);\n' >
+            <ioc config='3' >
+                <rising port='1' mask='0x40' />
+                <falling port='1' mask='0x40' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_38, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_38, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_38, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+
+
+
+
+		<interrupt ident='GPIO43' type='pin' name='GPIO43' 
+			global='\nvoid MX_ISR_GPIO43(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO43_DEF\n#define MX_ISR_GPIO43_DEF\nvoid MX_ISR_GPIO43(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_43);\ngpio_set_direction(GPIO_NUM_43, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_43, MX_ISR_GPIO43, (void*) GPIO_NUM_43);\ngpio_intr_enable(GPIO_NUM_43);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_43);\n' >
+            <ioc config='3' >
+                <rising port='1' mask='0x800' />
+                <falling port='1' mask='0x800' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_43, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_43, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_43, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+				
+				<interrupt ident='GPIO44' type='pin' name='GPIO44' 
+			global='\nvoid MX_ISR_GPIO44(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO44_DEF\n#define MX_ISR_GPIO44_DEF\nvoid MX_ISR_GPIO44(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_44);\ngpio_set_direction(GPIO_NUM_44, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_44, MX_ISR_GPIO44, (void*) GPIO_NUM_44);\ngpio_intr_enable(GPIO_NUM_44);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_44);\n' >
+            <ioc config='3' >
+                <rising port='1' mask='0x1000' />
+                <falling port='1' mask='0x1000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_44, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_44, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_44, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+			
+				<interrupt ident='GPIO45' type='pin' name='GPIO45' 
+			global='\nvoid MX_ISR_GPIO45(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO45_DEF\n#define MX_ISR_GPIO45_DEF\nvoid MX_ISR_GPIO45(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_45);\ngpio_set_direction(GPIO_NUM_45, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_45, MX_ISR_GPIO45, (void*) GPIO_NUM_45);\ngpio_intr_enable(GPIO_NUM_45);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_45);\n' >
+            <ioc config='3' >
+                <rising port='1' mask='0x2000' />
+                <falling port='1' mask='0x2000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_45, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_45, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_45, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+			
+				<interrupt ident='GPIO46' type='pin' name='GPIO46' 
+			global='\nvoid MX_ISR_GPIO46(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO46_DEF\n#define MX_ISR_GPIO46_DEF\nvoid MX_ISR_GPIO46(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_46);\ngpio_set_direction(GPIO_NUM_46, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_46, MX_ISR_GPIO46, (void*) GPIO_NUM_46);\ngpio_intr_enable(GPIO_NUM_46);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_46);\n' >
+            <ioc config='3' >
+                <rising port='1' mask='0x4000' />
+                <falling port='1' mask='0x4000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_46, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_46, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_46, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+		<interrupt ident='GPIO47' type='pin' name='GPIO47' 
+			global='\nvoid MX_ISR_GPIO47(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO47_DEF\n#define MX_ISR_GPIO47_DEF\nvoid MX_ISR_GPIO47(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_47);\ngpio_set_direction(GPIO_NUM_47, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_47, MX_ISR_GPIO47, (void*) GPIO_NUM_47);\ngpio_intr_enable(GPIO_NUM_47);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_47);\n' >
+            <ioc config='3' >
+                <rising port='1' mask='0x8000' />
+                <falling port='1' mask='0x8000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_47, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_47, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_47, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+		<interrupt ident='GPIO48' type='pin' name='GPIO48' 
+			global='\nvoid MX_ISR_GPIO48(void*);\n'
+			handler='\n#ifndef MX_ISR_GPIO48_DEF\n#define MX_ISR_GPIO48_DEF\nvoid MX_ISR_GPIO48(void* arg){FCM_%n();}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+			enable='\ngpio_pad_select_gpio(GPIO_NUM_48);\ngpio_set_direction(GPIO_NUM_48, GPIO_MODE_INPUT);\ngpio_install_isr_service(ESP_INTR_FLAG_LOWMED);\ngpio_isr_handler_add(GPIO_NUM_48, MX_ISR_GPIO48, (void*) GPIO_NUM_48);\ngpio_intr_enable(GPIO_NUM_48);\n'
+			disable='\ngpio_intr_disable(GPIO_NUM_48);\n' >
+            <ioc config='3' >
+                <rising port='1' mask='0x10000' />
+                <falling port='1' mask='0x10000' />
+            </ioc>
+	    <options >
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge' value='\ngpio_set_intr_type(GPIO_NUM_48, GPIO_INTR_POSEDGE);' />
+                    <entry name='Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_48, GPIO_INTR_NEGEDGE);' />
+                    <entry name='Rising and Falling edge' value='\ngpio_set_intr_type(GPIO_NUM_48, GPIO_INTR_ANYEDGE);' />
+                </edge>
+            </options>
+        </interrupt>
+
+    </interrupts>
+    
+</device>
+<inline >
+    <!-- product='ARD' makes Flowcode emit MX_ARD / MX_CAL_ARD instead of MX_ESP / MX_CAL_ESP, so add those here:
+         includes.c picks the ESP CAN/EEPROM/File CAL with MX_CAL_ESP, and components (DHT22, HC-SR04, Servo, Modbus ...)
+         use MX_ESP / MX_CAL_ESP. MX_CAL_ESP32 makes CAL\internals.c drop MX_CAL_ARD. -->
+    <defines code='\n#define MX_ESP\n#define MX_CAL_ESP\n#define MX_CAL_ESP32\n#define MX_CAL_ESP32S3\n#define MX_ESP32_TYPE ESP32S3\n' />
+    <directives code='#include &lt;stdio.h&gt;\n#include &lt;string.h&gt;\n#include &quot;freertos/FreeRTOS.h&quot;\n#include &quot;freertos/event_groups.h&quot;\n#include &quot;freertos/task.h&quot;\n#include &quot;driver/gpio.h&quot;\n#include &quot;esp_wifi.h&quot;\n#include &quot;esp_log.h&quot;\n#include &quot;esp_event_loop.h&quot;\n#include &quot;nvs_flash.h&quot;\n#include &quot;lwip/err.h&quot;\n#include &quot;lwip/sys.h&quot;\n#include &quot;sdkconfig.h&quot;' />
+    <main >
+        <start code='\nvoid app_main()\n{
+    // Initialize NVS
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        ret = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK( ret );
+	ESP_ERROR_CHECK(esp_event_loop_create_default());\n' />
+        <end code='\tmainendloop: goto mainendloop;\n}\n\n' />
+        <init code='' />
+    </main>
+    <interrupt >
+        <enable code='' />
+        <start code='' />
+        <end code='' />
+        <init code='' />
+    </interrupt>
+    <config >
+        <start code='//Configuration Start\n' />
+        <body code='' />
+        <end code='//Configuration End\n\n' />
+    </config>
+</inline>
+<test >
+    <icd >
+        <clock port0='1' pin0='1' />
+        <data port0='1' pin0='0' />
+    </icd>
+</test>
+</root>

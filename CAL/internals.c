@@ -1,7 +1,7 @@
-// CRC: FB488FE5146BF18329DE6087A4DBA5DAC9BF3CA2F3A7D21809098ED5D5205392F68763B32B800BB2975CD1EFE337C01BEE9C40F438F233A5A9B11F738DF98E1594E20B181745D88E19474E981E53BD91CB47F9F64CCAA3C5954AB4A3E8F7CF751B14331D9B1D910F0B039C0769D58835DF0D8652BE620E706764A57C1E89AF33CD361746D2B8C8B40CF13FDBF01E44D16F6E34CEACF9C8EA549D34A0D5AD11F35E8A93DC19BC56B88DEB2B86E62CAF09D29F3E32761235EB3B2CD482BC0EE54D2A52B2CE0373A37B
-// REVISION: 10.0
+// CRC: FB488FE5146BF18329DE6087A4DBA5DAC9BF3CA2F3A7D21809098ED5D5205392E1AAA3F9717AFC52EAF54DB39CA65553D40765EF942CB299A9B11F738DF98E1594E20B181745D88E19474E981E53BD91CB47F9F64CCAA3C5954AB4A3E8F7CF751B14331D9B1D910F0B039C0769D58835DF0D8652BE620E706764A57C1E89AF33CD361746D2B8C8B40CF13FDBF01E44D16F6E34CEACF9C8EA549D34A0D5AD11F3131B712FE0E7D4D674F6146B59379D85CD73E15C8E1B579E5D2E1919BC6D834D57C406BC4A49D3F1
+// REVISION: 11.0
 // GUID: 7DE22287-7BE1-4B7E-BE2B-9E821B08BBC5
-// DATE: 14\08\2026
+// DATE: 01\12\2026
 // DIR: CAL\internals.c
 /*********************************************************************
  *                  Flowcode Internals Header File
@@ -87,6 +87,20 @@
 		#define MX_ARD_BOARD
 		#if defined(MX_CAL_RE) || defined(MX_CAL_STARM) || defined(MX_CAL_ESP32) || defined(MX_CAL_PICO) || defined(MX_CAL_PIC32) || defined(MX_CAL_ARM)
 			#undef MX_CAL_ARD
+
+			// Components that see product 'ARD' at design time assume AVR and generate flash
+			// access through PROGMEM / pgm_read_* (e.g. the LUT component). Flash is memory
+			// mapped on these devices, so a plain read is the equivalent.
+			#ifndef PROGMEM
+				#define PROGMEM
+			#endif
+			#ifndef pgm_read_byte
+				#define pgm_read_byte(addr)		(*(const unsigned char *)(addr))
+				#define pgm_read_word(addr)		(*(const unsigned short *)(addr))
+				#define pgm_read_dword(addr)	(*(const unsigned long *)(addr))
+				#define pgm_read_float(addr)	(*(const float *)(addr))
+				#define pgm_read_ptr(addr)		(*(void * const *)(addr))
+			#endif
 		#endif
 	#endif
 
@@ -698,6 +712,8 @@
 		#include "RE\RE_CAL_Delay.c"		//Delay Definitions
 		#include "RE\RE_CAL_String.c"		//String Definitions
 		#include "RE\RE_CAL_Float.c"		//Float Definitions
+		#include "RE\RE_CAL_INT.c"			//Interrupt helpers (ICU linking, AGT timers, IRQ pins)
+		#include "RE\RE_CAL_TIME.c"			//C library clock: time(), gettimeofday(), settimeofday()
 
 		#define ROMARRAY_S					const MX_UINT8
 		#define ROMARRAY_(t)				const t
@@ -720,4 +736,5 @@
 	#endif
 
 #endif		//End of internals_h
+
 

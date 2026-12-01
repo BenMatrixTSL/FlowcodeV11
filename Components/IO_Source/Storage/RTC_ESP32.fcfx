@@ -4,7 +4,12 @@
 	<plugins >
 		<dll_models enabled='1' />
 	</plugins>
-	<supplement use='1' head='#include &quot;esp_sntp.h&quot;
+	<supplement use='1' head='#if defined(MX_CAL_RE)
+  // Renesas RA (Arduino UNO R4): time(), settimeofday() etc. run from CAL\RE\RE_CAL_TIME.c
+  #include &lt;time.h&gt;
+  #include &lt;sys/time.h&gt;
+#else
+#include &quot;esp_sntp.h&quot;
 
 static const char *RTC_TAG = &quot;rtc&quot;;
 
@@ -12,6 +17,7 @@ void time_sync_notification_cb(struct timeval *tv)
 {
     ESP_LOGI(RTC_TAG, &quot;Notification of a time synchronization event&quot;);
 }
+#endif
 
 time_t now;
 struct tm timeinfo;' body='' />
@@ -485,7 +491,17 @@ Returns true if the time server synchronised correctly with the ESP.' statediag=
 									<exp exp='.Retry = NumRetries' />
 									<exp exp='.TSS = TimeServerStr' />
 								</command>
-								<command class_type='native' title='C Code' textarea='36,-5,36,-5' ccode='#if ESP_IDF_VERSION &gt;= ESP_IDF_VERSION_VAL(5, 0, 0)	// enable functionality present in IDF v5.0
+								<command class_type='native' title='C Code' textarea='36,-5,36,-5' ccode='#if defined(MX_CAL_RE)
+  #if defined(MX_CAL_ESP32_WIFI)
+    // Arduino UNO R4 WiFi: the ESP32-S3 keeps network time from pool.ntp.org (the time server
+    // name is not used); copy it into the clock, retrying every 2 seconds
+    FCR_RETVAL = wifi_time_sync(FCL_RETRY);
+  #else
+    #warning &quot;QueryTimeServer needs the WLAN (ESP32) component (Arduino UNO R4 WiFi)&quot;
+    FCR_RETVAL = 0;
+  #endif
+#else
+#if ESP_IDF_VERSION &gt;= ESP_IDF_VERSION_VAL(5, 0, 0)	// enable functionality present in IDF v5.0
   #define sntp_init                          esp_sntp_init
   #define sntp_enabled                       esp_sntp_enabled
   #define sntp_stop                          esp_sntp_stop
@@ -525,7 +541,8 @@ if(sntp_enabled())
     if (retry &lt; FCL_RETRY)
       FCR_RETVAL = 1;
     else
-      FCR_RETVAL = 0;' language='C' />
+      FCR_RETVAL = 0;
+#endif' language='C' />
 							</flowline>
 						</command>
 					</flowline>
@@ -581,7 +598,8 @@ timeinfo.tm_sec = FCL_SEC;
 time_t t = mktime(&amp;timeinfo);
 now = t - FCL_TO;
 
-settimeofday(&amp;now, NULL);' language='C' />
+struct timeval tv = { .tv_sec = now, .tv_usec = 0 };
+settimeofday(&amp;tv, NULL);' language='C' />
 							</flowline>
 						</command>
 					</flowline>
@@ -725,18 +743,23 @@ Useful for when WIFI / NTP commnication is not available.' statediag='0' >
 						<param name='Date' type='u8' description='Day of the month ranging from 1 to 31' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Month' type='u8' description='Month ranging from 1 to 12' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Year' type='u8' description='Year ranging from 0 to 99' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='TO' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='decision' title='Decision' exp='sim' swap='0' >
 							<flowline />
 							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.TO = TimeOffset' />
+								</command>
 								<command class_type='call' title='User Macro' macro='Prv_GetTimeNow' />
 								<command class_type='native' title='C Code' ccode='timeinfo.tm_mday = FCL_DATE;
 timeinfo.tm_mon = FCL_MONTH - 1;
 timeinfo.tm_year = FCL_YEAR + 100;
 
 time_t t = mktime(&amp;timeinfo);
-now = t;
+now = t - FCL_TO;
 
-settimeofday(&amp;now, NULL);' language='C' />
+struct timeval tv = { .tv_sec = now, .tv_usec = 0 };
+settimeofday(&amp;tv, NULL);' language='C' />
 							</flowline>
 						</command>
 					</flowline>

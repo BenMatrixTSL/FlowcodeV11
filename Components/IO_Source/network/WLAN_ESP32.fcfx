@@ -117,6 +117,11 @@ Sets which interface we are communicating via.' filter='0000
 				<api name='SocketRead' alt='wifi_socket_read' type='5' proto='0' />
 				<api name='AcceptClose' alt='wifi_accept_close' type='5' proto='0' />
 				<api name='Initialise' alt='wifi_initialise' type='5' proto='0' />
+				<api name='ReadMAC' alt='ReadMAC' type='1' proto='1' />
+				<api name='ReadMACString' alt='ReadMACString' type='1' proto='1' />
+				<api name='ReadSignalStrength' alt='ReadSignalStrength' type='1' proto='1' />
+				<api name='LookupHost' alt='LookupHost' type='1' proto='1' />
+				<api name='Ping' alt='Ping' type='1' proto='1' />
 			</apis>
 			<variables />
 			<macros >
@@ -469,6 +474,62 @@ Returns 0 if not' statediag='0' >
 						<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
 							<exp exp='.Return = 1' />
 						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='ReadMAC' description='Reads one byte of the module&apos;s MAC address (the access point&apos;s MAC after CreateAccessPoint).
+Index 0 is the first byte, e.g. AA in AA:BB:CC:DD:EE:FF.' statediag='0' >
+						<return name='Return' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Index' type='u8' description='Byte 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='native' title='C Code' ccode='MX_UINT8 mac[6];
+wifi_get_mac(mac);
+FCR_RETVAL = (FCL_INDEX &lt; 6) ? mac[FCL_INDEX] : 0;' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' language='C' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='ReadMACString' description='Returns the module&apos;s MAC address as a string, e.g. &quot;AA:BB:CC:DD:EE:FF&quot;.' statediag='0' >
+						<return name='Return' type='T8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='18' />
+						</return>
+						<command class_type='native' title='C Code' ccode='MX_UINT8 mac[6];
+wifi_get_mac(mac);
+snprintf((char *)FCR_RETVAL, FCRsz_RETVAL, &quot;%02X:%02X:%02X:%02X:%02X:%02X&quot;,
+	mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' language='C' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='ReadSignalStrength' description='Signal strength of the access point we are connected to, in dBm
+(negative, closer to 0 = stronger). Returns 0 when not connected.' statediag='0' >
+						<return name='Return' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='native' title='C Code' ccode='FCR_RETVAL = wifi_get_rssi();' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' language='C' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='LookupHost' description='Looks up a host name with DNS and returns its IP address as a string, e.g. &quot;93.184.215.14&quot;.
+Returns an empty string if the name could not be found. Needs a connection to a network.' statediag='0' >
+						<return name='Return' type='T8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='16' />
+						</return>
+						<param name='Host' type='T8*' description='Host name, e.g. www.matrixtsl.com' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</param>
+						<command class_type='native' title='C Code' ccode='MX_UINT8 ip[4];
+if (wifi_lookup_host(FCL_HOST, ip))
+	snprintf((char *)FCR_RETVAL, FCRsz_RETVAL, &quot;%u.%u.%u.%u&quot;, ip[0], ip[1], ip[2], ip[3]);
+else
+	FCR_RETVAL[0] = 0;' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' language='C' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ping' description='Pings a host name or IP address and waits for the replies (up to about 2 seconds per ping).
+Returns the average round trip time in milliseconds (0 or more),
+or -2 no reply, -3 host name not found, -4 error.' statediag='0' >
+						<return name='Return' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Host' type='T8*' description='Host name or IP address, e.g. 192.168.0.1' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</param>
+						<param name='Count' type='u8' description='Number of pings to send, 1 or more' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='native' title='C Code' ccode='FCR_RETVAL = wifi_ping(FCL_HOST, FCL_COUNT);' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' language='C' />
 					</flowline>
 				</macro>
 			</macros>

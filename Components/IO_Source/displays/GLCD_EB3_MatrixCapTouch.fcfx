@@ -816,6 +816,9 @@ May take some time to complete, resets back to no when complete.' />
 				<api name='DrawRectangle' alt='DrawRectangleSim' type='1' proto='1' />
 				<api name='Initialise' alt='InitSim' type='1' proto='1' />
 				<api name='DrawBezier' alt='DrawBezierSim' type='1' proto='1' />
+				<api name='GraphCreate' alt='GraphCreate_Sim' type='1' proto='1' />
+				<api name='GraphAddData' alt='GraphAddData_Sim' type='1' proto='1' />
+				<api name='SetColourPalette' alt='SetColourPalette_Sim' type='1' proto='1' />
 			</apis>
 			<variables >
 				<variable public='0' >
@@ -3902,6 +3905,171 @@ FileInit must be called first to ensure the File System is setup.' statediag='0'
 							<argument exp='.Y2' />
 							<argument exp='.Resolution' />
 						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GraphCreate' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster
+than drawing the graph from the microcontroller. Only one graph can be active at a time, creating a new graph
+replaces the old one. The border, background, grid and minor grid colours come from the selected colour
+palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X' type='u16' description='Left edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='u16' description='Top edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Width' type='u16' description='The graph is drawn from X to X + Width' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Height' type='u16' description='The graph is drawn from Y to Y + Height' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MinX' type='s16' description='XY graphs only: value represented by the left edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MaxX' type='s16' description='XY graphs only: value represented by the right edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MinY' type='s16' description='Value represented by the bottom edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MaxY' type='s16' description='Value represented by the top edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Type' type='u8' description='0 = Scrolling, 1 = XY' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='NumPoints' type='u8' description='Scrolling graphs: number of points across the graph, maximum 180' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Palette' type='u8' description='Colour palette 0 to 9' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='XDiv' type='u8' description='Number of major X grid divisions, 0 or 1 = no grid lines' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='XSubDiv' type='u8' description='Number of minor divisions in each major X division, 0 or 1 = none' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='YDiv' type='u8' description='Number of major Y grid divisions, 0 or 1 = no grid lines' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='YSubDiv' type='u8' description='Number of minor divisions in each major Y division, 0 or 1 = none' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Div' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' >
+							<array size='4' />
+						</local>
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='CommandTX[0] = &apos;L&apos;' />
+							<exp exp='CommandTX[1] = .X' />
+							<exp exp='CommandTX[2] = .X &gt;&gt; 8' />
+							<exp exp='CommandTX[3] = .Y' />
+							<exp exp='CommandTX[4] = .Y &gt;&gt; 8' />
+							<exp exp='CommandTX[5] = .Width' />
+							<exp exp='CommandTX[6] = .Width &gt;&gt; 8' />
+							<exp exp='CommandTX[7] = .Height' />
+							<exp exp='CommandTX[8] = .Height &gt;&gt; 8' />
+							<exp exp='CommandTX[9] = .MinX' />
+							<exp exp='CommandTX[10] = .MinX &gt;&gt; 8' />
+							<exp exp='CommandTX[11] = .MaxX' />
+							<exp exp='CommandTX[12] = .MaxX &gt;&gt; 8' />
+							<exp exp='CommandTX[13] = .MinY' />
+							<exp exp='CommandTX[14] = .MinY &gt;&gt; 8' />
+							<exp exp='CommandTX[15] = .MaxY' />
+							<exp exp='CommandTX[16] = .MaxY &gt;&gt; 8' />
+							<exp exp='CommandTX[17] = .Type' />
+							<exp exp='CommandTX[18] = .NumPoints' />
+							<exp exp='CommandTX[19] = .Palette' />
+							<exp exp='TXCount = 20' />
+							<exp exp='RXCount = 0' />
+						</command>
+						<command class_type='calculation' title='Grid divisions do not fit in CommandTX, send as extra data' >
+							<exp exp='.Div[0] = .XDiv' />
+							<exp exp='.Div[1] = .XSubDiv' />
+							<exp exp='.Div[2] = .YDiv' />
+							<exp exp='.Div[3] = .YSubDiv' />
+						</command>
+						<command class_type='call' title='User Macro' macro='SendCommandWithArray' >
+							<argument exp='.Div' />
+							<argument exp='4' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GraphAddData' description='Adds a data point to a trace on the graph created by GraphCreate (API command M).
+Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest
+trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Trace' type='u8' description='Trace index 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='X' type='s16' description='XY graphs only: X value, ignored for scrolling graphs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='s16' description='Y value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='CommandTX[0] = &apos;M&apos;' />
+							<exp exp='CommandTX[1] = .Trace' />
+							<exp exp='CommandTX[2] = .X' />
+							<exp exp='CommandTX[3] = .X &gt;&gt; 8' />
+							<exp exp='CommandTX[4] = .Y' />
+							<exp exp='CommandTX[5] = .Y &gt;&gt; 8' />
+							<exp exp='TXCount = 6' />
+							<exp exp='RXCount = 0' />
+						</command>
+						<command class_type='call' title='User Macro' macro='SendCommand' >
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='SetColourPalette' description='Sets the four colours of one of the ten colour palettes held by the display firmware (API command u).
+Colours are 0xBBGGRR as used by Flowcode colour properties.
+Graphs use 0 = Border, 1 = Background, 2 = Grid, 3 = Minor grid.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Palette' type='u8' description='Colour palette 0 to 9' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour0' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour1' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour2' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour3' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='CommandTX[0] = &apos;u&apos;' />
+							<exp exp='CommandTX[1] = .Palette' />
+							<exp exp='CommandTX[2] = .Colour0 &amp; 0xFF' />
+							<exp exp='CommandTX[3] = (.Colour0 &gt;&gt; 8) &amp; 0xFF' />
+							<exp exp='CommandTX[4] = (.Colour0 &gt;&gt; 16) &amp; 0xFF' />
+							<exp exp='CommandTX[5] = .Colour1 &amp; 0xFF' />
+							<exp exp='CommandTX[6] = (.Colour1 &gt;&gt; 8) &amp; 0xFF' />
+							<exp exp='CommandTX[7] = (.Colour1 &gt;&gt; 16) &amp; 0xFF' />
+							<exp exp='CommandTX[8] = .Colour2 &amp; 0xFF' />
+							<exp exp='CommandTX[9] = (.Colour2 &gt;&gt; 8) &amp; 0xFF' />
+							<exp exp='CommandTX[10] = (.Colour2 &gt;&gt; 16) &amp; 0xFF' />
+							<exp exp='CommandTX[11] = .Colour3 &amp; 0xFF' />
+							<exp exp='CommandTX[12] = (.Colour3 &gt;&gt; 8) &amp; 0xFF' />
+							<exp exp='CommandTX[13] = (.Colour3 &gt;&gt; 16) &amp; 0xFF' />
+							<exp exp='TXCount = 14' />
+							<exp exp='RXCount = 0' />
+						</command>
+						<command class_type='call' title='User Macro' macro='SendCommand' >
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GraphCreate_Sim' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster
+than drawing the graph from the microcontroller. Only one graph can be active at a time, creating a new graph
+replaces the old one. The border, background, grid and minor grid colours come from the selected colour
+palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X' type='u16' description='Left edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='u16' description='Top edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Width' type='u16' description='The graph is drawn from X to X + Width' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Height' type='u16' description='The graph is drawn from Y to Y + Height' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MinX' type='s16' description='XY graphs only: value represented by the left edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MaxX' type='s16' description='XY graphs only: value represented by the right edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MinY' type='s16' description='Value represented by the bottom edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='MaxY' type='s16' description='Value represented by the top edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Type' type='u8' description='0 = Scrolling, 1 = XY' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='NumPoints' type='u8' description='Scrolling graphs: number of points across the graph, maximum 180' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Palette' type='u8' description='Colour palette 0 to 9' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='XDiv' type='u8' description='Number of major X grid divisions, 0 or 1 = no grid lines' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='XSubDiv' type='u8' description='Number of minor divisions in each major X division, 0 or 1 = none' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='YDiv' type='u8' description='Number of major Y grid divisions, 0 or 1 = no grid lines' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='YSubDiv' type='u8' description='Number of minor divisions in each major Y division, 0 or 1 = none' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='Drawn by the display firmware, not simulated.
+The Display Creator Graph draws the graph manually during simulation.' textarea='12,0,12,0' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GraphAddData_Sim' description='Adds a data point to a trace on the graph created by GraphCreate (API command M).
+Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest
+trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Trace' type='u8' description='Trace index 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='X' type='s16' description='XY graphs only: X value, ignored for scrolling graphs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='s16' description='Y value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='Drawn by the display firmware, not simulated.
+The Display Creator Graph draws the graph manually during simulation.' textarea='12,0,12,0' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='SetColourPalette_Sim' description='Sets the four colours of one of the ten colour palettes held by the display firmware (API command u).
+Colours are 0xBBGGRR as used by Flowcode colour properties.
+Graphs use 0 = Border, 1 = Background, 2 = Grid, 3 = Minor grid.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Palette' type='u8' description='Colour palette 0 to 9' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour0' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour1' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour2' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Colour3' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='Drawn by the display firmware, not simulated.
+The Display Creator Graph draws the graph manually during simulation.' textarea='12,0,12,0' />
 					</flowline>
 				</macro>
 			</macros>

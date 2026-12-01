@@ -1,7 +1,7 @@
-// CRC: 84D9E1FE72EA3BCC519B65499DB4B2BCC2E928A318D32B862581E6BBE90394A02127FFA3A175B658B46610338B7A9609BB86C748A3A0C466297584E05767F1CDBB8DD6FED976D007711B8143522C2B6962391F2761141C462567AAEE3EA04363BF90AA2ACE3F0B74261E8E64A93889BDDCD64123987BF007FF1689ACFEE55035474CD789DFAC85195CB5D1301131FFD377C2FA0EE6DC6BD4492B9B6A399E05396897A1C64EC68459549D34A0D5AD11F3F336A5E22B45C5BC0A7F9F0D53D53981D1C43A7009C35B67FA0264F21FD71235929CCCA4409E3163
-// REVISION: 7.0
+// CRC: 84D9E1FE72EA3BCC519B65499DB4B2BCC2E928A318D32B862581E6BBE90394A02127FFA3A175B658B46610338B7A9609E1AAA3F9717AFC52EAF54DB39CA65553D40765EF942CB299A9B11F738DF98E15643AF324C722B7CD2567AAEE3EA04363BF90AA2ACE3F0B74261E8E64A93889BDDCD64123987BF007FF1689ACFEE55035474CD789DFAC85195CB5D1301131FFD377C2FA0EE6DC6BD4492B9B6A399E05396897A1C64EC68459549D34A0D5AD11F3E615FFCA8A6ABA67BB9355857A20D70FD912CD4241B983E23D4904234D2DB8FF0968D0215FCB1380
+// REVISION: 9.0
 // GUID: EAFAF360-E023-4328-9643-77F667477976
-// DATE: 11\10\2023
+// DATE: 01\12\2026
 // DIR: CAL\ESP\ESP_CAL_WIFI.c
 /*********************************************************************
  *                  Flowcode CAL WIFI File
@@ -63,6 +63,10 @@
 #include "lwip/netif.h"
 #include "lwip/netdb.h"
 #include "lwip/dns.h"
+#include "freertos/semphr.h"
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(4, 1, 0)
+	#include "ping/ping_sock.h"
+#endif
 
 
 static const char *TAG = "wifi";
@@ -582,7 +586,130 @@ static MX_UINT8 wifi_accept_open(void)
 }
 
 
+/* ------------------------------------------------------------------ network information (also in RE_CAL_WIFI.c) */
 
+// MAC address of the active interface (station, or access point after CreateAccessPoint)
+static MX_UINT8 wifi_get_mac(MX_UINT8 *mac)
+{
+	wifi_mode_t mode = WIFI_MODE_STA;
+	esp_wifi_get_mode(&mode);
+	if (ESP_OK == (MX_ESP_WIFI_ERROR = esp_wifi_get_mac((mode == WIFI_MODE_AP) ? WIFI_IF_AP : WIFI_IF_STA, mac)))
+		return 1;
+	memset(mac, 0, 6);
+	return 0;
+}
 
+// Signal strength of the access point we are connected to, in dBm (0 if not connected)
+static MX_SINT8 wifi_get_rssi(void)
+{
+	wifi_ap_record_t ap;
+	if (ESP_OK == esp_wifi_sta_get_ap_info(&ap))
+		return ap.rssi;
+	return 0;
+}
 
+// DNS lookup: ip[0] = first octet. Returns 1 if the name was found.
+static MX_UINT8 wifi_lookup_host(MX_STRING name, MX_UINT8 *ip)
+{
+	struct addrinfo hints;
+	struct addrinfo *res = NULL;
+
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_family = AF_INET;
+	hints.ai_socktype = SOCK_STREAM;
+	memset(ip, 0, 4);
+	if ((getaddrinfo((const char *)name, NULL, &hints, &res) != 0) || (res == NULL))
+		return 0;
+	memcpy(ip, &((struct sockaddr_in *)res->ai_addr)->sin_addr.s_addr, 4);	// network order: first octet first
+	freeaddrinfo(res);
+	return 1;
+}
+
+/* Ping a host name or IP address 'count' times.
+   Returns the average round trip in ms (>= 0), or -2 no reply, -3 name not found, -4 error. */
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(4, 1, 0)
+
+typedef struct
+{
+	MX_UINT32 total_ms;
+	MX_UINT16 replies;
+	SemaphoreHandle_t done;
+} wifi_ping_ctx_t;
+
+static void wifi_ping_success(esp_ping_handle_t hdl, void *args)
+{
+	wifi_ping_ctx_t *ctx = (wifi_ping_ctx_t *)args;
+	uint32_t elapsed = 0;
+	esp_ping_get_profile(hdl, ESP_PING_PROF_TIMEGAP, &elapsed, sizeof(elapsed));
+	ctx->total_ms += elapsed;
+	ctx->replies++;
+}
+
+static void wifi_ping_end(esp_ping_handle_t hdl, void *args)
+{
+	xSemaphoreGive(((wifi_ping_ctx_t *)args)->done);
+}
+
+static MX_SINT16 wifi_ping(MX_STRING host, MX_UINT8 count)
+{
+	struct addrinfo hints;
+	struct addrinfo *res = NULL;
+	struct in_addr addr4;
+	ip_addr_t target;
+	esp_ping_config_t config = ESP_PING_DEFAULT_CONFIG();
+	esp_ping_callbacks_t cbs;
+	esp_ping_handle_t ping;
+	wifi_ping_ctx_t ctx;
+
+	if (count == 0)
+		count = 1;
+
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_family = AF_INET;
+	if ((getaddrinfo((const char *)host, NULL, &hints, &res) != 0) || (res == NULL))
+		return -3;
+	addr4 = ((struct sockaddr_in *)res->ai_addr)->sin_addr;
+	freeaddrinfo(res);
+	memset(&target, 0, sizeof(target));					// IPADDR_TYPE_V4
+	inet_addr_to_ip4addr(ip_2_ip4(&target), &addr4);
+
+	config.target_addr = target;
+	config.count = count;
+
+	memset(&ctx, 0, sizeof(ctx));
+	ctx.done = xSemaphoreCreateBinary();
+	if (ctx.done == NULL)
+		return -4;
+
+	memset(&cbs, 0, sizeof(cbs));
+	cbs.cb_args = &ctx;
+	cbs.on_ping_success = wifi_ping_success;
+	cbs.on_ping_end = wifi_ping_end;
+
+	if (esp_ping_new_session(&config, &cbs, &ping) != ESP_OK)
+	{
+		vSemaphoreDelete(ctx.done);
+		return -4;
+	}
+	esp_ping_start(ping);
+	xSemaphoreTake(ctx.done, pdMS_TO_TICKS(((MX_UINT32)count * (config.interval_ms + config.timeout_ms)) + 2000UL));
+	esp_ping_stop(ping);
+	esp_ping_delete_session(ping);
+	vSemaphoreDelete(ctx.done);
+
+	if (ctx.replies == 0)
+		return -2;
+	return (MX_SINT16)(ctx.total_ms / ctx.replies);
+}
+
+#else
+
+static MX_SINT16 wifi_ping(MX_STRING host, MX_UINT8 count)
+{
+	(void)host;
+	(void)count;
+	return -4;		// needs ESP-IDF 4.1 or later
+}
+
+#endif
 

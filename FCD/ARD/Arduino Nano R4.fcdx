@@ -1,0 +1,505 @@
+<!-- CRC: 2A91787DEE406C1E1E100DE8DD2FBD097BB5476ED29E05126DCA357C5EEE67308AD3F7FE8D05986953B1CE7DB8DB3EFBFC1CCCFA5F4233CFD1787D44233A22EAE1AAA3F9717AFC52EAF54DB39CA65553D40765EF942CB299A9B11F738DF98E152AD79BD37EF3D333A9BCF9B68256E8CDDE0FFC30C8F73DB8395D85E46A1C6555B06AA9113998146A57F567D3749419AE32F9F13D224A627D4914D8B0647140DD443501E54610015D2A2E4A2D97B9EB95DBC4820957257314086944AE325796A6BFF747D85E63572ECDD04EB86C2D22FFA605FB73980C67D7072F880DBB6DFDD32544F23D1CC1FCAE -->
+<!-- REVISION: 1.0 -->
+<!-- GUID: 38C80D0D-F871-477F-B6D5-B471072AB24C -->
+<!-- DATE: 01\12\2026 -->
+<!-- DIR: FCD\ARD\Arduino|Nano|R4.fcdx -->
+<!-- REVISION: 1.0 -->
+<!-- GUID: 38C80D0D-F871-477F-B6D5-B471072AB24C -->
+<!-- DATE: 01\12\2026 -->
+<!-- DIR: FCD\ARD\Arduino|Nano|R4.fcdx -->
+<root>
+
+<build>
+<compiler exe="$(fcddir)RE\batch\racomp.bat" params="&quot;$(target)&quot; &quot;$(outdir)&quot; &quot;$(chipalt)&quot; &quot;$(family)&quot; &quot;$(lscript)&quot; &quot;$(clock)&quot; &quot;$(romsize)&quot; &quot;$(ramsize)&quot; &quot;$(compilerstarm)&quot;" />
+<linker exe="$(appdir)tools\DoNothing\DoNothing.exe" params="" />
+<!-- Nano R4 DFU IDs (ArduinoCore-renesas boards.txt nanor4): runtime 2341:0074, bootloader 2341:0374 -->
+<programmer exe="$(fcddir)RE\batch\ra_dfu_prog.bat" params="&quot;$(outdir)&quot; &quot;$(target)&quot; &quot;0x0074&quot; &quot;0x0374&quot; &quot;Arduino Nano R4&quot;" />
+</build>
+
+<!-- compiler='STARM': Flowcode V11 only accepts its built-in toolchain families, and RE is not one.
+     The RE build uses the ST ARM gcc ($(compilerstarm)), so the chip declares STARM to pass the
+     toolchain check; the <build> block above runs racomp.bat from FCD/RE/batch, and cal='RE' plus the
+     MX_CAL_RE define below select the Renesas CAL. -->
+<device    file = 'Arduino Nano R4'
+        name='R7FA4M1AB3CNE'
+        namealt='RA4M1'
+        product='ARD' compiler='STARM' cal='RE'
+        family='RA4'
+        bits='32' >
+
+    <parameters>
+        <lscript value = 'ra4m1_boot.ld' />
+        <romsize value = '256K' />
+        <ramsize value = '32K' />
+    </parameters>
+
+    <clock max_speed='48000000' master_divider='1' default='48000000' />
+
+    <memory >
+        <flash bytes='262144' />
+        <ram bytes='32768' />
+    </memory>
+
+    <configuration address='0' mult='1' >
+        <format >
+            <dword address='RA_HOCO_FREQ' value='48000000' />
+        </format>
+        <setting />
+        <settings >
+            <setting name='HOCO Frequency' offset='0' mask='0xFFFFFFFF' bits='32' hint='System clock frequency (Hz)' >
+                <option name='24 MHz' value='24000000' />
+                <option name='32 MHz' value='32000000' />
+                <option name='48 MHz' value='48000000' />
+            </setting>
+        </settings>
+    </configuration>
+
+    <!--
+        Arduino Nano R4 pin mapping (R7FA4M1AB3CNE, QFN-48)
+        Part/package from ArduinoCore-renesas NANOR4/includes/ra_cfg/fsp_cfg/bsp/bsp_mcu_device_pn_cfg.h
+        (BSP_MCU_R7FA4M1AB3CNE, BSP_PACKAGE_QFN, 48 pins). Pins from NANOR4/variant.cpp + pinmux.inc.
+        Same core as the Uno R4 Minima (boards.txt builds it with -DARDUINO_UNOR4_MINIMA), smaller package.
+
+        D0  (RX)   = P301  SCI2 RXD            D11 (MOSI) = P109  RSPI1 MOSIB, GPT1A
+        D1  (TX)   = P302  SCI2 TXD            D12 (MISO) = P110  RSPI1 MISOB, GPT1B
+        D2         = P105  GPT1A, IRQ0         D13 (SCK)  = P111  RSPI1 RSPCKB, GPT3A
+        D3  (PWM)  = P104  GPT1B, IRQ1         A0  (DAC)  = P014  AN009, DA0
+        D4  (CTX)  = P103  GPT2A, CAN0 TX      A1         = P000  AN000
+        D5  (PWM)  = P102  GPT2B, CAN0 RX      A2         = P001  AN001
+        D6  (PWM)  = P106  GPT0B               A3         = P002  AN002
+        D7         = P107  GPT0A               A4  (SDA)  = P101  AN021, IIC1 SDA
+        D8         = P304  GPT7A, IRQ9         A5  (SCL)  = P100  AN022, IIC1 SCL
+        D9  (PWM)  = P303  GPT7B               A6         = P004  AN004
+        D10 (SS)   = P112  GPT3B               A7         = P003  AN003
+
+        On board: LED_BUILTIN = P204 (GPT4B), RGB LED R/G/B = P409/P410/P411 (GPT5A/GPT6B/GPT6A),
+        Qwiic (Wire1) SCL/SDA = P400/P401 (IIC0), 3V3 regulator enable = P500, SWD = P108/P300.
+        Unlike the Minima, the 'L' LED is NOT on D13.
+
+        PSEL values (R_PFS PSEL field):
+          7 = IIC  (SDA/SCL)
+          6 = RSPI (RSPCK/MOSI/MISO)
+          4 = SCI  (TXD/RXD), channels 0/2/4/6/8
+          5 = SCI  (TXD/RXD), channels 1/3/5/7/9
+          3 = GPT  (GTIOCA/GTIOCB)
+          (Renesas FSP IOPORT_PERIPHERAL_*; the RE CAL derives PSEL itself)
+    -->
+    <!-- Pin names use Flowcode port letters: PA = RA port 0 (P0xx), PB = port 1 (P1xx) ... PJ = port 9 (P9xx);
+         the number is the bit, so PB0 = P100, PE11 = P411 in the Renesas datasheet. -->
+    <pins sides='4' smd='1' >
+        <!-- Only the pins the Nano R4 board connects (variant.cpp g_pin_cfg) plus SWD / MD are listed:
+         the QFN-48 package has fewer port pins than the Minima's LQFP-64 and the unconnected ones are
+         not reachable on the board anyway.
+         * = used by the chip / board (boot mode, SWD debug). LED = LED_BUILTIN, LED_R/G/B = RGB LED,
+         QWIIC_SCL / QWIIC_SDA = Qwiic connector (Wire1), 3V3_EN = 3.3 V regulator enable (leave alone). -->
+        <!-- Power -->
+        <pin name='AVCC0' />
+        <pin name='AVSS0' />
+        <pin name='VCC' />
+        <pin name='VSS' />
+        <pin name='VCL' />
+        <pin name='VCC_USB' />
+        <pin name='VSS_USB' />
+        <pin name='USB_DP' />
+        <pin name='USB_DM' />
+
+        <!-- Port 0 -->
+        <pin name='PA0/A1'             caption='A1'    port='0' bit='0' adc='0' />
+        <pin name='PA1/A2'             caption='A2'    port='0' bit='1' adc='1' />
+        <pin name='PA2/A3'             caption='A3'    port='0' bit='2' adc='2' />
+        <pin name='PA3/A7'             caption='A7'    port='0' bit='3' adc='3' />
+        <pin name='PA4/A6'             caption='A6'    port='0' bit='4' adc='4' />
+        <pin name='PA14/A0'            caption='A0'    port='0' bit='14' adc='9' />
+
+        <!-- Port 1 -->
+        <pin name='PB0/A5/SCL'         caption='A5'    port='1' bit='0' adc='22' />
+        <pin name='PB1/A4/SDA'         caption='A4'    port='1' bit='1' adc='21' />
+        <pin name='PB2/D5'             caption='D5'    port='1' bit='2' adc='20' />
+        <pin name='PB3/D4'             caption='D4'    port='1' bit='3' adc='19' />
+        <pin name='PB4/D3'             caption='D3'    port='1' bit='4' />
+        <pin name='PB5/D2'             caption='D2'    port='1' bit='5' />
+        <pin name='PB6/D6'             caption='D6'    port='1' bit='6' />
+        <pin name='PB7/D7'             caption='D7'    port='1' bit='7' />
+        <pin name='PB8/SWDIO*'                         port='1' bit='8' />
+        <pin name='PB9/D11/MOSI'       caption='D11'   port='1' bit='9' />
+        <pin name='PB10/D12/MISO'      caption='D12'   port='1' bit='10' />
+        <pin name='PB11/D13/SCK'       caption='D13'   port='1' bit='11' />
+        <pin name='PB12/D10/SS'        caption='D10'   port='1' bit='12' />
+
+        <!-- Port 2 (P201 = MD boot mode pin, input only) -->
+        <pin name='PC1/MD*'                            port='2' bit='1' />
+        <pin name='PC4/LED'                            port='2' bit='4' />
+
+        <!-- Port 3 -->
+        <pin name='PD0/SWCLK*'                         port='3' bit='0' />
+        <pin name='PD1/D0/RX'          caption='D0'    port='3' bit='1' />
+        <pin name='PD2/D1/TX'          caption='D1'    port='3' bit='2' />
+        <pin name='PD3/D9'             caption='D9'    port='3' bit='3' />
+        <pin name='PD4/D8'             caption='D8'    port='3' bit='4' />
+
+        <!-- Port 4 -->
+        <pin name='PE0/QWIIC_SCL'                      port='4' bit='0' />
+        <pin name='PE1/QWIIC_SDA'                      port='4' bit='1' />
+        <pin name='PE9/LED_R'                          port='4' bit='9' />
+        <pin name='PE10/LED_G'                         port='4' bit='10' />
+        <pin name='PE11/LED_B'                         port='4' bit='11' />
+
+        <!-- Port 5 -->
+        <pin name='PF0/3V3_EN*'                        port='5' bit='0' adc='16' />
+
+        <pin name='NRST' />
+    </pins>
+
+    <adc type='2' bits='12' >
+        <speed >
+            <option name='Fast'    value='0x13' />
+            <option name='Medium'  value='0x1F' />
+            <option name='Slow'    value='0x3F' />
+        </speed>
+    </adc>
+
+    <!-- DAC12: DA0 on P014 (Arduino A0). -->
+    <dac type='1' bits='12' >
+        <vref>
+            <option name='AVCC0' value='0' />
+            <option name='VREFH/VREFL' value='1' />
+            <option name='Internal' value='2' />
+        </vref>
+        <out port='0' pin='14' />
+    </dac>
+
+    <!-- SPI1 (RSPI1, MOSIB/MISOB/RSPCKB): D13=SCK(P111), D12=MISO(P110), D11=MOSI(P109). PSEL=6. -->
+    <spi remappable='3' name='SPI1' >
+        <clk  af0='6' port0='1' pin0='11' />
+        <miso af0='6' port0='1' pin0='10' />
+        <mosi af0='6' port0='1' pin0='9'  />
+    </spi>
+
+    <!-- SCI2 UART: D0=RX(P301), D1=TX(P302). PSEL=4. -->
+    <uart remappable='2' name='SCI2' >
+        <tx af0='4' port0='3' pin0='2' />
+        <rx af0='4' port0='3' pin0='1' />
+    </uart>
+
+    <!-- SCI9 UART: P109(TX)/P110(RX) - additional UART option (shares D11/D12) -->
+    <uart remappable='2' name='SCI9' >
+        <tx af0='5' port0='1' pin0='9'  />
+        <rx af0='5' port0='1' pin0='10' />
+    </uart>
+
+    <!-- IIC1 (A4/A5): SDA=P101, SCL=P100. PSEL=7. -->
+    <i2c remappable='2' master='1' name='IIC1' >
+        <sda af0='7' port0='1' pin0='1' />
+        <scl af0='7' port0='1' pin0='0' />
+    </i2c>
+
+    <!-- IIC0 (Qwiic connector, Arduino Wire1): SCL=P400, SDA=P401. PSEL=7. -->
+    <i2c remappable='2' master='1' name='IIC0' >
+        <sda af0='7' port0='4' pin0='1' />
+        <scl af0='7' port0='4' pin0='0' />
+    </i2c>
+
+    <!-- GPT PWM. name = GPTn_CHx: Flowcode generates MX_PWM_NAME = GPTn and MX_PWM_NUMBER = x (A/B).
+         Pin mapping from ArduinoCore-renesas variants/NANOR4 pinmux.inc. The on-board LEDs are offered as
+         alternative pins (LED = P204 GPT4B, RGB = P409/P410/P411). P400/P401 (Qwiic) and P500 (3V3 enable)
+         deliberately left out. af = GPT PSEL (3); the RE CAL derives it anyway. -->
+    <pwm regset='1' remappable='2' >
+        <timer><option name='Fixed' value='1' count='8' /></timer>
+        <prescaler >
+            <option name="1"    value="1"    />
+            <option name="4"    value="4"    />
+            <option name="16"   value="16"   />
+            <option name="64"   value="64"   />
+            <option name="256"  value="256"  />
+            <option name="1024" value="1024" />
+        </prescaler>
+        <out name='GPT0_CHA' af0='3' port0='1' pin0='7'  />                                 <!-- D7 -->
+        <out name='GPT0_CHB' af0='3' port0='1' pin0='6'  />                                 <!-- D6~ -->
+        <out name='GPT1_CHA' af0='3' port0='1' pin0='9'  af1='3' port1='1' pin1='5'  />     <!-- D11~, D2 -->
+        <out name='GPT1_CHB' af0='3' port0='1' pin0='4'  af1='3' port1='1' pin1='10' />     <!-- D3~, D12 -->
+        <out name='GPT2_CHA' af0='3' port0='1' pin0='3'  />                                 <!-- D4 -->
+        <out name='GPT2_CHB' af0='3' port0='1' pin0='2'  />                                 <!-- D5~ -->
+        <out name='GPT3_CHA' af0='3' port0='1' pin0='11' />                                 <!-- D13 -->
+        <out name='GPT3_CHB' af0='3' port0='1' pin0='12' />                                 <!-- D10~ -->
+        <out name='GPT4_CHA' af0='3' port0='3' pin0='2'  />                                 <!-- D1 -->
+        <out name='GPT4_CHB' af0='3' port0='3' pin0='1'  af1='3' port1='2' pin1='4'  />     <!-- D0, LED -->
+        <out name='GPT5_CHA' af0='3' port0='1' pin0='1'  af1='3' port1='4' pin1='9'  />     <!-- A4, LED_R -->
+        <out name='GPT5_CHB' af0='3' port0='1' pin0='0'  />                                 <!-- A5 -->
+        <out name='GPT6_CHA' af0='3' port0='4' pin0='11' />                                 <!-- LED_B -->
+        <out name='GPT6_CHB' af0='3' port0='4' pin0='10' />                                 <!-- LED_G -->
+        <out name='GPT7_CHA' af0='3' port0='3' pin0='4'  />                                 <!-- D8 -->
+        <out name='GPT7_CHB' af0='3' port0='3' pin0='3'  />                                 <!-- D9~ -->
+    </pwm>
+
+    <interrupts >
+        <!-- RA interrupts reach the NVIC through the ICU (IELSRn); slots and helpers: CAL\RE\RE_CAL_INT.c -->
+        <interrupt ident='TMR0' reg='TMR0' type='timer16' name='Timer 0'
+            handler='#ifndef MX_ISR_AGT0\n#define MX_ISR_AGT0\nvoid IRQ0_Handler(void)\n{\n\tMX_RA_IntAck(0);\n\tMX_RA_AGTAck(R_AGT0);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(0, 0x1E, 2);\nR_AGT0-&gt;AGT16.CTRL.AGTCR = 0x01;\n'
+            disable='MX_RA_IntUnlink(0);\nR_AGT0-&gt;AGT16.CTRL.AGTCR = 0x04;\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='1:2' value='MX_RA_AGTSetup(R_AGT0, 0, 0x00);\n' />
+                    <entry name='1:4' value='MX_RA_AGTSetup(R_AGT0, 0, 0x30);\n' />
+                    <entry name='1:16' value='MX_RA_AGTSetup(R_AGT0, 0, 0x10);\n' />
+                </prescale>
+                <rollover name='Rollover Value' >
+                    <entry name='65536' min='1' max='65536' value='R_AGT0-&gt;AGT16.AGT = (MX_UINT16)(%d - 1);\n' />
+                </rollover>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR1' reg='TMR1' type='timer16' name='Timer 1'
+            handler='#ifndef MX_ISR_AGT1\n#define MX_ISR_AGT1\nvoid IRQ1_Handler(void)\n{\n\tMX_RA_IntAck(1);\n\tMX_RA_AGTAck(R_AGT1);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(1, 0x21, 2);\nR_AGT1-&gt;AGT16.CTRL.AGTCR = 0x01;\n'
+            disable='MX_RA_IntUnlink(1);\nR_AGT1-&gt;AGT16.CTRL.AGTCR = 0x04;\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='1:2' value='MX_RA_AGTSetup(R_AGT1, 1, 0x00);\n' />
+                    <entry name='1:4' value='MX_RA_AGTSetup(R_AGT1, 1, 0x30);\n' />
+                    <entry name='1:16' value='MX_RA_AGTSetup(R_AGT1, 1, 0x10);\n' />
+                </prescale>
+                <rollover name='Rollover Value' >
+                    <entry name='65536' min='1' max='65536' value='R_AGT1-&gt;AGT16.AGT = (MX_UINT16)(%d - 1);\n' />
+                </rollover>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ0' type='pin' name='IRQ0'
+            handler='#ifndef MX_ISR_IRQ0\n#define MX_ISR_IRQ0\nvoid IRQ2_Handler(void)\n{\n\tMX_RA_IntAck(2);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(2, 0x01, 2);\n'
+            disable='MX_RA_IntUnlink(2);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PB5 (D2)' value='MX_RA_IRQPinInit(0, 1, 5,' port='1' pin='5' />
+                    <entry name='PE0 (Qwiic SCL)' value='MX_RA_IRQPinInit(0, 4, 0,' port='4' pin='0' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ1' type='pin' name='IRQ1'
+            handler='#ifndef MX_ISR_IRQ1\n#define MX_ISR_IRQ1\nvoid IRQ3_Handler(void)\n{\n\tMX_RA_IntAck(3);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(3, 0x02, 2);\n'
+            disable='MX_RA_IntUnlink(3);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PB4 (D3)' value='MX_RA_IRQPinInit(1, 1, 4,' port='1' pin='4' />
+                    <entry name='PB1 (A4/SDA)' value='MX_RA_IRQPinInit(1, 1, 1,' port='1' pin='1' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ2' type='pin' name='IRQ2'
+            handler='#ifndef MX_ISR_IRQ2\n#define MX_ISR_IRQ2\nvoid IRQ4_Handler(void)\n{\n\tMX_RA_IntAck(4);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(4, 0x03, 2);\n'
+            disable='MX_RA_IntUnlink(4);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PB0 (A5/SCL)' value='MX_RA_IRQPinInit(2, 1, 0,' port='1' pin='0' />
+                    <entry name='PA2 (A3)' value='MX_RA_IRQPinInit(2, 0, 2,' port='0' pin='2' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ3' type='pin' name='IRQ3'
+            handler='#ifndef MX_ISR_IRQ3\n#define MX_ISR_IRQ3\nvoid IRQ5_Handler(void)\n{\n\tMX_RA_IntAck(5);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(5, 0x04, 2);\n'
+            disable='MX_RA_IntUnlink(5);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PB10 (D12)' value='MX_RA_IRQPinInit(3, 1, 10,' port='1' pin='10' />
+                    <entry name='PA4 (A6)' value='MX_RA_IRQPinInit(3, 0, 4,' port='0' pin='4' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ4' type='pin' name='IRQ4'
+            handler='#ifndef MX_ISR_IRQ4\n#define MX_ISR_IRQ4\nvoid IRQ6_Handler(void)\n{\n\tMX_RA_IntAck(6);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(6, 0x05, 2);\n'
+            disable='MX_RA_IntUnlink(6);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PB11 (D13)' value='MX_RA_IRQPinInit(4, 1, 11,' port='1' pin='11' />
+                    <entry name='PE11 (LED_B)' value='MX_RA_IRQPinInit(4, 4, 11,' port='4' pin='11' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ5' type='pin' name='IRQ5'
+            handler='#ifndef MX_ISR_IRQ5\n#define MX_ISR_IRQ5\nvoid IRQ7_Handler(void)\n{\n\tMX_RA_IntAck(7);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(7, 0x06, 2);\n'
+            disable='MX_RA_IntUnlink(7);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PD2 (D1)' value='MX_RA_IRQPinInit(5, 3, 2,' port='3' pin='2' />
+                    <entry name='PE1 (Qwiic SDA)' value='MX_RA_IRQPinInit(5, 4, 1,' port='4' pin='1' />
+                    <entry name='PE10 (LED_G)' value='MX_RA_IRQPinInit(5, 4, 10,' port='4' pin='10' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ6' type='pin' name='IRQ6'
+            handler='#ifndef MX_ISR_IRQ6\n#define MX_ISR_IRQ6\nvoid IRQ8_Handler(void)\n{\n\tMX_RA_IntAck(8);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(8, 0x07, 2);\n'
+            disable='MX_RA_IntUnlink(8);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PD1 (D0)' value='MX_RA_IRQPinInit(6, 3, 1,' port='3' pin='1' />
+                    <entry name='PA0 (A1)' value='MX_RA_IRQPinInit(6, 0, 0,' port='0' pin='0' />
+                    <entry name='PE9 (LED_R)' value='MX_RA_IRQPinInit(6, 4, 9,' port='4' pin='9' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ7' type='pin' name='IRQ7'
+            handler='#ifndef MX_ISR_IRQ7\n#define MX_ISR_IRQ7\nvoid IRQ9_Handler(void)\n{\n\tMX_RA_IntAck(9);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(9, 0x08, 2);\n'
+            disable='MX_RA_IntUnlink(9);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PA1 (A2)' value='MX_RA_IRQPinInit(7, 0, 1,' port='0' pin='1' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='IRQ9' type='pin' name='IRQ9'
+            handler='#ifndef MX_ISR_IRQ9\n#define MX_ISR_IRQ9\nvoid IRQ11_Handler(void)\n{\n\tMX_RA_IntAck(11);\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_RA_IntLink(11, 0x0A, 2);\n'
+            disable='MX_RA_IntUnlink(11);\n' >
+            <options >
+                <pps name='Pin' >
+                    <entry name='PD4 (D8)' value='MX_RA_IRQPinInit(9, 3, 4,' port='3' pin='4' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Falling edge' value=' 0,' />
+                    <entry name='Rising edge' value=' 1,' />
+                    <entry name='Both edges' value=' 2,' />
+                    <entry name='Low level' value=' 3,' />
+                </edge>
+                <option name='Input Pull-up' >
+                    <entry name='No pull-up' value=' 0);\n' />
+                    <entry name='Pull-up' value=' 1);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <!-- IRQ10-15: their pins (P501/P502/P011 etc.) are not connected on the Nano R4. -->
+        <interrupt ident='RXINT2' type='comms' name='UART RX SCI2 (D0/D1)'
+            handler='#ifndef MX_ISR_SCI2_RX\n#define MX_ISR_SCI2_RX\nvoid IRQ20_Handler(void)\n{\n\tMX_RA_IntAck(20);\n\tMX_HANDLE_UART2_RX_VAL = R_SCI2-&gt;RDR;\n\tFCM_%n();\n}\nvoid IRQ24_Handler(void)\n{\n\tMX_RA_IntAck(24);\n\tMX_RA_SCIErrorClear(R_SCI2);\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_HANDLE_UART2_IRQ_EN = 1;\nMX_RA_IntLink(20, 0x0A3, 1);\nMX_RA_IntLink(24, 0x0A6, 1);\nR_SCI2-&gt;SCR |= (MX_UINT8)R_SCI0_SCR_RIE_Msk;\n'
+            disable='R_SCI2-&gt;SCR &amp;= (MX_UINT8)~R_SCI0_SCR_RIE_Msk;\nMX_RA_IntUnlink(20);\nMX_RA_IntUnlink(24);\nMX_HANDLE_UART2_IRQ_EN = 0;\n'
+            global='MX_UINT16 MX_HANDLE_UART2_RX_VAL, MX_HANDLE_UART2_IRQ_EN;\n' />
+        <interrupt ident='RXINT9' type='comms' name='UART RX SCI9 (D11/D12)'
+            handler='#ifndef MX_ISR_SCI9_RX\n#define MX_ISR_SCI9_RX\nvoid IRQ21_Handler(void)\n{\n\tMX_RA_IntAck(21);\n\tMX_HANDLE_UART9_RX_VAL = R_SCI9-&gt;RDR;\n\tFCM_%n();\n}\nvoid IRQ25_Handler(void)\n{\n\tMX_RA_IntAck(25);\n\tMX_RA_SCIErrorClear(R_SCI9);\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_HANDLE_UART9_IRQ_EN = 1;\nMX_RA_IntLink(21, 0x0A8, 1);\nMX_RA_IntLink(25, 0x0AB, 1);\nR_SCI9-&gt;SCR |= (MX_UINT8)R_SCI0_SCR_RIE_Msk;\n'
+            disable='R_SCI9-&gt;SCR &amp;= (MX_UINT8)~R_SCI0_SCR_RIE_Msk;\nMX_RA_IntUnlink(21);\nMX_RA_IntUnlink(25);\nMX_HANDLE_UART9_IRQ_EN = 0;\n'
+            global='MX_UINT16 MX_HANDLE_UART9_RX_VAL, MX_HANDLE_UART9_IRQ_EN;\n' />
+    </interrupts>
+
+</device>
+
+<inline >
+    <defines code='\n#define MX_CAL_RE' />
+    <directives code='' />
+    <main >
+        <start code='
+int main()
+{
+    /* SystemInit() called from startup code (ra4m1_startup.c) before main() */
+    /* All ports powered by default on RA4M1 - no clock-enable per port needed */
+' />
+        <end code='    mainendloop: goto mainendloop;\n\treturn 0;\n}\n\n' />
+        <init code='' />
+    </main>
+    <interrupt >
+        <enable code='' />
+        <start code='' />
+        <end code='' />
+        <init code='' />
+    </interrupt>
+    <config >
+        <start code='//Configuration Start\n' />
+        <body code='#define $(address) ($(value))\n' />
+        <end code='//Configuration End\n\n' />
+    </config>
+</inline>
+
+<test >
+    <icd >
+        <clock port0='1' pin0='11' />
+        <data  port0='1' pin0='9'  />
+    </icd>
+</test>
+
+</root>
