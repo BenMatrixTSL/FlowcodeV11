@@ -1,5 +1,5 @@
 <root>
-<document scada='0' projtype='1' schema='103' license='1,82702381,95CJQR' title='' description='' fcversion='720897' target='PIC16.24F.24FJ128GB202' >
+<document scada='0' projtype='1' schema='103' license='1,82702381,95CJQR' title='' description='' fcversion='720899' target='PIC16.24F.24FJ128GB202' >
 	<config data='!0,ffff!10,ffff!20,ffbf!30,7fff%0,f%4,1%5,1%6,3%8,3%a,1%b,1%c,1%d,1%e,1%10,3%13,3%15,1%16,3%18,7%1b,1%1c,1%1d,1%1f,1%20,3f%28,1%29,3%2b,1%2c,1%2d,1%2e,1%2f,1%30,1f%35,1%36,1%37,1%38,1%3a,f%3e,1%3f,0' clkspd='12000000' simspd='0' usewdt='0' constif='0' Use3V3='0' />
 	<plugins >
 		<dll_models enabled='1' />
@@ -56,8 +56,8 @@
 	</ghost>
 	<components >
 		<settings autoimg='0' center='1' unitscale='0' fixedscale='0' fixedx='25' fixedy='25' fixedz='25' headcode='0' />
-		<definition guid='9965e61e-1a19-437c-a90a-50416cd3c7d9' vstate='40' vmin='0' vmaj='1' srcleaf='DC_Graph.fcfx' visiblename='Graph' description='A scrolling or static line/point graph primitive used with the Graphical Manager on the GLCD Layout Editor panel.' category='Graphical Manager Primitives' category2='' category3='' bIs2dOnly='0' bIs3dOnly='0' bIsWysiwyg='1' catenable='1' author='Matrix TSL' manuname='' manucode='' sysinfo='1061131' keywords='graph chart plot scope' dynamic='1' scadaCompatible='0' embeddedCompatible='1' showmacros='1' group='wysiwyg' iconpath='D:\Dev\Flowcode V10\Components\Icons\Components\glcdLib.png' />
-		<component class_type='root' codename='DC_Graph' panelId='-1' x='0' y='0' z='0' xsz='1' ysz='1' zsz='1' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='0' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' macronames='$(type)_$(module)__$(macro)' >
+		<definition guid='9965e61e-1a19-437c-a90a-50416cd3c7d9' vstate='40' vmin='0' vmaj='1' srcleaf='DC_Graph.fcfx' visiblename='Graph' description='A scrolling, static or XY line/point graph primitive used with the Graphical Manager on the GLCD Layout Editor panel.' category='Graphical Manager Primitives' category2='' category3='' bIs2dOnly='0' bIs3dOnly='0' bIsWysiwyg='1' catenable='1' author='Matrix TSL' manuname='' manucode='' sysinfo='1052939' keywords='graph|chart|plot|scope|xy' dynamic='1' scadaCompatible='0' embeddedCompatible='1' showmacros='1' group='wysiwyg' iconpath='..\..\..\Icons\Components\glcdLib.png' />
+		<component class_type='root' codename='DC_Graph' panelId='-1' x='0' y='0' z='0' xsz='1' ysz='1' zsz='1' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='0' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='0' macronames='$(type)_$(module)__$(macro)' >
 			<resources />
 			<properties >
 				<property name='ID' target='ID' typeid='21' hidden='1' locked='1' info='The assigned Object ID based on ordering' />
@@ -84,57 +84,41 @@
 				<property name='X Shift' target='XShift' typeid='21' hidden='1' locked='0' info='' />
 				<property name='Y Shift' target='YShift' typeid='21' hidden='1' locked='0' info='' />
 				<property name='Difference' target='DiffVal' typeid='21' hidden='1' locked='0' info='' />
+				<property name='Buffer Points' target='BufPoints' typeid='21' hidden='1' locked='0' info='Points stored for each plot' />
 				<property name='Graph' hidden='0' >
-					<property name='Number Of Plots' target='NumPlots' typeid='16' hidden='0' locked='0' info='Number of plots that can be displayed simultaneously on the graph.' filter='0011
-0022
-0033
-0044
-0055
-0066
-0077
-0088' />
-					<property name='Number Of Points' target='NumPoints' typeid='21' hidden='0' locked='0' info='Number of data points stored for each plot.
-Limited to the width of the plot area. RAM used = Number Of Plots x Number Of Points bytes.' />
-					<property name='Scrolling' target='Scrolling' typeid='7' hidden='0' locked='0' info='Controls how data is drawn onto the display.
-Scrolling - the newest data is always on the right hand side, useful for slower data.
-Static - the newest point moves left to right and wraps, useful for faster data such as audio snippets.' />
-					<property name='Graph Style' target='GraphStyle' typeid='16' hidden='0' locked='0' info='Point - Draws a single point
-Line - Draws a line from the last point to the new point' filter='000Point
-001Line' />
-					<property name='Min Value' target='MinVal' typeid='14' hidden='0' locked='0' info='Value to represent the bottom of the graph' />
-					<property name='Max Value' target='MaxVal' typeid='14' hidden='0' locked='0' info='Value to represent the top of the graph' />
+					<property name='Number Of Plots' target='NumPlots' typeid='16' hidden='0' locked='0' info='Number of plots that can be displayed simultaneously on the graph.' filter='0011&#10;0022&#10;0033&#10;0044&#10;0055&#10;0066&#10;0077&#10;0088' />
+					<property name='XY Graph' target='XYMode' typeid='7' hidden='0' locked='0' info='No - each point is a Y value, X is the time / sample number (AddPoint).&#10;Yes - each point has an X and a Y value (AddPointXY), for plotting one value against another.' />
+					<property name='Keep All Points' target='XYKeep' typeid='7' hidden='1' locked='0' info='XY graphs only.&#10;Yes - every point stays on the graph until Clear is called, like a pen plotter. Very little RAM is used.&#10;No - only the last Number Of Points points of each plot are shown, older points are erased.&#10;Always Yes on the E-Blocks 3 cap touch display.' />
+					<property name='Number Of Points' target='NumPoints' typeid='21' hidden='0' locked='0' info='Number of data points stored for each plot.&#10;Scrolling and static graphs: limited to the width of the plot area. RAM used = Number Of Plots x Number Of Points bytes.&#10;XY graphs: length of the trail, up to 1500. RAM used = Number Of Plots x Number Of Points x 3 bytes.' />
+					<property name='Scrolling' target='Scrolling' typeid='7' hidden='0' locked='0' info='Controls how data is drawn onto the display.&#10;Scrolling - the newest data is always on the right hand side, useful for slower data.&#10;Static - the newest point moves left to right and wraps, useful for faster data such as audio snippets.' />
+					<property name='Graph Style' target='GraphStyle' typeid='16' hidden='0' locked='0' info='Point - Draws a single point&#10;Line - Draws a line from the last point to the new point' filter='000Point&#10;001Line' />
+					<property name='Min Value' target='MinVal' typeid='14' hidden='0' locked='0' info='Y value to represent the bottom of the graph' />
+					<property name='Max Value' target='MaxVal' typeid='14' hidden='0' locked='0' info='Y value to represent the top of the graph' />
+					<property name='Min X Value' target='MinXVal' typeid='14' hidden='1' locked='0' info='XY graphs: X value to represent the left edge of the graph' />
+					<property name='Max X Value' target='MaxXVal' typeid='14' hidden='1' locked='0' info='XY graphs: X value to represent the right edge of the graph' />
 				</property>
 				<property name='Appearance' hidden='0' >
 					<property name='Border Width' target='LineWidth' typeid='21' hidden='0' locked='0' info='Width of the outer border line in pixels, 0 for no border' />
 					<property name='Border Colour' target='FgColour' typeid='1' hidden='0' locked='0' info='The colour of the outer border line' />
 					<property name='Background Colour' target='BgColour' typeid='1' hidden='0' locked='0' info='The background colour of the graph' />
-					<property name='Show Grid' target='ShowGrid' typeid='16' hidden='0' locked='0' info='Draws grid lines inside the graph' filter='000None
-001X Only
-002Y Only
-003Both X and Y' />
+					<property name='Show Grid' target='ShowGrid' typeid='16' hidden='0' locked='0' info='Draws grid lines inside the graph' filter='000None&#10;001X Only&#10;002Y Only&#10;003Both X and Y' />
 					<property name='X Subdivisions' target='GridXSubDivisions' typeid='21' hidden='0' locked='0' info='Number of horizontal divisions, 2 to 20' />
 					<property name='Y Subdivisions' target='GridYSubDivisions' typeid='21' hidden='0' locked='0' info='Number of vertical divisions, 2 to 20' />
 					<property name='Grid Colour' target='GridCol' typeid='1' hidden='0' locked='0' info='The colour of the grid lines' />
 				</property>
 				<property name='Plot Colours' hidden='0' >
-					<property name='Plot 0 Colour' target='P1Col' typeid='1' hidden='0' locked='0' info='The colour of plot 0
-Fixed by the firmware on the E-Blocks 3 cap touch display' />
-					<property name='Plot 1 Colour' target='P2Col' typeid='1' hidden='1' locked='0' info='The colour of plot 1
-Fixed by the firmware on the E-Blocks 3 cap touch display' />
-					<property name='Plot 2 Colour' target='P3Col' typeid='1' hidden='1' locked='0' info='The colour of plot 2
-Fixed by the firmware on the E-Blocks 3 cap touch display' />
-					<property name='Plot 3 Colour' target='P4Col' typeid='1' hidden='1' locked='0' info='The colour of plot 3
-Fixed by the firmware on the E-Blocks 3 cap touch display' />
-					<property name='Plot 4 Colour' target='P5Col' typeid='1' hidden='1' locked='0' info='The colour of plot 4
-Fixed by the firmware on the E-Blocks 3 cap touch display' />
-					<property name='Plot 5 Colour' target='P6Col' typeid='1' hidden='1' locked='0' info='The colour of plot 5
-Fixed by the firmware on the E-Blocks 3 cap touch display' />
+					<property name='Plot 0 Colour' target='P1Col' typeid='1' hidden='0' locked='0' info='The colour of plot 0&#10;Fixed by the firmware on the E-Blocks 3 cap touch display' />
+					<property name='Plot 1 Colour' target='P2Col' typeid='1' hidden='1' locked='0' info='The colour of plot 1&#10;Fixed by the firmware on the E-Blocks 3 cap touch display' />
+					<property name='Plot 2 Colour' target='P3Col' typeid='1' hidden='1' locked='0' info='The colour of plot 2&#10;Fixed by the firmware on the E-Blocks 3 cap touch display' />
+					<property name='Plot 3 Colour' target='P4Col' typeid='1' hidden='1' locked='0' info='The colour of plot 3&#10;Fixed by the firmware on the E-Blocks 3 cap touch display' />
+					<property name='Plot 4 Colour' target='P5Col' typeid='1' hidden='1' locked='0' info='The colour of plot 4&#10;Fixed by the firmware on the E-Blocks 3 cap touch display' />
+					<property name='Plot 5 Colour' target='P6Col' typeid='1' hidden='1' locked='0' info='The colour of plot 5&#10;Fixed by the firmware on the E-Blocks 3 cap touch display' />
 					<property name='Plot 6 Colour' target='P7Col' typeid='1' hidden='1' locked='0' info='The colour of plot 6' />
 					<property name='Plot 7 Colour' target='P8Col' typeid='1' hidden='1' locked='0' info='The colour of plot 7' />
 				</property>
 				<property name='E-Blocks 3 Display' hidden='0' >
-					<property name='Colour Palette' target='EB3Palette' typeid='21' hidden='1' locked='0' info='Display firmware colour palette 0 to 9 used to hold the graph colours.
-Pick a palette that is not used by anything else on the display.' />
+					<property name='Graph Index' target='EB3Graph' typeid='21' hidden='1' locked='0' info='Display firmware graph 0 to 3. Up to four graphs can be on the display at once,&#10;give each graph a different index and a different colour palette. Graphs must not overlap.' />
+					<property name='Colour Palette' target='EB3Palette' typeid='21' hidden='1' locked='0' info='Display firmware colour palette 0 to 9 used to hold the graph colours.&#10;Pick a palette that is not used by anything else on the display, including other graphs.' />
 					<property name='X Minor Divisions' target='EB3XMinor' typeid='21' hidden='1' locked='0' info='Number of minor grid divisions inside each X division, 0 or 1 = none' />
 					<property name='Y Minor Divisions' target='EB3YMinor' typeid='21' hidden='1' locked='0' info='Number of minor grid divisions inside each Y division, 0 or 1 = none' />
 					<property name='Minor Grid Colour' target='EB3MinorCol' typeid='1' hidden='1' locked='0' info='The colour of the minor grid lines' />
@@ -149,26 +133,33 @@ Pick a palette that is not used by anything else on the display.' />
 				<value target='Text' data='' />
 				<value target='TextColour' data='0' />
 				<value target='DisplayType' data='0' />
+				<value target='EB3Display' data='0' />
+				<value target='IsSim' data='0' />
 				<value target='XC' data='0' />
 				<value target='YC' data='0' />
-				<value target='WP' data='100' />
-				<value target='HP' data='50' />
+				<value target='WP' data='0' />
+				<value target='HP' data='0' />
 				<value target='XR' data='1' />
 				<value target='YR' data='1' />
-				<value target='WR' data='99' />
-				<value target='HR' data='49' />
-				<value target='YB' data='49' />
-				<value target='XScale' data='1.546875' />
-				<value target='YScale' data='0.191406' />
+				<value target='WR' data='2' />
+				<value target='HR' data='2' />
+				<value target='YB' data='2' />
+				<value target='XScale' data='1.000000' />
+				<value target='YScale' data='0.007812' />
 				<value target='XShift' data='0' />
-				<value target='YShift' data='0' />
+				<value target='YShift' data='7' />
 				<value target='DiffVal' data='256' />
+				<value target='BufPoints' data='2' />
 				<value target='NumPlots' data='001' />
-				<value target='NumPoints' data='64' />
+				<value target='XYMode' data='0' />
+				<value target='XYKeep' data='1' />
+				<value target='NumPoints' data='2' />
 				<value target='Scrolling' data='1' />
 				<value target='GraphStyle' data='001' />
 				<value target='MinVal' data='0' />
 				<value target='MaxVal' data='255' />
+				<value target='MinXVal' data='0' />
+				<value target='MaxXVal' data='255' />
 				<value target='LineWidth' data='1' />
 				<value target='FgColour' data='0' />
 				<value target='BgColour' data='16777215' />
@@ -184,28 +175,28 @@ Pick a palette that is not used by anything else on the display.' />
 				<value target='P6Col' data='16711935' />
 				<value target='P7Col' data='65535' />
 				<value target='P8Col' data='16744448' />
-				<value target='EB3Display' data='0' />
-				<value target='IsSim' data='0' />
+				<value target='EB3Graph' data='0' />
 				<value target='EB3Palette' data='9' />
 				<value target='EB3XMinor' data='0' />
 				<value target='EB3YMinor' data='0' />
 				<value target='EB3MinorCol' data='14737632' />
 			</values>
 			<events >
-				<event class='Components' event='Initialise' target='Ev_Initialise' />
-				<event class='Components' event='Property' target='Ev_Property' />
-				<event class='Components' event='Resize' target='Ev_Resize' />
-				<event class='System' event='User' target='Ev_User' />
-				<event class='Compile' event='Start' target='Ev_CompileStart' />
-				<event class='Simulation' event='Start' target='Ev_SimStart' />
 				<event class='Simulation' event='Stop' target='Ev_SimStop' />
+				<event class='System' event='User' target='Ev_User' />
 				<event class='Compile' event='GetVarSize' target='Ev_GetVarSize' />
+				<event class='Components' event='Initialise' target='Ev_Initialise' />
 				<event class='Compile' event='AddVar' target='Ev_AddVar' />
+				<event class='Simulation' event='Start' target='Ev_SimStart' />
+				<event class='Components' event='Resize' target='Ev_Resize' />
+				<event class='Components' event='Property' target='Ev_Property' />
+				<event class='Compile' event='Start' target='Ev_CompileStart' />
 			</events>
 			<apis >
-				<api name='AddPoint' alt='AddPoint' type='1' proto='1' />
 				<api name='Clear' alt='Clear' type='1' proto='1' />
+				<api name='AddPointXY' alt='AddPointXY' type='1' proto='1' />
 				<api name='GetID' alt='GetID' type='1' proto='1' />
+				<api name='AddPoint' alt='AddPoint' type='1' proto='1' />
 			</apis>
 			<variables >
 				<variable public='0' >
@@ -215,21 +206,91 @@ Pick a palette that is not used by anything else on the display.' />
 					</def>
 				</variable>
 				<variable public='0' >
+					<def class_type='variable' name='EB3Made' type='u8' description='E-Blocks 3: 1 once the display firmware graph has been created' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+				</variable>
+				<variable public='0' >
+					<def class_type='variable' name='DataX' type='u16' description='XY graphs: X pixel data, resized by Ev_AddVar to [NumPlots][BufPoints]' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' >
+						<array size='8' />
+						<array size='1500' />
+					</def>
+				</variable>
+				<variable public='0' >
 					<def class_type='variable' name='DataOffset' type='u16' description='Newest data index for each plot, resized by Ev_GetVarSize to [NumPlots]' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' >
+						<array size='8' />
+					</def>
+				</variable>
+				<variable public='0' >
+					<def class_type='variable' name='Filled' type='u8' description='XY graphs: 1 once every point of a plot is in use (Keep All Points: 1 once the plot has a point), resized by Ev_GetVarSize to [NumPlots]' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
 						<array size='8' />
 					</def>
 				</variable>
 			</variables>
 			<macros >
 				<macro >
-					<flowline name='Ev_Initialise' description='Initialisation routine for the component once the component is linked to its parent' statediag='0' >
-						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;IsSim&quot;' />
-							<argument exp='0' />
-						</command>
-						<command class_type='call' title='User Macro' macro='Ev_Property' >
+					<flowline name='Clear' description='Clears all of the graph data and redraws the empty graph (border, background and grid).&#10;Call this after DisplayManager::DrawScene and before adding points, and to wipe an XY graph.&#10;On the E-Blocks 3 cap touch display AddPoint calls this automatically if it has not been called yet.&#10;On the E-Blocks 3 cap touch display the graph is created in the display firmware, which then does all of the&#10;drawing. Only one firmware graph can be active at a time, so only one Graph per scene on that display.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<local name='Ins' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='P' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='N' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='E-Blocks 3 cap touch display on hardware? Use the display firmware graph' exp='EB3Display &amp;&amp; (IsSim = 0)' swap='0' >
+							<flowline >
+								<command class_type='call' title='User Macro' macro='Prv_EB3Create' />
+							</flowline>
+							<flowline >
+								<command class_type='decision' title='Border?' exp='LineWidth &gt; 0' swap='0' >
+									<flowline >
+										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+											<argument exp='FgColour' />
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Ins = 0 - (LineWidth &gt;&gt; 1)' />
+										</command>
+										<command class_type='loop' title='Border rings' type='2' exp='LineWidth' for1='' for3='' >
+											<flowline >
+												<command class_type='call' title='User Macro' macro='Prv_Rect' >
+													<argument exp='XC + .Ins' />
+													<argument exp='YC + .Ins' />
+													<argument exp='XC + WP - .Ins' />
+													<argument exp='YC + HP - .Ins' />
+													<argument exp='1' />
+													<argument exp='0' />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Ins = .Ins + 1' />
+												</command>
+											</flowline>
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+									<argument exp='BgColour' />
+								</command>
+								<command class_type='call' title='Fill plot area' macro='Prv_Rect' >
+									<argument exp='XR' />
+									<argument exp='YR' />
+									<argument exp='XR + WR - 1' />
+									<argument exp='YR + HR - 1' />
+									<argument exp='0' />
+									<argument exp='1' />
+								</command>
+								<command class_type='loop' title='Reset data' type='2' forvar='.P' exp='NumPlots' for1='' for3='' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='DataOffset[.P] = 0' />
+											<exp exp='Filled[.P] = 0' />
+										</command>
+										<command class_type='loop' title='Loop' type='2' forvar='.N' exp='BufPoints' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='Data[.P][.N] = 0' />
+												</command>
+											</flowline>
+										</command>
+									</flowline>
+								</command>
+								<command class_type='call' title='User Macro' macro='DrawGrid' />
+							</flowline>
 						</command>
 					</flowline>
 				</macro>
@@ -239,34 +300,446 @@ Pick a palette that is not used by anything else on the display.' />
 						<param name='MessageID' type='u32' description='The identifier passed to the System.Notify panel command' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Data' type='u32' description='Some data value to pass to the event' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='comment' title='' comment='Sent by the Display Manager when it wants its DC objects to refresh' textarea='12,0,12,0' />
-						<command class_type='call' title='User Macro' macro='Ev_Property' >
+						<command class_type='call' title='User Macro' macro='Ev_Property' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_Line' description='Draws a line on the colour or mono display.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X1' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y1' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='X2' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y2' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Colour or Mono display?' exp='DisplayType = 0' swap='0' >
+							<flowline >
+								<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='DrawLine' >
+									<argument exp='.X1' />
+									<argument exp='.Y1' />
+									<argument exp='.X2' />
+									<argument exp='.Y2' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='call' title='Component Macro' component='Glcd_Mon_Dummy1' macro='DrawLine' >
+									<argument exp='.X1' />
+									<argument exp='.Y1' />
+									<argument exp='.X2' />
+									<argument exp='.Y2' />
+								</command>
+							</flowline>
 						</command>
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Ev_CompileStart' description='Broadcast to all components that compilation is starting' statediag='0' >
+					<flowline name='AddPointXY' description='Adds a new X,Y data point to a plot on an XY graph and updates the display.&#10;Line graphs draw a line from the previous point of the plot to the new point.&#10;Values outside the Min/Max X Value and Min/Max Value ranges are clamped.&#10;On a graph that is not an XY graph the X value is ignored and Y is added as with AddPoint.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X' type='s16' description='X data value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='s16' description='Y data value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Index' type='u8' description='Plot index: range 0 to Number Of Plots - 1' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='V' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='PX' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='PY' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='XY graph?' exp='XYMode' swap='0' >
+							<flowline >
+								<command class_type='decision' title='E-Blocks 3 cap touch display on hardware? Use the display firmware graph' exp='EB3Display &amp;&amp; (IsSim = 0)' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Graph not created yet? Create it, the firmware crashes on data with no graph' exp='EB3Made = 0' swap='0' >
+											<flowline >
+												<command class_type='call' title='User Macro' macro='Prv_EB3Create' />
+											</flowline>
+											<flowline />
+										</command>
+										<command class_type='decision' title='Valid plot index?' exp='.Index &lt; NumPlots' swap='0' >
+											<flowline >
+												<command class_type='call' title='One command - the display firmware scales the point and draws the line' component='gLCD_EB3_Dummy1' macro='GraphAddData' >
+													<argument exp='EB3Graph' />
+													<argument exp='.Index' />
+													<argument exp='.X' />
+													<argument exp='.Y' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='decision' title='Valid plot index?' exp='.Index &lt; NumPlots' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.V = .X' />
+												</command>
+												<command class_type='decision' title='Check data is in range' exp='.V &lt; MinXVal' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.V = MinXVal' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='decision' title='Decision' exp='.V &gt; MaxXVal' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.V = MaxXVal' />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+													</flowline>
+												</command>
+												<command class_type='calculation' title='Offset so the data starts at 0' >
+													<exp exp='.V = .V - MinXVal' />
+												</command>
+												<command class_type='decision' title='Scale to pixels' exp='XScale = 1.0' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.PX = .V' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='decision' title='Decision' exp='XShift &gt; 0' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.PX = .V &gt;&gt; XShift' />
+																</command>
+															</flowline>
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.PX = FLOAT .V * XScale' />
+																</command>
+															</flowline>
+														</command>
+													</flowline>
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.V = .Y' />
+												</command>
+												<command class_type='decision' title='Check data is in range' exp='.V &lt; MinVal' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.V = MinVal' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='decision' title='Decision' exp='.V &gt; MaxVal' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.V = MaxVal' />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+													</flowline>
+												</command>
+												<command class_type='calculation' title='Offset so the data starts at 0' >
+													<exp exp='.V = .V - MinVal' />
+												</command>
+												<command class_type='decision' title='Scale to pixels' exp='YScale = 1.0' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.PY = .V' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='decision' title='Decision' exp='YShift &gt; 0' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.PY = .V &gt;&gt; YShift' />
+																</command>
+															</flowline>
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.PY = FLOAT .V * YScale' />
+																</command>
+															</flowline>
+														</command>
+													</flowline>
+												</command>
+												<command class_type='call' title='User Macro' macro='Prv_XYAdd' >
+													<argument exp='.Index' />
+													<argument exp='.PX' />
+													<argument exp='.PY' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='call' title='User Macro' macro='AddPoint' >
+									<argument exp='.Y' />
+									<argument exp='.Index' />
+								</command>
+							</flowline>
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GetID' description='Returns the assigned object ID.' statediag='0' >
+						<return name='Return' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Return = ID' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_SetColour' description='Sets the GLCD foreground colour from a 24-bit 0xBBGGRR colour.&#10;Mono displays get 0xFF for light colours and 0 for dark colours.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Colour' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Sum' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Mono' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Colour or Mono display?' exp='DisplayType = 0' swap='0' >
+							<flowline >
+								<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='SetForegroundColour' >
+									<argument exp='.Colour &amp; 0xFF' />
+									<argument exp='(.Colour &gt;&gt; 8) &amp; 0xFF' />
+									<argument exp='(.Colour &gt;&gt; 16) &amp; 0xFF' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Sum = (.Colour &amp; 0xFF) + ((.Colour &gt;&gt; 8) &amp; 0xFF) + ((.Colour &gt;&gt; 16) &amp; 0xFF)' />
+									<exp exp='.Mono = 0' />
+								</command>
+								<command class_type='decision' title='Light colour?' exp='.Sum &gt;= 384' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Mono = 0xFF' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='call' title='Component Macro' component='Glcd_Mon_Dummy1' macro='SetForegroundColour' >
+									<argument exp='.Mono' />
+								</command>
+							</flowline>
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ev_Initialise' description='Initialisation routine for the component once the component is linked to its parent' statediag='0' >
 						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='comment' title='' comment='Make sure the graph geometry and display link match the layout editor before code is generated.
-IsSim = 0 makes the compiled code use the E-Blocks 3 display firmware graph when available.' textarea='12,0,12,0' />
 						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
 							<argument exp='this' />
 							<argument exp='&quot;IsSim&quot;' />
 							<argument exp='0' />
 						</command>
-						<command class_type='call' title='User Macro' macro='Ev_Property' >
+						<command class_type='call' title='User Macro' macro='Ev_Property' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_XYRepair' description='XY graphs: redraws the grid lines and every stored plot segment or point that is inside the box&#10;X1,Y1 - X2,Y2 (screen pixels, X1 &lt;= X2 and Y1 &lt;= Y2) after something in the box was erased.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='X2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Ix' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='C' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='P' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='J' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Cnt' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='S' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='AX' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='AY' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BX' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BY' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='GC' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Col' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Grid lines' exp='ShowGrid' swap='0' >
+							<flowline >
+								<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+									<argument exp='GridCol' />
+								</command>
+								<command class_type='decision' title='Vertical lines inside the box' exp='ShowGrid &amp; 1' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Ix = 1' />
+										</command>
+										<command class_type='loop' title='Loop' type='0' exp='.Ix &lt; GridXSubDivisions' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.C = XR + ((WR * .Ix) / GridXSubDivisions)' />
+												</command>
+												<command class_type='decision' title='Decision' exp='(.C &gt;= .X1) &amp;&amp; (.C &lt;= .X2)' swap='0' >
+													<flowline >
+														<command class_type='call' title='User Macro' macro='Prv_Line' >
+															<argument exp='.C' />
+															<argument exp='.Y1' />
+															<argument exp='.C' />
+															<argument exp='.Y2' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Ix = .Ix + 1' />
+												</command>
+											</flowline>
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='decision' title='Horizontal lines inside the box' exp='ShowGrid &amp; 2' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Ix = 1' />
+										</command>
+										<command class_type='loop' title='Loop' type='0' exp='.Ix &lt; GridYSubDivisions' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.C = YB - ((HR * .Ix) / GridYSubDivisions)' />
+												</command>
+												<command class_type='decision' title='Decision' exp='(.C &gt;= .Y1) &amp;&amp; (.C &lt;= .Y2)' swap='0' >
+													<flowline >
+														<command class_type='call' title='User Macro' macro='Prv_Line' >
+															<argument exp='.X1' />
+															<argument exp='.C' />
+															<argument exp='.X2' />
+															<argument exp='.C' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Ix = .Ix + 1' />
+												</command>
+											</flowline>
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='loop' title='Each plot' type='2' forvar='.P' exp='NumPlots' for1='' for3='' >
+							<flowline >
+								<command class_type='comment' title='' comment='Stored points oldest first' textarea='12,0,12,0' />
+								<command class_type='decision' title='Decision' exp='Filled[.P]' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.S = DataOffset[.P]' />
+											<exp exp='.Cnt = NumPoints' />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.S = 0' />
+											<exp exp='.Cnt = DataOffset[.P]' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.GC = 0' />
+								</command>
+								<command class_type='loop' title='Each stored point' type='2' forvar='.J' exp='.Cnt' for1='' for3='' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.BX = XR + DataX[.P][.S]' />
+											<exp exp='.BY = YB - Data[.P][.S]' />
+										</command>
+										<command class_type='decision' title='Line or Point?' exp='GraphStyle' swap='0' >
+											<flowline >
+												<command class_type='decision' title='Decision' exp='.J &gt; 0' swap='0' >
+													<flowline >
+														<command class_type='decision' title='Segment touches the box?' exp='((.AX &lt;= .X2) || (.BX &lt;= .X2)) &amp;&amp; ((.AX &gt;= .X1) || (.BX &gt;= .X1)) &amp;&amp; ((.AY &lt;= .Y2) || (.BY &lt;= .Y2)) &amp;&amp; ((.AY &gt;= .Y1) || (.BY &gt;= .Y1))' swap='0' >
+															<flowline >
+																<command class_type='decision' title='Decision' exp='.GC = 0' swap='0' >
+																	<flowline >
+																		<command class_type='calculation' title='Calculation' >
+																			<exp exp='.Col = Prv_PlotColour(.P)' />
+																			<exp exp='.GC = 1' />
+																		</command>
+																		<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+																			<argument exp='.Col' />
+																		</command>
+																	</flowline>
+																	<flowline />
+																</command>
+																<command class_type='call' title='User Macro' macro='Prv_Line' >
+																	<argument exp='.AX' />
+																	<argument exp='.AY' />
+																	<argument exp='.BX' />
+																	<argument exp='.BY' />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+											</flowline>
+											<flowline >
+												<command class_type='decision' title='Point in the box?' exp='(.BX &gt;= .X1) &amp;&amp; (.BX &lt;= .X2) &amp;&amp; (.BY &gt;= .Y1) &amp;&amp; (.BY &lt;= .Y2)' swap='0' >
+													<flowline >
+														<command class_type='decision' title='Decision' exp='.GC = 0' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.Col = Prv_PlotColour(.P)' />
+																	<exp exp='.GC = 1' />
+																</command>
+																<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+																	<argument exp='.Col' />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+														<command class_type='call' title='User Macro' macro='Prv_Plot' >
+															<argument exp='.BX' />
+															<argument exp='.BY' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+											</flowline>
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.AX = .BX' />
+											<exp exp='.AY = .BY' />
+											<exp exp='.S = .S + 1' />
+										</command>
+										<command class_type='decision' title='Decision' exp='.S &gt;= NumPoints' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.S = 0' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+								</command>
+							</flowline>
 						</command>
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Ev_SimStart' description='Broadcast to all components that simulation is starting' statediag='0' >
-						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='comment' title='' comment='IsSim = 1 makes the simulation draw the graph manually, the display firmware graph is not simulated' textarea='12,0,12,0' />
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;IsSim&quot;' />
-							<argument exp='1' />
-						</command>
-						<command class_type='call' title='User Macro' macro='Ev_Property' >
+					<flowline name='Prv_Rect' description='Draws a rectangle on the colour or mono display.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X1' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y1' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='X2' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y2' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Transparent' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Solid' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Colour or Mono display?' exp='DisplayType = 0' swap='0' >
+							<flowline >
+								<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='DrawRectangle' >
+									<argument exp='.X1' />
+									<argument exp='.Y1' />
+									<argument exp='.X2' />
+									<argument exp='.Y2' />
+									<argument exp='.Transparent' />
+									<argument exp='.Solid' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='call' title='Component Macro' component='Glcd_Mon_Dummy1' macro='DrawRectangle' >
+									<argument exp='.X1' />
+									<argument exp='.Y1' />
+									<argument exp='.X2' />
+									<argument exp='.Y2' />
+									<argument exp='.Transparent' />
+									<argument exp='.Solid' />
+								</command>
+							</flowline>
 						</command>
 					</flowline>
 				</macro>
@@ -281,44 +754,328 @@ IsSim = 0 makes the compiled code use the E-Blocks 3 display firmware graph when
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Ev_Resize' description='Sent to the mouse target when the user has altered the position of a component child' statediag='0' >
-						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Component' type='h32' description='The component that has been altered' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='PrevPos' type='h32' description='The position of the object before the start of positioning' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Final' type='b1' description='True if this is the end of a drag operation' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='call' title='User Macro' macro='Prv_Geometry' >
+					<flowline name='Prv_Plot' description='Draws a single pixel on the colour or mono display.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='X' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Y' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Colour or Mono display?' exp='DisplayType = 0' swap='0' >
+							<flowline >
+								<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='Plot' >
+									<argument exp='.X' />
+									<argument exp='.Y' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='call' title='Component Macro' component='Glcd_Mon_Dummy1' macro='Plot' >
+									<argument exp='.X' />
+									<argument exp='.Y' />
+								</command>
+							</flowline>
 						</command>
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='FindDisplayManager' description='' statediag='0' >
-						<return name='Return' type='h32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='Test' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='sim' title='Goto Project Root' macro='Component.GetRoot' >
-							<return exp='.Return' />
+					<flowline name='Prv_Geometry' description='Converts the position of the primitive on the layout editor into GLCD pixel coordinates and works out&#10;the plot area inside the border plus the X/Y scaling. Matches the way the Display Manager draws a rectangle.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<local name='Pos' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
+							<array size='4' />
+						</local>
+						<local name='X' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Y' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='W' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='H' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='B' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='WR' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='HR' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='HS' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='NP' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Max' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Diff' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='F' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<local name='Idx' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Shift' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BP' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='sim' title='Built-in Function' macro='Panel.Position.GetActual2dPosition' >
+							<return exp='.Pos' />
+							<argument exp='this' />
 						</command>
-						<command class_type='sim' title='Find First Top Level Component in project' macro='Tree.StepChildHead' >
-							<argument exp='.Return' />
+						<command class_type='calculation' title='Same pixel mapping as the Display Manager' >
+							<exp exp='.X = fround(.Pos[0] - 20.0, 0)' />
+							<exp exp='.Y = fround(.Pos[1] - 40.0, 0)' />
+							<exp exp='.W = fround(.Pos[2], 0)' />
+							<exp exp='.H = fround(.Pos[3], 0)' />
 						</command>
-						<command class_type='loop' title='Loop' type='0' exp='.Return' for1='' for3='' >
+						<command class_type='comment' title='' comment='The Display Manager draws rectangles from X to X+W inclusive with the border centred on the edge.&#10;The plot area is the fill region inside the border.' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.B = LineWidth - (LineWidth &gt;&gt; 1)' />
+							<exp exp='.WR = .W + 1 - (.B * 2)' />
+							<exp exp='.HR = .H + 1 - (.B * 2)' />
+						</command>
+						<command class_type='decision' title='Decision' exp='.WR &lt; 2' swap='0' >
 							<flowline >
-								<command class_type='sim' title='Check to see if it is a display manager component' macro='Component.Property.GetValue' >
-									<return exp='.Test' />
-									<argument exp='.Return' />
-									<argument exp='&quot;DC_Enabled&quot;' />
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.WR = 2' />
 								</command>
-								<command class_type='decision' title='Decision' exp='.Test == 1' swap='0' >
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='decision' title='Decision' exp='.HR &lt; 2' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.HR = 2' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;XC&quot;' />
+							<argument exp='.X' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;YC&quot;' />
+							<argument exp='.Y' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;WP&quot;' />
+							<argument exp='.W' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;HP&quot;' />
+							<argument exp='.H' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;XR&quot;' />
+							<argument exp='.X + .B' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;YR&quot;' />
+							<argument exp='.Y + .B' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;WR&quot;' />
+							<argument exp='.WR' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;HR&quot;' />
+							<argument exp='.HR' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;YB&quot;' />
+							<argument exp='.Y + .B + .HR - 1' />
+						</command>
+						<command class_type='comment' title='' comment='Value range' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Max = MaxVal' />
+						</command>
+						<command class_type='decision' title='Decision' exp='.Max &lt;= MinVal' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Max = MinVal + 1' />
+								</command>
+								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+									<argument exp='this' />
+									<argument exp='&quot;MaxVal&quot;' />
+									<argument exp='.Max' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Diff = .Max - MinVal + 1' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;DiffVal&quot;' />
+							<argument exp='.Diff' />
+						</command>
+						<command class_type='comment' title='' comment='Number of points - cannot be more than the plot width, XY trails are limited by the buffer size' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.NP = NumPoints' />
+						</command>
+						<command class_type='decision' title='Decision' exp='.NP &lt; 2' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.NP = 2' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='decision' title='Decision' exp='XYMode' swap='0' >
+							<flowline >
+								<command class_type='decision' title='Decision' exp='.NP &gt; 1500' swap='0' >
 									<flowline >
-										<command class_type='goto' title='Display Manager Component Found' labelid='0' labelname='' />
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.NP = 1500' />
+										</command>
 									</flowline>
 									<flowline />
 								</command>
-								<command class_type='sim' title='Find Next Top Level Component in project' macro='Tree.StepNext' >
-									<argument exp='.Return' />
+							</flowline>
+							<flowline >
+								<command class_type='decision' title='Decision' exp='.NP &gt; .WR' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.NP = .WR' />
+										</command>
+									</flowline>
+									<flowline />
 								</command>
 							</flowline>
 						</command>
-						<command class_type='label' title='Declare Connection Point' labelid='0' labelname='A' />
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;NumPoints&quot;' />
+							<argument exp='.NP' />
+						</command>
+						<command class_type='comment' title='' comment='Points stored per plot - an XY graph that keeps every point only needs the last point' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.BP = .NP' />
+						</command>
+						<command class_type='decision' title='Decision' exp='XYMode &amp;&amp; XYKeep' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.BP = 1' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;BufPoints&quot;' />
+							<argument exp='.BP' />
+						</command>
+						<command class_type='decision' title='XY graph?' exp='XYMode' swap='0' >
+							<flowline >
+								<command class_type='comment' title='' comment='XY graph: X value range across the plot width, used as (X - MinXVal) &gt;&gt; XShift or * XScale' textarea='12,0,12,0' />
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Max = MaxXVal' />
+								</command>
+								<command class_type='decision' title='Decision' exp='.Max &lt;= MinXVal' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Max = MinXVal + 1' />
+										</command>
+										<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+											<argument exp='this' />
+											<argument exp='&quot;MaxXVal&quot;' />
+											<argument exp='.Max' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Diff = .Max - MinXVal + 1' />
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.F = FLOAT .WR / FLOAT .Diff' />
+								</command>
+								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+									<argument exp='this' />
+									<argument exp='&quot;XScale&quot;' />
+									<argument exp='STRING .F' />
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Shift = 0' />
+								</command>
+								<command class_type='loop' title='Loop' type='2' forvar='.Idx' exp='8' for1='' for3='' >
+									<flowline >
+										<command class_type='decision' title='Decision' exp='.F = 1.0 / FLOAT (1 &lt;&lt; .Idx)' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Shift = .Idx' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+									<argument exp='this' />
+									<argument exp='&quot;XShift&quot;' />
+									<argument exp='.Shift' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='comment' title='' comment='X scale, data point index to pixel column, use a shift when it is an exact power of 2' textarea='12,0,12,0' />
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.F = FLOAT .WR / FLOAT .NP' />
+								</command>
+								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+									<argument exp='this' />
+									<argument exp='&quot;XScale&quot;' />
+									<argument exp='STRING .F' />
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Shift = 0' />
+								</command>
+								<command class_type='loop' title='Loop' type='2' forvar='.Idx' exp='6' for1='' for3='' >
+									<flowline >
+										<command class_type='decision' title='Decision' exp='.F = FLOAT (1 &lt;&lt; .Idx)' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Shift = .Idx' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+									<argument exp='this' />
+									<argument exp='&quot;XShift&quot;' />
+									<argument exp='.Shift' />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='comment' title='' comment='Y scale, data is stored as bytes so at most 256 pixels of height are used' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.HS = .HR' />
+						</command>
+						<command class_type='decision' title='Decision' exp='.HS &gt; 256' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.HS = 256' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.F = FLOAT .HS / FLOAT .Diff' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;YScale&quot;' />
+							<argument exp='STRING .F' />
+						</command>
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Shift = 0' />
+						</command>
+						<command class_type='loop' title='Loop' type='2' forvar='.Idx' exp='8' for1='' for3='' >
+							<flowline >
+								<command class_type='decision' title='Decision' exp='.F = 1.0 / FLOAT (1 &lt;&lt; .Idx)' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Shift = .Idx' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;YShift&quot;' />
+							<argument exp='.Shift' />
+						</command>
 					</flowline>
 				</macro>
 				<macro >
@@ -406,8 +1163,7 @@ IsSim = 0 makes the compiled code use the E-Blocks 3 display firmware graph when
 							<argument exp='&quot;EB3Display&quot;' />
 							<argument exp='.EB3' />
 						</command>
-						<command class_type='comment' title='' comment='E-Blocks 3: the display firmware graph supports up to 6 scrolling line traces of up to 180 points
-with fixed trace colours. Apply the same limits here so the simulation matches the hardware.' textarea='12,0,12,0' />
+						<command class_type='comment' title='' comment='E-Blocks 3: the display firmware graph supports up to 6 scrolling line traces of up to 180 points&#10;with fixed trace colours. Apply the same limits here so the simulation matches the hardware.' textarea='12,0,12,0' />
 						<command class_type='decision' title='Decision' exp='EB3Display' swap='0' >
 							<flowline >
 								<command class_type='decision' title='Decision' exp='NumPlots &gt; 6' swap='0' >
@@ -470,6 +1226,16 @@ with fixed trace colours. Apply the same limits here so the simulation matches t
 									<argument exp='&quot;P6Col&quot;' />
 									<argument exp='0x00FF80' />
 								</command>
+								<command class_type='decision' title='Decision' exp='EB3Graph &gt; 3' swap='0' >
+									<flowline >
+										<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+											<argument exp='this' />
+											<argument exp='&quot;EB3Graph&quot;' />
+											<argument exp='3' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
 								<command class_type='decision' title='Decision' exp='EB3Palette &gt; 9' swap='0' >
 									<flowline >
 										<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
@@ -500,8 +1266,44 @@ with fixed trace colours. Apply the same limits here so the simulation matches t
 									</flowline>
 									<flowline />
 								</command>
+								<command class_type='sim' title='Firmware XY graphs keep every point until the graph is cleared' macro='Component.Property.SetValue' >
+									<argument exp='this' />
+									<argument exp='&quot;XYKeep&quot;' />
+									<argument exp='1' />
+								</command>
 							</flowline>
 							<flowline />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetWritable' >
+							<argument exp='this' />
+							<argument exp='&quot;XYKeep&quot;' />
+							<argument exp='1 - EB3Display' />
+						</command>
+						<command class_type='comment' title='' comment='XY graph properties' textarea='12,0,12,0' />
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;Scrolling&quot;' />
+							<argument exp='XYMode = 0' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;MinXVal&quot;' />
+							<argument exp='XYMode' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;MaxXVal&quot;' />
+							<argument exp='XYMode' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;XYKeep&quot;' />
+							<argument exp='XYMode' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;NumPoints&quot;' />
+							<argument exp='(XYMode = 0) || (XYKeep = 0)' />
 						</command>
 						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetWritable' >
 							<argument exp='this' />
@@ -521,6 +1323,11 @@ with fixed trace colours. Apply the same limits here so the simulation matches t
 									<argument exp='1 - EB3Display' />
 								</command>
 							</flowline>
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;EB3Graph&quot;' />
+							<argument exp='EB3Display' />
 						</command>
 						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
 							<argument exp='this' />
@@ -640,599 +1447,27 @@ with fixed trace colours. Apply the same limits here so the simulation matches t
 							<argument exp='&quot;colTextColour&quot;' />
 							<argument exp='P1Col' />
 						</command>
-						<command class_type='call' title='User Macro' macro='Prv_Geometry' >
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_Geometry' description='Converts the position of the primitive on the layout editor into GLCD pixel coordinates and works out
-the plot area inside the border plus the X/Y scaling. Matches the way the Display Manager draws a rectangle.' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<local name='Pos' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
-							<array size='4' />
-						</local>
-						<local name='X' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='Y' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='W' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='H' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='B' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='WR' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='HR' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='HS' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='NP' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='Max' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='Diff' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='F' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<local name='Idx' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='Shift' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='sim' title='Built-in Function' macro='Panel.Position.GetActual2dPosition' >
-							<return exp='.Pos' />
-							<argument exp='this' />
-						</command>
-						<command class_type='calculation' title='Same pixel mapping as the Display Manager' >
-							<exp exp='.X = fround(.Pos[0] - 20.0, 0)' />
-							<exp exp='.Y = fround(.Pos[1] - 40.0, 0)' />
-							<exp exp='.W = fround(.Pos[2], 0)' />
-							<exp exp='.H = fround(.Pos[3], 0)' />
-						</command>
-						<command class_type='comment' title='' comment='The Display Manager draws rectangles from X to X+W inclusive with the border centred on the edge.
-The plot area is the fill region inside the border.' textarea='12,0,12,0' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.B = LineWidth - (LineWidth &gt;&gt; 1)' />
-							<exp exp='.WR = .W + 1 - (.B * 2)' />
-							<exp exp='.HR = .H + 1 - (.B * 2)' />
-						</command>
-						<command class_type='decision' title='Decision' exp='.WR &lt; 2' swap='0' >
+						<command class_type='decision' title='Decision' exp='XYMode' swap='0' >
 							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.WR = 2' />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-						<command class_type='decision' title='Decision' exp='.HR &lt; 2' swap='0' >
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.HR = 2' />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;XC&quot;' />
-							<argument exp='.X' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;YC&quot;' />
-							<argument exp='.Y' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;WP&quot;' />
-							<argument exp='.W' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;HP&quot;' />
-							<argument exp='.H' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;XR&quot;' />
-							<argument exp='.X + .B' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;YR&quot;' />
-							<argument exp='.Y + .B' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;WR&quot;' />
-							<argument exp='.WR' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;HR&quot;' />
-							<argument exp='.HR' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;YB&quot;' />
-							<argument exp='.Y + .B + .HR - 1' />
-						</command>
-						<command class_type='comment' title='' comment='Value range' textarea='12,0,12,0' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.Max = MaxVal' />
-						</command>
-						<command class_type='decision' title='Decision' exp='.Max &lt;= MinVal' swap='0' >
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.Max = MinVal + 1' />
-								</command>
 								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-									<argument exp='this' />
-									<argument exp='&quot;MaxVal&quot;' />
-									<argument exp='.Max' />
+									<argument exp='Text1' />
+									<argument exp='&quot;sText&quot;' />
+									<argument exp='&quot;XY Graph&quot;' />
 								</command>
 							</flowline>
-							<flowline />
-						</command>
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.Diff = .Max - MinVal + 1' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;DiffVal&quot;' />
-							<argument exp='.Diff' />
-						</command>
-						<command class_type='comment' title='' comment='Number of points - cannot be more than the plot width' textarea='12,0,12,0' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.NP = NumPoints' />
-						</command>
-						<command class_type='decision' title='Decision' exp='.NP &lt; 2' swap='0' >
 							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.NP = 2' />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-						<command class_type='decision' title='Decision' exp='.NP &gt; .WR' swap='0' >
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.NP = .WR' />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;NumPoints&quot;' />
-							<argument exp='.NP' />
-						</command>
-						<command class_type='comment' title='' comment='X scale, use a shift when it is an exact power of 2' textarea='12,0,12,0' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.F = FLOAT .WR / FLOAT .NP' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;XScale&quot;' />
-							<argument exp='STRING .F' />
-						</command>
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.Shift = 0' />
-						</command>
-						<command class_type='loop' title='Loop' type='2' forvar='.Idx' exp='6' for1='' for3='' >
-							<flowline >
-								<command class_type='decision' title='Decision' exp='.F = FLOAT (1 &lt;&lt; .Idx)' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Shift = .Idx' />
-										</command>
-									</flowline>
-									<flowline />
+								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+									<argument exp='Text1' />
+									<argument exp='&quot;sText&quot;' />
+									<argument exp='&quot;Graph&quot;' />
 								</command>
 							</flowline>
 						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;XShift&quot;' />
-							<argument exp='.Shift' />
-						</command>
-						<command class_type='comment' title='' comment='Y scale, data is stored as bytes so at most 256 pixels of height are used' textarea='12,0,12,0' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.HS = .HR' />
-						</command>
-						<command class_type='decision' title='Decision' exp='.HS &gt; 256' swap='0' >
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.HS = 256' />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.F = FLOAT .HS / FLOAT .Diff' />
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;YScale&quot;' />
-							<argument exp='STRING .F' />
-						</command>
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.Shift = 0' />
-						</command>
-						<command class_type='loop' title='Loop' type='2' forvar='.Idx' exp='8' for1='' for3='' >
-							<flowline >
-								<command class_type='decision' title='Decision' exp='.F = 1.0 / FLOAT (1 &lt;&lt; .Idx)' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Shift = .Idx' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-							</flowline>
-						</command>
-						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
-							<argument exp='this' />
-							<argument exp='&quot;YShift&quot;' />
-							<argument exp='.Shift' />
-						</command>
+						<command class_type='call' title='User Macro' macro='Prv_Geometry' />
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Ev_GetVarSize' description='Sent to a component to amend the size of the expected array' statediag='0' >
-						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='VarName' type='T8' description='The original Flowcode variable' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
-							<array size='20' />
-						</param>
-						<param name='Elements' type='u32*' description='The number of elements in the array' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.Return = 1' />
-						</command>
-						<command class_type='decision' title='Decision' exp='Compare$ (.VarName,&quot;DataOffset&quot;,1) == 0' swap='0' >
-							<flowline >
-								<command class_type='decision' title='E-Blocks 3 firmware graph keeps the data, no buffer needed' exp='EB3Display &amp;&amp; (IsSim = 0)' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Elements = 1' />
-										</command>
-									</flowline>
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Elements = NumPlots' />
-										</command>
-									</flowline>
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Ev_AddVar' description='Sent to a component to allow dynamic amendment of global constant declarations' statediag='0' >
-						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='VarName' type='T8' description='The original Flowcode variable' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
-							<array size='20' />
-						</param>
-						<param name='ExpandName' type='T8' description='The expanded variable name' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
-							<array size='20' />
-						</param>
-						<param name='Expansion' type='T8*' description='The expanded string to inline to the code' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
-							<array size='20' />
-						</param>
-						<local name='len' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='tempstr' type='T8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
-							<array size='20' />
-						</local>
-						<local name='version' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.Return = 1' />
-						</command>
-						<command class_type='decision' title='Test for data byte variable array' exp='Compare$ (.VarName,&quot;Data&quot;,1) == 0' swap='0' >
-							<flowline >
-								<command class_type='sim' title='Built-in Function' macro='System.GetFCVersion' >
-									<return exp='.version' />
-								</command>
-								<command class_type='decision' title='Decision' exp='.version &gt;= 655364' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.len = Contains$(.Expansion,&quot;[&quot;,0)' />
-										</command>
-										<command class_type='calculation' title='Chop off &quot;[8][1500];\n&quot;' >
-											<exp exp='.tempstr = Left$(.Expansion,.len)' />
-										</command>
-									</flowline>
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.len = Length$ (.Expansion)' />
-										</command>
-										<command class_type='calculation' title='Chop off &quot;[8][1500];\n&quot;' >
-											<exp exp='.tempstr = Left$ (.Expansion, .len - 11)' />
-										</command>
-									</flowline>
-								</command>
-								<command class_type='decision' title='E-Blocks 3 firmware graph keeps the data, no buffer needed' exp='EB3Display &amp;&amp; (IsSim = 0)' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.tempstr = .tempstr + &quot;[1][1];\n&quot;' />
-										</command>
-									</flowline>
-									<flowline >
-										<command class_type='calculation' title='Add correct array dimensions' >
-											<exp exp='.tempstr = .tempstr + &quot;[&quot;' />
-											<exp exp='.tempstr = .tempstr + ToString$ (NumPlots)' />
-											<exp exp='.tempstr = .tempstr + &quot;][&quot;' />
-											<exp exp='.tempstr = .tempstr + ToString$ (NumPoints)' />
-											<exp exp='.tempstr = .tempstr + &quot;];\n&quot;' />
-										</command>
-									</flowline>
-								</command>
-								<command class_type='calculation' title='Override C generation for var' >
-									<exp exp='.expansion = .tempstr' />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_SetColour' description='Sets the GLCD foreground colour from a 24-bit 0xBBGGRR colour.
-Mono displays get 0xFF for light colours and 0 for dark colours.' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<param name='Colour' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='Sum' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='Mono' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='Colour or Mono display?' exp='DisplayType = 0' swap='0' >
-							<flowline >
-								<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='SetForegroundColour' >
-									<argument exp='.Colour &amp; 0xFF' />
-									<argument exp='(.Colour &gt;&gt; 8) &amp; 0xFF' />
-									<argument exp='(.Colour &gt;&gt; 16) &amp; 0xFF' />
-								</command>
-							</flowline>
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.Sum = (.Colour &amp; 0xFF) + ((.Colour &gt;&gt; 8) &amp; 0xFF) + ((.Colour &gt;&gt; 16) &amp; 0xFF)' />
-									<exp exp='.Mono = 0' />
-								</command>
-								<command class_type='decision' title='Light colour?' exp='.Sum &gt;= 384' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Mono = 0xFF' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='call' title='Component Macro' component='Glcd_Mon_Dummy1' macro='SetForegroundColour' >
-									<argument exp='.Mono' />
-								</command>
-							</flowline>
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_Line' description='Draws a line on the colour or mono display.' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<param name='X1' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Y1' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='X2' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Y2' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='Colour or Mono display?' exp='DisplayType = 0' swap='0' >
-							<flowline >
-								<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='DrawLine' >
-									<argument exp='.X1' />
-									<argument exp='.Y1' />
-									<argument exp='.X2' />
-									<argument exp='.Y2' />
-								</command>
-							</flowline>
-							<flowline >
-								<command class_type='call' title='Component Macro' component='Glcd_Mon_Dummy1' macro='DrawLine' >
-									<argument exp='.X1' />
-									<argument exp='.Y1' />
-									<argument exp='.X2' />
-									<argument exp='.Y2' />
-								</command>
-							</flowline>
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_Plot' description='Draws a single pixel on the colour or mono display.' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<param name='X' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Y' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='Colour or Mono display?' exp='DisplayType = 0' swap='0' >
-							<flowline >
-								<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='Plot' >
-									<argument exp='.X' />
-									<argument exp='.Y' />
-								</command>
-							</flowline>
-							<flowline >
-								<command class_type='call' title='Component Macro' component='Glcd_Mon_Dummy1' macro='Plot' >
-									<argument exp='.X' />
-									<argument exp='.Y' />
-								</command>
-							</flowline>
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_Rect' description='Draws a rectangle on the colour or mono display.' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<param name='X1' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Y1' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='X2' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Y2' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Transparent' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Solid' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='Colour or Mono display?' exp='DisplayType = 0' swap='0' >
-							<flowline >
-								<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='DrawRectangle' >
-									<argument exp='.X1' />
-									<argument exp='.Y1' />
-									<argument exp='.X2' />
-									<argument exp='.Y2' />
-									<argument exp='.Transparent' />
-									<argument exp='.Solid' />
-								</command>
-							</flowline>
-							<flowline >
-								<command class_type='call' title='Component Macro' component='Glcd_Mon_Dummy1' macro='DrawRectangle' >
-									<argument exp='.X1' />
-									<argument exp='.Y1' />
-									<argument exp='.X2' />
-									<argument exp='.Y2' />
-									<argument exp='.Transparent' />
-									<argument exp='.Solid' />
-								</command>
-							</flowline>
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_Col' description='Converts a data point index into a pixel column offset from the left of the plot area.' statediag='0' >
-						<return name='Return' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='N' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='Decision' exp='XScale = 1.0' swap='0' >
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.Return = .N' />
-								</command>
-							</flowline>
-							<flowline >
-								<command class_type='decision' title='Decision' exp='XShift &gt; 0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Return = .N &lt;&lt; XShift' />
-										</command>
-									</flowline>
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Return = FLOAT .N * XScale' />
-										</command>
-									</flowline>
-								</command>
-							</flowline>
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_PlotColour' description='Returns the colour of a plot.' statediag='0' >
-						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Index' type='u8' description='Plot index 0-7' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='switch' title='Switch' textarea='36,25,36,25' exp='.Index' >
-							<case >
-								<flowline >
-									<command class_type='calculation' title='Calculation' >
-										<exp exp='.Return = P1Col' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='1' >
-								<flowline >
-									<command class_type='calculation' title='Calculation' >
-										<exp exp='.Return = P2Col' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='2' >
-								<flowline >
-									<command class_type='calculation' title='Calculation' >
-										<exp exp='.Return = P3Col' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='3' >
-								<flowline >
-									<command class_type='calculation' title='Calculation' >
-										<exp exp='.Return = P4Col' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='4' >
-								<flowline >
-									<command class_type='calculation' title='Calculation' >
-										<exp exp='.Return = P5Col' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='5' >
-								<flowline >
-									<command class_type='calculation' title='Calculation' >
-										<exp exp='.Return = P6Col' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='6' >
-								<flowline >
-									<command class_type='calculation' title='Calculation' >
-										<exp exp='.Return = P7Col' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='7' >
-								<flowline >
-									<command class_type='calculation' title='Calculation' >
-										<exp exp='.Return = P8Col' />
-									</command>
-								</flowline>
-							</case>
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='DrawGrid' description='Draws the grid lines inside the plot area.' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<local name='Ix' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='C' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='Decision' exp='ShowGrid' swap='0' >
-							<flowline >
-								<command class_type='call' title='User Macro' macro='Prv_SetColour' >
-									<argument exp='GridCol' />
-								</command>
-								<command class_type='decision' title='Vertical lines (X subdivisions)' exp='ShowGrid &amp; 1' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Ix = 1' />
-										</command>
-										<command class_type='loop' title='Loop' type='0' exp='.Ix &lt; GridXSubDivisions' for1='' for3='' >
-											<flowline >
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='.C = (WR * .Ix) / GridXSubDivisions' />
-												</command>
-												<command class_type='call' title='User Macro' macro='Prv_Line' >
-													<argument exp='XR + .C' />
-													<argument exp='YR' />
-													<argument exp='XR + .C' />
-													<argument exp='YB' />
-												</command>
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='.Ix = .Ix + 1' />
-												</command>
-											</flowline>
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='decision' title='Horizontal lines (Y subdivisions)' exp='ShowGrid &amp; 2' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Ix = 1' />
-										</command>
-										<command class_type='loop' title='Loop' type='0' exp='.Ix &lt; GridYSubDivisions' for1='' for3='' >
-											<flowline >
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='.C = (HR * .Ix) / GridYSubDivisions' />
-												</command>
-												<command class_type='call' title='User Macro' macro='Prv_Line' >
-													<argument exp='XR' />
-													<argument exp='YB - .C' />
-													<argument exp='XR + WR - 1' />
-													<argument exp='YB - .C' />
-												</command>
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='.Ix = .Ix + 1' />
-												</command>
-											</flowline>
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='DrawData' description='Draws (Mode=1) or erases (Mode=0) the data of a single plot.
-Scrolling graphs redraw the whole plot, static graphs only the newest point.' statediag='0' >
+					<flowline name='DrawData' description='Draws (Mode=1) or erases (Mode=0) the data of a single plot.&#10;Scrolling graphs redraw the whole plot, static graphs only the newest point.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<param name='Index' type='u8' description='Plot index 0-7' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Mode' type='u8' description='0=Erase using the background colour, 1=Draw' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -1392,154 +1627,835 @@ Scrolling graphs redraw the whole plot, static graphs only the newest point.' st
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='AddPoint' description='Adds a new data point to a plot on the graph and updates the display.
-Values outside the Min Value to Max Value range are clamped.' statediag='0' >
+					<flowline name='DrawGrid' description='Draws the grid lines inside the plot area.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<param name='Value' type='s16' description='Data value to plot' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Index' type='u8' description='Plot index: range 0 to Number Of Plots - 1' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='V' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='E-Blocks 3 cap touch display on hardware? Use the display firmware graph' exp='EB3Display &amp;&amp; (IsSim = 0)' swap='0' >
+						<local name='Ix' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='C' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Decision' exp='ShowGrid' swap='0' >
 							<flowline >
-								<command class_type='decision' title='Valid plot index?' exp='.Index &lt; NumPlots' swap='0' >
+								<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+									<argument exp='GridCol' />
+								</command>
+								<command class_type='decision' title='Vertical lines (X subdivisions)' exp='ShowGrid &amp; 1' swap='0' >
 									<flowline >
-										<command class_type='call' title='One command - the display firmware scales, scrolls and draws the trace' component='gLCD_EB3_Dummy1' macro='GraphAddData' >
-											<argument exp='.Index' />
-											<argument exp='0' />
-											<argument exp='.Value' />
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Ix = 1' />
+										</command>
+										<command class_type='loop' title='Loop' type='0' exp='.Ix &lt; GridXSubDivisions' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.C = (WR * .Ix) / GridXSubDivisions' />
+												</command>
+												<command class_type='call' title='User Macro' macro='Prv_Line' >
+													<argument exp='XR + .C' />
+													<argument exp='YR' />
+													<argument exp='XR + .C' />
+													<argument exp='YB' />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Ix = .Ix + 1' />
+												</command>
+											</flowline>
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='decision' title='Horizontal lines (Y subdivisions)' exp='ShowGrid &amp; 2' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Ix = 1' />
+										</command>
+										<command class_type='loop' title='Loop' type='0' exp='.Ix &lt; GridYSubDivisions' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.C = (HR * .Ix) / GridYSubDivisions' />
+												</command>
+												<command class_type='call' title='User Macro' macro='Prv_Line' >
+													<argument exp='XR' />
+													<argument exp='YB - .C' />
+													<argument exp='XR + WR - 1' />
+													<argument exp='YB - .C' />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Ix = .Ix + 1' />
+												</command>
+											</flowline>
 										</command>
 									</flowline>
 									<flowline />
 								</command>
 							</flowline>
+							<flowline />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ev_SimStart' description='Broadcast to all components that simulation is starting' statediag='0' >
+						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='IsSim = 1 makes the simulation draw the graph manually, the display firmware graph is not simulated' textarea='12,0,12,0' />
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;IsSim&quot;' />
+							<argument exp='1' />
+						</command>
+						<command class_type='call' title='User Macro' macro='Ev_Property' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_Col' description='Converts a data point index into a pixel column offset from the left of the plot area.' statediag='0' >
+						<return name='Return' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='N' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Decision' exp='XScale = 1.0' swap='0' >
 							<flowline >
-								<command class_type='decision' title='Valid plot index?' exp='.Index &lt; NumPlots' swap='0' >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Return = .N' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='decision' title='Decision' exp='XShift &gt; 0' swap='0' >
 									<flowline >
 										<command class_type='calculation' title='Calculation' >
-											<exp exp='.V = .Value' />
-										</command>
-										<command class_type='decision' title='Check data is in range' exp='.V &lt; MinVal' swap='0' >
-											<flowline >
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='.V = MinVal' />
-												</command>
-											</flowline>
-											<flowline >
-												<command class_type='decision' title='Decision' exp='.V &gt; MaxVal' swap='0' >
-													<flowline >
-														<command class_type='calculation' title='Calculation' >
-															<exp exp='.V = MaxVal' />
-														</command>
-													</flowline>
-													<flowline />
-												</command>
-											</flowline>
-										</command>
-										<command class_type='calculation' title='Offset so the data is ranged from 0 to DiffVal' >
-											<exp exp='.V = .V - MinVal' />
-										</command>
-										<command class_type='call' title='Erase old plot data' macro='DrawData' >
-											<argument exp='.Index' />
-											<argument exp='0' />
-										</command>
-										<command class_type='decision' title='Grid enabled?' exp='ShowGrid' swap='0' >
-											<flowline >
-												<command class_type='decision' title='If the first plot then redraw grid' exp='.Index = 0' swap='0' >
-													<flowline >
-														<command class_type='decision' title='Decision' exp='Scrolling' swap='0' >
-															<flowline >
-																<command class_type='call' title='User Macro' macro='DrawGrid' >
-																</command>
-															</flowline>
-															<flowline >
-																<command class_type='decision' title='Decision' exp='DataOffset[0] = 0' swap='0' >
-																	<flowline >
-																		<command class_type='call' title='User Macro' macro='DrawGrid' >
-																		</command>
-																	</flowline>
-																	<flowline />
-																</command>
-															</flowline>
-														</command>
-													</flowline>
-													<flowline />
-												</command>
-											</flowline>
-											<flowline />
-										</command>
-										<command class_type='decision' title='Decision' exp='Scrolling' swap='0' >
-											<flowline >
-												<command class_type='calculation' title='Advance data pointer' >
-													<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
-												</command>
-												<command class_type='decision' title='Wrap data pointer if required' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
-													<flowline >
-														<command class_type='calculation' title='Calculation' >
-															<exp exp='DataOffset[.Index] = 0' />
-														</command>
-													</flowline>
-													<flowline />
-												</command>
-											</flowline>
-											<flowline />
-										</command>
-										<command class_type='decision' title='Scale to the plot height' exp='YScale = 1.0' swap='0' >
-											<flowline >
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='Data[.Index][DataOffset[.Index]] = .V' />
-												</command>
-											</flowline>
-											<flowline >
-												<command class_type='decision' title='Decision' exp='YShift &gt; 0' swap='0' >
-													<flowline >
-														<command class_type='calculation' title='Calculation' >
-															<exp exp='Data[.Index][DataOffset[.Index]] = .V &gt;&gt; YShift' />
-														</command>
-													</flowline>
-													<flowline >
-														<command class_type='calculation' title='Calculation' >
-															<exp exp='Data[.Index][DataOffset[.Index]] = FLOAT .V * YScale' />
-														</command>
-													</flowline>
-												</command>
-											</flowline>
-										</command>
-										<command class_type='call' title='Draw new updated data plot' macro='DrawData' >
-											<argument exp='.Index' />
-											<argument exp='1' />
-										</command>
-										<command class_type='decision' title='Decision' exp='Scrolling = 0' swap='0' >
-											<flowline >
-												<command class_type='calculation' title='Advance data pointer' >
-													<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
-												</command>
-												<command class_type='decision' title='Wrap data pointer if required' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
-													<flowline >
-														<command class_type='calculation' title='Calculation' >
-															<exp exp='DataOffset[.Index] = 0' />
-														</command>
-													</flowline>
-													<flowline />
-												</command>
-											</flowline>
-											<flowline />
+											<exp exp='.Return = .N &lt;&lt; XShift' />
 										</command>
 									</flowline>
-									<flowline />
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Return = FLOAT .N * XScale' />
+										</command>
+									</flowline>
 								</command>
 							</flowline>
 						</command>
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Prv_EB3Create' description='E-Blocks 3 only: draws any extra border rings, loads the graph colours into a display firmware colour palette
-and creates the firmware graph so it lines up exactly with the rectangle drawn by the Display Manager.' statediag='0' >
+					<flowline name='Prv_Scroll' description='Scrolling graphs: adds a point and scrolls the plot left one point without flicker.&#10;Works from left to right: erase the old segment, repair the grid lines under it, then draw the new segment&#10;to its left. Only one segment of the plot is missing at any moment instead of the whole plot.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Index' type='u8' description='Plot index' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='NewV' type='u16' description='New value, already scaled to pixels' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Count' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Idx' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VCur' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VNext' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='C0' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='C1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='C2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BX1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BX2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BY1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BY2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Er' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='HY' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' >
+							<array size='20' />
+						</local>
+						<local name='NH' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Ix' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VI' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VX' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='TI' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='TX' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='GC' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Colour' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Colour = Prv_PlotColour(.Index)' />
+						</command>
+						<command class_type='comment' title='' comment='Horizontal grid rows, same positions as DrawGrid' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.NH = 0' />
+						</command>
+						<command class_type='decision' title='Decision' exp='ShowGrid &amp; 2' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Ix = 1' />
+								</command>
+								<command class_type='loop' title='Loop' type='0' exp='.Ix &lt; GridYSubDivisions' for1='' for3='' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.HY[.Ix - 1] = YB - ((HR * .Ix) / GridYSubDivisions)' />
+											<exp exp='.Ix = .Ix + 1' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.NH = .Ix - 1' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='comment' title='' comment='Next vertical grid line at or to the right of the current segment' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.VI = 0' />
+							<exp exp='.VX = 65535' />
+						</command>
+						<command class_type='decision' title='Decision' exp='(ShowGrid &amp; 1) &amp;&amp; (GridXSubDivisions &gt; 1)' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.VI = 1' />
+									<exp exp='.VX = XR + (WR / GridXSubDivisions)' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='comment' title='' comment='Column Count shows the data point Count places after the oldest point' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Idx = DataOffset[.Index] + 1' />
+						</command>
+						<command class_type='decision' title='Decision' exp='.Idx &gt;= NumPoints' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Idx = 0' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.VCur = Data[.Index][.Idx]' />
+							<exp exp='.C1 = XR + Prv_Col(0)' />
+							<exp exp='.C0 = .C1' />
+						</command>
+						<command class_type='loop' title='Each column from left to right' type='2' forvar='.Count' exp='NumPoints' for1='' for3='' >
+							<flowline >
+								<command class_type='decision' title='Value and column of the next point' exp='(.Count + 1) &lt; NumPoints' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Idx = .Idx + 1' />
+										</command>
+										<command class_type='decision' title='Decision' exp='.Idx &gt;= NumPoints' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Idx = 0' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.VNext = Data[.Index][.Idx]' />
+											<exp exp='.C2 = XR + Prv_Col(.Count + 1)' />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='The new value scrolls in on the right' >
+											<exp exp='.VNext = .NewV' />
+											<exp exp='.C2 = .C1' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Er = 0' />
+								</command>
+								<command class_type='decision' title='Line or Point?' exp='GraphStyle' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Decision' exp='(.Count + 1) &lt; NumPoints' swap='0' >
+											<flowline >
+												<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+													<argument exp='BgColour' />
+												</command>
+												<command class_type='call' title='Erase the old segment' macro='Prv_Line' >
+													<argument exp='.C1' />
+													<argument exp='YB - .VCur' />
+													<argument exp='.C2' />
+													<argument exp='YB - .VNext' />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.BX1 = .C1' />
+													<exp exp='.BX2 = .C2' />
+													<exp exp='.BY1 = YB - .VCur' />
+													<exp exp='.BY2 = YB - .VNext' />
+													<exp exp='.Er = 1' />
+												</command>
+												<command class_type='decision' title='Decision' exp='.BY1 &gt; .BY2' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.BY1 = YB - .VNext' />
+															<exp exp='.BY2 = YB - .VCur' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+											<argument exp='BgColour' />
+										</command>
+										<command class_type='call' title='Erase the old point' macro='Prv_Plot' >
+											<argument exp='.C1' />
+											<argument exp='YB - .VCur' />
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.BX1 = .C1' />
+											<exp exp='.BX2 = .C1' />
+											<exp exp='.BY1 = YB - .VCur' />
+											<exp exp='.BY2 = .BY1' />
+											<exp exp='.Er = 1' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='decision' title='Repair the grid lines under the erased pixels' exp='.Er &amp;&amp; ShowGrid' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.GC = 0' />
+										</command>
+										<command class_type='loop' title='Skip grid lines to the left' type='0' exp='.VX &lt; .BX1' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.VI = .VI + 1' />
+												</command>
+												<command class_type='decision' title='Decision' exp='.VI &lt; GridXSubDivisions' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.VX = XR + ((WR * .VI) / GridXSubDivisions)' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.VX = 65535' />
+														</command>
+													</flowline>
+												</command>
+											</flowline>
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.TI = .VI' />
+											<exp exp='.TX = .VX' />
+										</command>
+										<command class_type='loop' title='Vertical grid lines inside the box' type='0' exp='.TX &lt;= .BX2' for1='' for3='' >
+											<flowline >
+												<command class_type='decision' title='Grid colour not set yet?' exp='.GC = 0' swap='0' >
+													<flowline >
+														<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+															<argument exp='GridCol' />
+														</command>
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.GC = 1' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+												<command class_type='call' title='User Macro' macro='Prv_Line' >
+													<argument exp='.TX' />
+													<argument exp='.BY1' />
+													<argument exp='.TX' />
+													<argument exp='.BY2' />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.TI = .TI + 1' />
+												</command>
+												<command class_type='decision' title='Decision' exp='.TI &lt; GridXSubDivisions' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.TX = XR + ((WR * .TI) / GridXSubDivisions)' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.TX = 65535' />
+														</command>
+													</flowline>
+												</command>
+											</flowline>
+										</command>
+										<command class_type='loop' title='Horizontal grid lines inside the box' type='2' forvar='.Ix' exp='.NH' for1='' for3='' >
+											<flowline >
+												<command class_type='decision' title='Decision' exp='(.HY[.Ix] &gt;= .BY1) &amp;&amp; (.HY[.Ix] &lt;= .BY2)' swap='0' >
+													<flowline >
+														<command class_type='decision' title='Grid colour not set yet?' exp='.GC = 0' swap='0' >
+															<flowline >
+																<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+																	<argument exp='GridCol' />
+																</command>
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.GC = 1' />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+														<command class_type='call' title='User Macro' macro='Prv_Line' >
+															<argument exp='.BX1' />
+															<argument exp='.HY[.Ix]' />
+															<argument exp='.BX2' />
+															<argument exp='.HY[.Ix]' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+											</flowline>
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='decision' title='Line or Point?' exp='GraphStyle' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Decision' exp='.Count &gt; 0' swap='0' >
+											<flowline >
+												<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+													<argument exp='.Colour' />
+												</command>
+												<command class_type='call' title='Draw the new segment one to the left' macro='Prv_Line' >
+													<argument exp='.C0' />
+													<argument exp='YB - .VCur' />
+													<argument exp='.C1' />
+													<argument exp='YB - .VNext' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+											<argument exp='.Colour' />
+										</command>
+										<command class_type='call' title='Draw the new point' macro='Prv_Plot' >
+											<argument exp='.C1' />
+											<argument exp='YB - .VNext' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.C0 = .C1' />
+									<exp exp='.C1 = .C2' />
+									<exp exp='.VCur = .VNext' />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='calculation' title='Advance data pointer' >
+							<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
+						</command>
+						<command class_type='decision' title='Wrap data pointer if required' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='DataOffset[.Index] = 0' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='calculation' title='Store the new value as the newest point' >
+							<exp exp='Data[.Index][DataOffset[.Index]] = .NewV' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ev_GetVarSize' description='Sent to a component to amend the size of the expected array' statediag='0' >
+						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='VarName' type='T8' description='The original Flowcode variable' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</param>
+						<param name='Elements' type='u32*' description='The number of elements in the array' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Return = 1' />
+						</command>
+						<command class_type='decision' title='Decision' exp='(Compare$ (.VarName,&quot;DataOffset&quot;,1) == 0) || (Compare$ (.VarName,&quot;Filled&quot;,1) == 0)' swap='0' >
+							<flowline >
+								<command class_type='decision' title='E-Blocks 3 firmware graph keeps the data, no buffer needed' exp='EB3Display &amp;&amp; (IsSim = 0)' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Elements = 1' />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Elements = NumPlots' />
+										</command>
+									</flowline>
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_XYAdd' description='XY graphs: stores a new point and draws it.&#10;Keep All Points: draws a line from the previous point, nothing is erased until Clear.&#10;Otherwise the last Number Of Points points are kept: the oldest segment is erased, the grid and any plot&#10;segments under it are repaired, then the new segment is drawn. Only the changed parts are drawn, no flicker.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Index' type='u8' description='Plot index' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='PX' type='u16' description='X offset in pixels from the left of the plot area' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='PY' type='u16' description='Y offset in pixels from the bottom of the plot area' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='W' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Nx' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Pw' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='X1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Y1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='X2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Y2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Er' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Prev' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Colour' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Colour = Prv_PlotColour(.Index)' />
+						</command>
+						<command class_type='decision' title='Keep every point? Nothing is erased, only the last point is stored' exp='XYKeep' swap='0' >
+							<flowline >
+								<command class_type='decision' title='Line from the previous point?' exp='Filled[.Index] &amp;&amp; GraphStyle' swap='0' >
+									<flowline >
+										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+											<argument exp='.Colour' />
+										</command>
+										<command class_type='call' title='User Macro' macro='Prv_Line' >
+											<argument exp='XR + DataX[.Index][0]' />
+											<argument exp='YB - Data[.Index][0]' />
+											<argument exp='XR + .PX' />
+											<argument exp='YB - .PY' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='decision' title='Point?' exp='GraphStyle = 0' swap='0' >
+									<flowline >
+										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+											<argument exp='.Colour' />
+										</command>
+										<command class_type='call' title='User Macro' macro='Prv_Plot' >
+											<argument exp='XR + .PX' />
+											<argument exp='YB - .PY' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='calculation' title='Remember the point for the next line' >
+									<exp exp='DataX[.Index][0] = .PX' />
+									<exp exp='Data[.Index][0] = .PY' />
+									<exp exp='Filled[.Index] = 1' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='calculation' title='W is the next slot to write, the oldest point once full' >
+									<exp exp='.W = DataOffset[.Index]' />
+									<exp exp='.Er = 0' />
+								</command>
+								<command class_type='decision' title='All points in use? Erase the oldest segment or point' exp='Filled[.Index]' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.X1 = XR + DataX[.Index][.W]' />
+											<exp exp='.Y1 = YB - Data[.Index][.W]' />
+										</command>
+										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+											<argument exp='BgColour' />
+										</command>
+										<command class_type='decision' title='Line or Point?' exp='GraphStyle' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Nx = .W + 1' />
+												</command>
+												<command class_type='decision' title='Decision' exp='.Nx &gt;= NumPoints' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.Nx = 0' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.X2 = XR + DataX[.Index][.Nx]' />
+													<exp exp='.Y2 = YB - Data[.Index][.Nx]' />
+												</command>
+												<command class_type='call' title='Erase the oldest segment' macro='Prv_Line' >
+													<argument exp='.X1' />
+													<argument exp='.Y1' />
+													<argument exp='.X2' />
+													<argument exp='.Y2' />
+												</command>
+											</flowline>
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.X2 = .X1' />
+													<exp exp='.Y2 = .Y1' />
+												</command>
+												<command class_type='call' title='Erase the oldest point' macro='Prv_Plot' >
+													<argument exp='.X1' />
+													<argument exp='.Y1' />
+												</command>
+											</flowline>
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Er = 1' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='comment' title='' comment='Previous newest point, the start of the new line' textarea='12,0,12,0' />
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Prev = Filled[.Index] || (.W &gt; 0)' />
+								</command>
+								<command class_type='decision' title='Decision' exp='.W &gt; 0' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Pw = .W - 1' />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Pw = NumPoints - 1' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='calculation' title='Store the new point' >
+									<exp exp='DataX[.Index][.W] = .PX' />
+									<exp exp='Data[.Index][.W] = .PY' />
+									<exp exp='.W = .W + 1' />
+								</command>
+								<command class_type='decision' title='Wrap - all points now in use' exp='.W &gt;= NumPoints' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.W = 0' />
+											<exp exp='Filled[.Index] = 1' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='DataOffset[.Index] = .W' />
+								</command>
+								<command class_type='decision' title='Something erased? Repair the grid and plots in the erased box' exp='.Er' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Decision' exp='.X1 &gt; .X2' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Nx = .X1' />
+													<exp exp='.X1 = .X2' />
+													<exp exp='.X2 = .Nx' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+										<command class_type='decision' title='Decision' exp='.Y1 &gt; .Y2' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Nx = .Y1' />
+													<exp exp='.Y1 = .Y2' />
+													<exp exp='.Y2 = .Nx' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+										<command class_type='call' title='User Macro' macro='Prv_XYRepair' >
+											<argument exp='.X1' />
+											<argument exp='.Y1' />
+											<argument exp='.X2' />
+											<argument exp='.Y2' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+									<argument exp='.Colour' />
+								</command>
+								<command class_type='decision' title='Line or Point?' exp='GraphStyle' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Line from the previous point' exp='.Prev' swap='0' >
+											<flowline >
+												<command class_type='call' title='User Macro' macro='Prv_Line' >
+													<argument exp='XR + DataX[.Index][.Pw]' />
+													<argument exp='YB - Data[.Index][.Pw]' />
+													<argument exp='XR + .PX' />
+													<argument exp='YB - .PY' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='call' title='User Macro' macro='Prv_Plot' >
+											<argument exp='XR + .PX' />
+											<argument exp='YB - .PY' />
+										</command>
+									</flowline>
+								</command>
+							</flowline>
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='FindDisplayManager' description='' statediag='0' >
+						<return name='Return' type='h32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Test' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='sim' title='Goto Project Root' macro='Component.GetRoot' >
+							<return exp='.Return' />
+						</command>
+						<command class_type='sim' title='Find First Top Level Component in project' macro='Tree.StepChildHead' >
+							<argument exp='.Return' />
+						</command>
+						<command class_type='loop' title='Loop' type='0' exp='.Return' for1='' for3='' >
+							<flowline >
+								<command class_type='sim' title='Check to see if it is a display manager component' macro='Component.Property.GetValue' >
+									<return exp='.Test' />
+									<argument exp='.Return' />
+									<argument exp='&quot;DC_Enabled&quot;' />
+								</command>
+								<command class_type='decision' title='Decision' exp='.Test == 1' swap='0' >
+									<flowline >
+										<command class_type='goto' title='Display Manager Component Found' labelid='0' labelname='' labeltype='0' />
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='sim' title='Find Next Top Level Component in project' macro='Tree.StepNext' >
+									<argument exp='.Return' />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='label' title='Declare Connection Point' labelid='0' labelname='A' labeltype='4' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ev_AddVar' description='Sent to a component to allow dynamic amendment of global constant declarations' statediag='0' >
+						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='VarName' type='T8' description='The original Flowcode variable' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</param>
+						<param name='ExpandName' type='T8' description='The expanded variable name' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</param>
+						<param name='Expansion' type='T8*' description='The expanded string to inline to the code' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</param>
+						<local name='len' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='tempstr' type='T8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</local>
+						<local name='version' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Return = 1' />
+						</command>
+						<command class_type='decision' title='Test for the Y data byte array or the XY graph X data array' exp='(Compare$ (.VarName,&quot;Data&quot;,1) == 0) || (Compare$ (.VarName,&quot;DataX&quot;,1) == 0)' swap='0' >
+							<flowline >
+								<command class_type='sim' title='Built-in Function' macro='System.GetFCVersion' >
+									<return exp='.version' />
+								</command>
+								<command class_type='decision' title='Decision' exp='.version &gt;= 655364' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.len = Contains$(.Expansion,&quot;[&quot;,0)' />
+										</command>
+										<command class_type='calculation' title='Chop off &quot;[8][1500];\n&quot;' >
+											<exp exp='.tempstr = Left$(.Expansion,.len)' />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.len = Length$ (.Expansion)' />
+										</command>
+										<command class_type='calculation' title='Chop off &quot;[8][1500];\n&quot;' >
+											<exp exp='.tempstr = Left$ (.Expansion, .len - 11)' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='decision' title='No buffer needed? The E-Blocks 3 firmware graph keeps the data, X data is only used by XY graphs' exp='(EB3Display &amp;&amp; (IsSim = 0)) || ((XYMode = 0) &amp;&amp; (Compare$ (.VarName,&quot;DataX&quot;,1) == 0))' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.tempstr = .tempstr + &quot;[1][1];\n&quot;' />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='Add correct array dimensions' >
+											<exp exp='.tempstr = .tempstr + &quot;[&quot;' />
+											<exp exp='.tempstr = .tempstr + ToString$ (NumPlots)' />
+											<exp exp='.tempstr = .tempstr + &quot;][&quot;' />
+											<exp exp='.tempstr = .tempstr + ToString$ (BufPoints)' />
+											<exp exp='.tempstr = .tempstr + &quot;];\n&quot;' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='calculation' title='Override C generation for var' >
+									<exp exp='.expansion = .tempstr' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_PlotColour' description='Returns the colour of a plot.' statediag='0' >
+						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Index' type='u8' description='Plot index 0-7' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='switch' title='Switch' textarea='36,25,36,25' exp='.Index' >
+							<case >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Return = P1Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='1' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Return = P2Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='2' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Return = P3Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='3' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Return = P4Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='4' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Return = P5Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='5' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Return = P6Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='6' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Return = P7Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='7' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Return = P8Col' />
+									</command>
+								</flowline>
+							</case>
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ev_CompileStart' description='Broadcast to all components that compilation is starting' statediag='0' >
+						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='Make sure the graph geometry and display link match the layout editor before code is generated.&#10;IsSim = 0 makes the compiled code use the E-Blocks 3 display firmware graph when available.' textarea='12,0,12,0' />
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+							<argument exp='this' />
+							<argument exp='&quot;IsSim&quot;' />
+							<argument exp='0' />
+						</command>
+						<command class_type='call' title='User Macro' macro='Ev_Property' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ev_Resize' description='Sent to the mouse target when the user has altered the position of a component child' statediag='0' >
+						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Component' type='h32' description='The component that has been altered' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='PrevPos' type='h32' description='The position of the object before the start of positioning' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Final' type='b1' description='True if this is the end of a drag operation' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='call' title='User Macro' macro='Prv_Geometry' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_EB3Create' description='E-Blocks 3 only: draws any extra border rings, loads the graph colours into a display firmware colour palette&#10;and creates the firmware graph so it lines up exactly with the rectangle drawn by the Display Manager.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<local name='Ins' type='s16' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
 						<local name='Border' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='XD' type='u8' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
 						<local name='YD' type='u8' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
-						<command class_type='comment' title='' comment='The firmware draws a 1 pixel border, draw any extra rings for thicker borders first.
-The rings match Clear / the Display Manager and leave .Ins on the innermost ring.' textarea='12,0,12,0' />
+						<command class_type='comment' title='' comment='The firmware draws a 1 pixel border, draw any extra rings for thicker borders first.&#10;The rings match Clear / the Display Manager and leave .Ins on the innermost ring.' textarea='12,0,12,0' />
 						<command class_type='decision' title='Thick border?' exp='LineWidth &gt; 1' swap='0' >
 							<flowline >
 								<command class_type='call' title='User Macro' macro='Prv_SetColour' >
@@ -1601,16 +2517,17 @@ The rings match Clear / the Display Manager and leave .Ins on the innermost ring
 							<argument exp='GridCol' />
 							<argument exp='EB3MinorCol' />
 						</command>
-						<command class_type='call' title='Scrolling graph drawn by the display firmware' component='gLCD_EB3_Dummy1' macro='GraphCreate' >
+						<command class_type='call' title='Scrolling or XY graph drawn by the display firmware' component='gLCD_EB3_Dummy1' macro='GraphCreate' >
+							<argument exp='EB3Graph' />
 							<argument exp='XC + .Ins' />
 							<argument exp='YC + .Ins' />
 							<argument exp='WP - (.Ins * 2)' />
 							<argument exp='HP - (.Ins * 2)' />
-							<argument exp='0' />
-							<argument exp='0' />
+							<argument exp='MinXVal' />
+							<argument exp='MaxXVal' />
 							<argument exp='MinVal' />
 							<argument exp='MaxVal' />
-							<argument exp='0' />
+							<argument exp='XYMode' />
 							<argument exp='NumPoints' />
 							<argument exp='EB3Palette' />
 							<argument exp='.XD' />
@@ -1618,85 +2535,137 @@ The rings match Clear / the Display Manager and leave .Ins on the innermost ring
 							<argument exp='.YD' />
 							<argument exp='EB3YMinor' />
 						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Clear' description='Clears all of the graph data and redraws the empty graph (border, background and grid).
-Call this after DisplayManager::DrawScene and before adding points.
-On the E-Blocks 3 cap touch display the graph is created in the display firmware, which then does all of the
-drawing. Only one firmware graph can be active at a time, so only one Graph per scene on that display.' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<local name='Ins' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='P' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='N' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='decision' title='E-Blocks 3 cap touch display on hardware? Use the display firmware graph' exp='EB3Display &amp;&amp; (IsSim = 0)' swap='0' >
-							<flowline >
-								<command class_type='call' title='User Macro' macro='Prv_EB3Create' >
-								</command>
-							</flowline>
-							<flowline >
-								<command class_type='decision' title='Border?' exp='LineWidth &gt; 0' swap='0' >
-									<flowline >
-										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
-											<argument exp='FgColour' />
-										</command>
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Ins = 0 - (LineWidth &gt;&gt; 1)' />
-										</command>
-										<command class_type='loop' title='Border rings' type='2' exp='LineWidth' for1='' for3='' >
-											<flowline >
-												<command class_type='call' title='User Macro' macro='Prv_Rect' >
-													<argument exp='XC + .Ins' />
-													<argument exp='YC + .Ins' />
-													<argument exp='XC + WP - .Ins' />
-													<argument exp='YC + HP - .Ins' />
-													<argument exp='1' />
-													<argument exp='0' />
-												</command>
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='.Ins = .Ins + 1' />
-												</command>
-											</flowline>
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='call' title='User Macro' macro='Prv_SetColour' >
-									<argument exp='BgColour' />
-								</command>
-								<command class_type='call' title='Fill plot area' macro='Prv_Rect' >
-									<argument exp='XR' />
-									<argument exp='YR' />
-									<argument exp='XR + WR - 1' />
-									<argument exp='YR + HR - 1' />
-									<argument exp='0' />
-									<argument exp='1' />
-								</command>
-								<command class_type='loop' title='Reset data' type='2' forvar='.P' exp='NumPlots' for1='' for3='' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='DataOffset[.P] = 0' />
-										</command>
-										<command class_type='loop' title='Loop' type='2' forvar='.N' exp='NumPoints' for1='' for3='' >
-											<flowline >
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='Data[.P][.N] = 0' />
-												</command>
-											</flowline>
-										</command>
-									</flowline>
-								</command>
-								<command class_type='call' title='User Macro' macro='DrawGrid' >
-								</command>
-							</flowline>
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='EB3Made = 1' />
 						</command>
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='GetID' description='Returns the assigned object ID.' statediag='0' >
-						<return name='Return' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='.Return = ID' />
+					<flowline name='AddPoint' description='Adds a new data point to a plot on the graph and updates the display.&#10;Values outside the Min Value to Max Value range are clamped.&#10;Not used by XY graphs, use AddPointXY instead.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Value' type='s16' description='Data value to plot' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Index' type='u8' description='Plot index: range 0 to Number Of Plots - 1' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='V' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='S' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='XY graph? Points need an X value, use AddPointXY' exp='XYMode' swap='0' >
+							<flowline />
+							<flowline >
+								<command class_type='decision' title='E-Blocks 3 cap touch display on hardware? Use the display firmware graph' exp='EB3Display &amp;&amp; (IsSim = 0)' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Graph not created yet? Create it, the firmware crashes on data with no graph' exp='EB3Made = 0' swap='0' >
+											<flowline >
+												<command class_type='call' title='User Macro' macro='Prv_EB3Create' />
+											</flowline>
+											<flowline />
+										</command>
+										<command class_type='decision' title='Valid plot index?' exp='.Index &lt; NumPlots' swap='0' >
+											<flowline >
+												<command class_type='call' title='One command - the display firmware scales, scrolls and draws the trace' component='gLCD_EB3_Dummy1' macro='GraphAddData' >
+													<argument exp='EB3Graph' />
+													<argument exp='.Index' />
+													<argument exp='0' />
+													<argument exp='.Value' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='decision' title='Valid plot index?' exp='.Index &lt; NumPlots' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.V = .Value' />
+												</command>
+												<command class_type='decision' title='Check data is in range' exp='.V &lt; MinVal' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.V = MinVal' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='decision' title='Decision' exp='.V &gt; MaxVal' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.V = MaxVal' />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+													</flowline>
+												</command>
+												<command class_type='calculation' title='Offset so the data is ranged from 0 to DiffVal' >
+													<exp exp='.V = .V - MinVal' />
+												</command>
+												<command class_type='decision' title='Scale to the plot height' exp='YScale = 1.0' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.S = .V' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='decision' title='Decision' exp='YShift &gt; 0' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.S = .V &gt;&gt; YShift' />
+																</command>
+															</flowline>
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.S = FLOAT .V * YScale' />
+																</command>
+															</flowline>
+														</command>
+													</flowline>
+												</command>
+												<command class_type='decision' title='Scrolling graph?' exp='Scrolling' swap='0' >
+													<flowline >
+														<command class_type='call' title='Scroll one segment at a time - no flicker' macro='Prv_Scroll' >
+															<argument exp='.Index' />
+															<argument exp='.S' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='call' title='Erase the old line at this position' macro='DrawData' >
+															<argument exp='.Index' />
+															<argument exp='0' />
+														</command>
+														<command class_type='decision' title='Grid enabled?' exp='ShowGrid' swap='0' >
+															<flowline >
+																<command class_type='decision' title='First plot starting a new sweep? Redraw the grid' exp='(.Index = 0) &amp;&amp; (DataOffset[0] = 0)' swap='0' >
+																	<flowline >
+																		<command class_type='call' title='User Macro' macro='DrawGrid' />
+																	</flowline>
+																	<flowline />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='Data[.Index][DataOffset[.Index]] = .S' />
+														</command>
+														<command class_type='call' title='Draw new data point' macro='DrawData' >
+															<argument exp='.Index' />
+															<argument exp='1' />
+														</command>
+														<command class_type='calculation' title='Advance data pointer' >
+															<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
+														</command>
+														<command class_type='decision' title='Wrap data pointer if required' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='DataOffset[.Index] = 0' />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+													</flowline>
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+								</command>
+							</flowline>
 						</command>
 					</flowline>
 				</macro>
@@ -1706,14 +2675,14 @@ drawing. Only one firmware graph can be active at a time, so only one Graph per 
 					</flowline>
 				</macro>
 			</macros>
-			<component class_type='GdiShape' codename='Shape1' panelId='0' x='40' y='-40' z='1' xsz='12.5' ysz='12.5' zsz='0' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='2' poslock='8' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='46' >
+			<component class_type='GdiShape' codename='Shape1' panelId='0' x='40' y='-40' z='0' xsz='12.5' ysz='12.5' zsz='0' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='2' poslock='8' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='46' >
 				<resources />
 				<properties />
 				<values >
 					<value target='nType' data='  5' />
 					<value target='iSubStyle' data='0' />
 					<value target='iRounding' data='25' />
-					<value target='colFill' data='9868950' />
+					<value target='colFill' data='16777215' />
 					<value target='colFillGradient' data='16777215' />
 					<value target='nGradientStyle' data='0' />
 					<value target='nFillOpacity' data='1.0' />
@@ -1726,7 +2695,7 @@ drawing. Only one firmware graph can be active at a time, so only one Graph per 
 					<value target='nOutlineStyle' data='  0' />
 					<value target='nOutlineOpacity' data='1.0' />
 					<value target='bTooltipEnable' data='1' />
-					<value target='sTooltipText' data='Object ID: 0' />
+					<value target='sTooltipText' data='Graph Object ID: 0' />
 					<value target='sTooltipDesc' data='Graph' />
 				</values>
 				<events />
@@ -1734,7 +2703,7 @@ drawing. Only one firmware graph can be active at a time, so only one Graph per 
 				<variables />
 				<macros />
 			</component>
-			<component class_type='GdiText' codename='Text1' panelId='0' x='40' y='-40' z='2' xsz='12.5' ysz='25' zsz='0' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='2' poslock='8' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='46' >
+			<component class_type='GdiText' codename='Text1' panelId='0' x='40' y='-40' z='1' xsz='12.5' ysz='25' zsz='0' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='2' poslock='8' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='46' >
 				<resources />
 				<properties />
 				<values >
@@ -1766,7 +2735,7 @@ drawing. Only one firmware graph can be active at a time, so only one Graph per 
 				<variables />
 				<macros />
 			</component>
-			<component class_type='ref' guid='f5a129d8-0e00-4e36-8272-8b00a5549e83' vmin='0' vmaj='1' codename='Glcd_Col_Dummy1' panelId='0' x='32.5' y='-32.5' z='3' xsz='5' ysz='5' zsz='25' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='0' scadavisible='1' interactive='0' solid='0' layer='2' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' >
+			<component class_type='ref' guid='f5a129d8-0e00-4e36-8272-8b00a5549e83' vmin='0' vmaj='1' codename='Glcd_Col_Dummy1' panelId='0' x='32.5' y='-32.5' z='2' xsz='5' ysz='5' zsz='25' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='0' scadavisible='1' interactive='0' solid='0' layer='2' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='0' >
 				<resources />
 				<properties />
 				<values />
@@ -1775,7 +2744,7 @@ drawing. Only one firmware graph can be active at a time, so only one Graph per 
 				<variables />
 				<macros />
 			</component>
-			<component class_type='ref' guid='542d5713-1fd1-4cbf-a5a9-d64cfd2af087' vmin='0' vmaj='1' codename='Glcd_Mon_Dummy1' panelId='0' x='32.5' y='-32.5' z='4' xsz='5' ysz='5' zsz='25' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='0' scadavisible='1' interactive='0' solid='0' layer='2' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' >
+			<component class_type='ref' guid='542d5713-1fd1-4cbf-a5a9-d64cfd2af087' vmin='0' vmaj='1' codename='Glcd_Mon_Dummy1' panelId='0' x='32.5' y='-32.5' z='3' xsz='5' ysz='5' zsz='25' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='0' scadavisible='1' interactive='0' solid='0' layer='2' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='0' >
 				<resources />
 				<properties />
 				<values />
@@ -1784,7 +2753,7 @@ drawing. Only one firmware graph can be active at a time, so only one Graph per 
 				<variables />
 				<macros />
 			</component>
-			<component class_type='ref' guid='c04afb7a-8f2f-4408-8699-9e171190e54e' vmin='0' vmaj='1' codename='gLCD_EB3_Dummy1' panelId='0' x='32.5' y='-32.5' z='5' xsz='5' ysz='5' zsz='25' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='0' scadavisible='1' interactive='0' solid='0' layer='2' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' >
+			<component class_type='ref' guid='c04afb7a-8f2f-4408-8699-9e171190e54e' vmin='0' vmaj='1' codename='gLCD_EB3_Dummy1' panelId='0' x='32.5' y='-32.5' z='4' xsz='5' ysz='5' zsz='25' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='0' scadavisible='1' interactive='0' solid='0' layer='2' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='0' >
 				<resources />
 				<properties />
 				<values />
@@ -1799,10 +2768,10 @@ drawing. Only one firmware graph can be active at a time, so only one Graph per 
 	<keymap />
 	<panel2d shadows='0' lighting='2' brightness='0' >
 		<background rgb='7292207' img='' style='0' />
-		<camera xe='0' ye='0' ze='1477.41' xt='0' yt='0' zt='0' xquat='0' yquat='0' zquat='0' wquat='1' />
-		<viewport dx='384' dy='819' zoom='31.4496' fix_topleft='0' />
+		<camera xe='0' ye='0' ze='2050.68' xt='0' yt='0' zt='0' xquat='0' yquat='0' zquat='0' wquat='1' />
+		<viewport dx='533' dy='849' zoom='31.4496' fix_topleft='0' />
 		<page x='1000' y='1000' show='0' rgb='0' />
-		<winpos ID='7005' RectRecentFloat='724,181,1378,735' RectRecentDocked='0,0,384,842' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
+		<winpos ID='7005' RectRecentFloat='724,181,1378,735' RectRecentDocked='0,0,533,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
 	</panel2d>
 	<panel3d shadows='0' lighting='2' brightness='0' perspective='1' >
 		<background rgb='8409120' img='' style='0' />
@@ -1815,39 +2784,43 @@ drawing. Only one firmware graph can be active at a time, so only one Graph per 
 		<camerakey4 xe='-300' ye='-6.66134e-14' ze='6.66134e-14' xt='0' yt='0' zt='0' xquat='-0.5' yquat='0.5' zquat='0.5' wquat='0.5' />
 		<camerakey5 xe='300' ye='-6.66134e-14' ze='6.66134e-14' xt='0' yt='0' zt='0' xquat='-0.5' yquat='-0.5' zquat='-0.5' wquat='0.5' />
 		<camerakey6 xe='-173.205' ye='-173.205' ze='173.205' xt='0' yt='0' zt='0' xquat='-0.424708' yquat='0.17592' zquat='0.339851' wquat='0.820473' />
-		<winpos ID='7004' RectRecentFloat='0,630,650,1080' RectRecentDocked='0,0,246,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
+		<winpos ID='7004' RectRecentFloat='0,630,650,1080' RectRecentDocked='0,0,265,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
 	</panel3d>
 	<panels2d count='1' >
 		<panel2d_0 id='0' name='2D Panel' type='0' >
-			<winpos ID='1171' RectRecentFloat='0,188,176,374' RectRecentDocked='846,141,1230,983' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
+			<winpos ID='1171' RectRecentFloat='0,188,176,374' RectRecentDocked='915,141,1451,1013' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
 			<background fill='72057594035033043' showgrid='1' gridstyle='1' gridsize='10' gridbrush='71776119075691740' snaptogrid='1' fitcomp='0' disp_x='300' disp_y='400' scale='100' disp_col='16777215' />
 		</panel2d_0>
 	</panels2d>
 	<layout >
-		<view type='0' name='Ev_Initialise' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_User' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_CompileStart' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_SimStart' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_SimStop' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_Resize' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='FindDisplayManager' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_Property' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_Geometry' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_GetVarSize' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_AddVar' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_SetColour' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_Line' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_Plot' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_Rect' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_Col' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_PlotColour' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='DrawGrid' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='DrawData' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='AddPoint' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_EB3Create' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Clear' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='GetID' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Main' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAA-AIAAEUDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_Initialise' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_User' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_CompileStart' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_SimStart' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_SimStop' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_Resize' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='FindDisplayManager' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_Property' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_Geometry' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_GetVarSize' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_AddVar' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_SetColour' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_Line' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_Plot' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_Rect' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_Col' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_PlotColour' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawGrid' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='DrawData' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='AddPoint' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='AddPointXY' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_XYAdd' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_XYRepair' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_Scroll' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_EB3Create' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Clear' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GetID' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Main' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAALAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
 	</layout>
 </document>
 </root>

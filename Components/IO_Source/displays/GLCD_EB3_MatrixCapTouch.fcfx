@@ -819,6 +819,7 @@ May take some time to complete, resets back to no when complete.' />
 				<api name='GraphCreate' alt='GraphCreate_Sim' type='1' proto='1' />
 				<api name='GraphAddData' alt='GraphAddData_Sim' type='1' proto='1' />
 				<api name='SetColourPalette' alt='SetColourPalette_Sim' type='1' proto='1' />
+				<api name='DrawGauge' alt='DrawGauge_Sim' type='1' proto='1' />
 			</apis>
 			<variables >
 				<variable public='0' >
@@ -3159,23 +3160,21 @@ Returns 1 for a new valid touch and 0 for no touch.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
+					<flowline name='Prv_MirrorURL' description='Web mirror bitmap URL record sent at the start of the scene: U, Bitmap URL property, 0.&#10;Returns the number of bytes in the record (0 when no URL is set). Sends it when Send is 1.' statediag='0' ><return name='Return' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' /><param name='Send' type='u8' description='1 = send the record, 0 = only return its length' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><local name='Len' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><command class_type='calculation' title='Calculation' ><exp exp='.Len = Length$(BitmapURL)' /></command><command class_type='decision' title='Decision' exp='.Len &gt; 0' swap='0' ><flowline ><command class_type='decision' title='Decision' exp='.Send' swap='0' ><flowline ><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='&apos;U&apos;' /></command><command class_type='call' title='Component Macro' component='UART1' macro='SendString' ><argument exp='BitmapURL' /></command><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='0' /></command></flowline><flowline /></command><command class_type='calculation' title='Calculation' ><exp exp='.Return = .Len + 2' /></command></flowline><flowline ><command class_type='calculation' title='Calculation' ><exp exp='.Return = 0' /></command></flowline></command></flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_MirrorFont' description='Web mirror font record sent at the start of the scene: F, font index, character spacing, space width, file name, 0.&#10;Returns the number of bytes in the record (0 when the font has no file). Sends it when Send is 1.' statediag='0' ><return name='Return' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' /><param name='Font' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Name' type='T8*' description='Binary font file' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' ><array size='13' /></param><param name='Spacing' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='SpaceWidth' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Send' type='u8' description='1 = send the record, 0 = only return its length' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><local name='Len' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><command class_type='calculation' title='Calculation' ><exp exp='.Len = Length$(.Name)' /></command><command class_type='decision' title='Decision' exp='.Len &gt; 0' swap='0' ><flowline ><command class_type='decision' title='Decision' exp='.Send' swap='0' ><flowline ><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='&apos;F&apos;' /></command><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='.Font' /></command><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='.Spacing' /></command><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='.SpaceWidth' /></command><command class_type='call' title='Component Macro' component='UART1' macro='SendString' ><argument exp='.Name' /></command><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='0' /></command></flowline><flowline /></command><command class_type='calculation' title='Calculation' ><exp exp='.Return = .Len + 5' /></command></flowline><flowline ><command class_type='calculation' title='Calculation' ><exp exp='.Return = 0' /></command></flowline></command></flowline>
+				</macro>
+				<macro >
 					<flowline name='SendBinaryScene' description='Function to transfer the binary scene through to the web mirror.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<param name='Data' type='u8' description='Binary scene data' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
 							<array size='2048' />
 						</param>
-						<param name='Length' type='u16' description='Number of bytes to send' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='calculation' title='Calculation' >
-							<exp exp='CommandTX[0] = &apos;-&apos;' />
-							<exp exp='CommandTX[1] = .Length' />
-							<exp exp='CommandTX[2] = .Length &gt;&gt; 8' />
-							<exp exp='TXCount = 3' />
-							<exp exp='RXCount = 0' />
-						</command>
-						<command class_type='call' title='User Macro' macro='SendCommandWithArray' >
-							<argument exp='.Data' />
-							<argument exp='.Length' />
-						</command>
+						<param name='Length' type='u16' description='Number of bytes to send' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><local name='Extra' type='u16' description='Bytes of web mirror font records added before the scene' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='comment' title='' comment='The fonts go in front of the scene so the web mirror can load them before it draws any text.
+They are kept on the MQTT server with the scene, so a browser opened later still gets them.' textarea='12,0,12,0' /><command class_type='calculation' title='Calculation' ><exp exp='.Extra = 0' /></command><command class_type='calculation' title='Bitmap URL' ><exp exp='.Extra = .Extra + Prv_MirrorURL(0)' /></command><command class_type='calculation' title='Font 0' ><exp exp='.Extra = .Extra + Prv_MirrorFont(0, FontFile0, Spacing0, SpaceWidth0, 0)' /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 1' swap='0' ><flowline ><command class_type='calculation' title='Font 1' ><exp exp='.Extra = .Extra + Prv_MirrorFont(1, FontFile1, Spacing1, SpaceWidth1, 0)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 2' swap='0' ><flowline ><command class_type='calculation' title='Font 2' ><exp exp='.Extra = .Extra + Prv_MirrorFont(2, FontFile2, Spacing2, SpaceWidth2, 0)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 3' swap='0' ><flowline ><command class_type='calculation' title='Font 3' ><exp exp='.Extra = .Extra + Prv_MirrorFont(3, FontFile3, Spacing3, SpaceWidth3, 0)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 4' swap='0' ><flowline ><command class_type='calculation' title='Font 4' ><exp exp='.Extra = .Extra + Prv_MirrorFont(4, FontFile4, Spacing4, SpaceWidth4, 0)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 5' swap='0' ><flowline ><command class_type='calculation' title='Font 5' ><exp exp='.Extra = .Extra + Prv_MirrorFont(5, FontFile5, Spacing5, SpaceWidth5, 0)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 6' swap='0' ><flowline ><command class_type='calculation' title='Font 6' ><exp exp='.Extra = .Extra + Prv_MirrorFont(6, FontFile6, Spacing6, SpaceWidth6, 0)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 7' swap='0' ><flowline ><command class_type='calculation' title='Font 7' ><exp exp='.Extra = .Extra + Prv_MirrorFont(7, FontFile7, Spacing7, SpaceWidth7, 0)' /></command></flowline><flowline /></command><command class_type='calculation' title='Calculation' ><exp exp='CommandTX[0] = &apos;-&apos;' /><exp exp='CommandTX[1] = .Length + .Extra' /><exp exp='CommandTX[2] = (.Length + .Extra) &gt;&gt; 8' /><exp exp='TXCount = 3' /><exp exp='RXCount = 0' /></command><command class_type='call' title='Command start byte' component='UART1' macro='Send' ><argument exp='&apos;:&apos;' /></command><command class_type='call' title='Command and length' component='UART1' macro='SendByteArray' ><argument exp='CommandTX' /><argument exp='TXCount' /></command><command class_type='calculation' title='Calculation' ><exp exp='.Extra = 0' /></command><command class_type='calculation' title='Bitmap URL' ><exp exp='.Extra = .Extra + Prv_MirrorURL(1)' /></command><command class_type='calculation' title='Font 0' ><exp exp='.Extra = .Extra + Prv_MirrorFont(0, FontFile0, Spacing0, SpaceWidth0, 1)' /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 1' swap='0' ><flowline ><command class_type='calculation' title='Font 1' ><exp exp='.Extra = .Extra + Prv_MirrorFont(1, FontFile1, Spacing1, SpaceWidth1, 1)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 2' swap='0' ><flowline ><command class_type='calculation' title='Font 2' ><exp exp='.Extra = .Extra + Prv_MirrorFont(2, FontFile2, Spacing2, SpaceWidth2, 1)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 3' swap='0' ><flowline ><command class_type='calculation' title='Font 3' ><exp exp='.Extra = .Extra + Prv_MirrorFont(3, FontFile3, Spacing3, SpaceWidth3, 1)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 4' swap='0' ><flowline ><command class_type='calculation' title='Font 4' ><exp exp='.Extra = .Extra + Prv_MirrorFont(4, FontFile4, Spacing4, SpaceWidth4, 1)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 5' swap='0' ><flowline ><command class_type='calculation' title='Font 5' ><exp exp='.Extra = .Extra + Prv_MirrorFont(5, FontFile5, Spacing5, SpaceWidth5, 1)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 6' swap='0' ><flowline ><command class_type='calculation' title='Font 6' ><exp exp='.Extra = .Extra + Prv_MirrorFont(6, FontFile6, Spacing6, SpaceWidth6, 1)' /></command></flowline><flowline /></command><command class_type='decision' title='Decision' exp='FontCount &gt; 7' swap='0' ><flowline ><command class_type='calculation' title='Font 7' ><exp exp='.Extra = .Extra + Prv_MirrorFont(7, FontFile7, Spacing7, SpaceWidth7, 1)' /></command></flowline><flowline /></command><command class_type='call' title='Scene' component='UART1' macro='SendByteArray' ><argument exp='.Data' /><argument exp='.Length' /></command><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='&apos;;&apos;' /></command><command class_type='call' title='Component Macro' component='UART1' macro='Send' ><argument exp='&apos;
+&apos;' /></command><command class_type='call' title='User Macro' macro='ReceiveReply' ></command>
 					</flowline>
 				</macro>
 				<macro >
@@ -3299,6 +3298,9 @@ Returns 1 for a new valid touch and 0 for no touch.' statediag='0' >
 						<local name='SendAction' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
 							<array size='20' />
 						</local>
+						<local name='DrawGauge' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
+							<array size='40' />
+						</local>
 						<command class_type='comment' title='' comment='Add in some defines to allow other components using the CapTouchDisplay API.
 
 e.g. File, Bluetooth, Wifi' textarea='12,0,12,0' />
@@ -3330,6 +3332,11 @@ e.g. File, Bluetooth, Wifi' textarea='12,0,12,0' />
 						<command class_type='sim' title='Built-in Function' macro='Expand.MacroName' >
 							<return exp='.SendAction' />
 							<argument exp='&quot;SendBinaryAction&quot;' />
+							<argument exp='this' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Expand.MacroName' >
+							<return exp='.DrawGauge' />
+							<argument exp='&quot;DrawGauge&quot;' />
 							<argument exp='this' />
 						</command>
 						<command class_type='sim' title='Built-in Function' macro='Expand.MacroName' >
@@ -3378,6 +3385,7 @@ e.g. File, Bluetooth, Wifi' textarea='12,0,12,0' />
 							<exp exp='.HeadCode = .HeadCode + &quot;#define MX_CAPTOUCH_SendCommandWithDualString &quot; + .SendCommandWithDualString + &quot;\n&quot;' />
 							<exp exp='.HeadCode = .HeadCode + &quot;#define MX_CAPTOUCH_SendBinaryScene &quot; + .SendScene + &quot;\n&quot;' />
 							<exp exp='.HeadCode = .HeadCode + &quot;#define MX_CAPTOUCH_SendBinaryAction &quot; + .SendAction + &quot;\n&quot;' />
+							<exp exp='.HeadCode = .HeadCode + &quot;#define MX_CAPTOUCH_DrawGauge &quot; + .DrawGauge + &quot;\n&quot;' />
 							<exp exp='.HeadCode = .HeadCode + &quot;#define MX_CAPTOUCH_GetByte &quot; + .GetByte + &quot;\n&quot;' />
 							<exp exp='.HeadCode = .HeadCode + &quot;#define MX_CAPTOUCH_GetArray &quot; + .GetArray + &quot;\n&quot;' />
 							<exp exp='.HeadCode = .HeadCode + &quot;#define MX_CAPTOUCH_GetString &quot; + .GetString + &quot;\n&quot;' />
@@ -3909,10 +3917,12 @@ FileInit must be called first to ensure the File System is setup.' statediag='0'
 				</macro>
 				<macro >
 					<flowline name='GraphCreate' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster
-than drawing the graph from the microcontroller. Only one graph can be active at a time, creating a new graph
-replaces the old one. The border, background, grid and minor grid colours come from the selected colour
+than drawing the graph from the microcontroller. Up to four graphs (index 0 to 3) can be on the display at once,
+they must not overlap. Creating a graph again with the same index replaces it. Needs display firmware 3.1 or later
+for graph indexes 1 to 3. The border, background, grid and minor grid colours come from the selected colour
 palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Graph' type='u8' description='Graph index 0 to 3, up to four graphs can be on the display at once' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='X' type='u16' description='Left edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y' type='u16' description='Top edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Width' type='u16' description='The graph is drawn from X to X + Width' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -3949,7 +3959,7 @@ palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 
 							<exp exp='CommandTX[14] = .MinY &gt;&gt; 8' />
 							<exp exp='CommandTX[15] = .MaxY' />
 							<exp exp='CommandTX[16] = .MaxY &gt;&gt; 8' />
-							<exp exp='CommandTX[17] = .Type' />
+							<exp exp='CommandTX[17] = (.Graph &lt;&lt; 4) | (.Type &amp; 0x0F)' />
 							<exp exp='CommandTX[18] = .NumPoints' />
 							<exp exp='CommandTX[19] = .Palette' />
 							<exp exp='TXCount = 20' />
@@ -3968,16 +3978,17 @@ palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='GraphAddData' description='Adds a data point to a trace on the graph created by GraphCreate (API command M).
+					<flowline name='GraphAddData' description='Adds a data point to a trace on a graph created by GraphCreate (API command M).
 Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest
 trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Graph' type='u8' description='Graph index 0 to 3, up to four graphs can be on the display at once' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Trace' type='u8' description='Trace index 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='X' type='s16' description='XY graphs only: X value, ignored for scrolling graphs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y' type='s16' description='Y value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='calculation' title='Calculation' >
 							<exp exp='CommandTX[0] = &apos;M&apos;' />
-							<exp exp='CommandTX[1] = .Trace' />
+							<exp exp='CommandTX[1] = (.Graph &lt;&lt; 4) | (.Trace &amp; 0x0F)' />
 							<exp exp='CommandTX[2] = .X' />
 							<exp exp='CommandTX[3] = .X &gt;&gt; 8' />
 							<exp exp='CommandTX[4] = .Y' />
@@ -4022,11 +4033,20 @@ Graphs use 0 = Border, 1 = Background, 2 = Grid, 3 = Minor grid.' statediag='0' 
 					</flowline>
 				</macro>
 				<macro >
+					<flowline name='DrawGauge' description='Draws or updates a circular gauge or circular slider in the display firmware (API command @), much faster than&#10;drawing it from the microcontroller. Used by the Display Manager for circular gauge and slider widgets.&#10;The arc sweeps 270 degrees clockwise from 135 degrees (bottom left) to 405 degrees (bottom right).&#10;Only the part of the arc that changed is redrawn unless Flags bit 1 is set. Needs display firmware 3.1 or later.' statediag='0' ><return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' /><param name='X' type='u16' description='Centre X' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Y' type='u16' description='Centre Y' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Radius' type='u16' description='Outer radius' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Flags' type='u8' description='Bit 0: 1 = gauge with a needle, 0 = slider with a round thumb. Bit 1: 1 = first draw, clears the whole circle' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='LineWidth' type='u8' description='Arc thickness in pixels' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Thumb' type='u8' description='Thumb diameter (slider) or needle width (gauge, 0 = no needle)' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Deg' type='s16' description='New position in degrees, 135 to 405' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='OldDeg' type='s16' description='Previous position in degrees, ignored on the first draw' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Colours' type='u8' description='RGB x 4: Thumb/needle, Background, Low side, High side' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' ><array size='12' /></param><command class_type='calculation' title='Calculation' ><exp exp='CommandTX[0] = &apos;@&apos;' /><exp exp='CommandTX[1] = .X' /><exp exp='CommandTX[2] = .X &gt;&gt; 8' /><exp exp='CommandTX[3] = .Y' /><exp exp='CommandTX[4] = .Y &gt;&gt; 8' /><exp exp='CommandTX[5] = .Radius' /><exp exp='CommandTX[6] = .Radius &gt;&gt; 8' /><exp exp='CommandTX[7] = .Deg' /><exp exp='CommandTX[8] = .Deg &gt;&gt; 8' /><exp exp='CommandTX[9] = .OldDeg' /><exp exp='CommandTX[10] = .OldDeg &gt;&gt; 8' /><exp exp='CommandTX[11] = .Flags' /><exp exp='CommandTX[12] = .LineWidth' /><exp exp='CommandTX[13] = .Thumb' /><exp exp='TXCount = 14' /><exp exp='RXCount = 0' /></command><command class_type='call' title='Colours do not fit in CommandTX, send as extra data' macro='SendCommandWithArray' ><argument exp='.Colours' /><argument exp='12' /></command></flowline>
+				</macro>
+				<macro >
+					<flowline name='DrawGauge_Sim' description='Draws or updates a circular gauge or circular slider in the display firmware (API command @), much faster than&#10;drawing it from the microcontroller. Used by the Display Manager for circular gauge and slider widgets.&#10;The arc sweeps 270 degrees clockwise from 135 degrees (bottom left) to 405 degrees (bottom right).&#10;Only the part of the arc that changed is redrawn unless Flags bit 1 is set. Needs display firmware 3.1 or later.' statediag='0' ><return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' /><param name='X' type='u16' description='Centre X' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Y' type='u16' description='Centre Y' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Radius' type='u16' description='Outer radius' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Flags' type='u8' description='Bit 0: 1 = gauge with a needle, 0 = slider with a round thumb. Bit 1: 1 = first draw, clears the whole circle' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='LineWidth' type='u8' description='Arc thickness in pixels' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Thumb' type='u8' description='Thumb diameter (slider) or needle width (gauge, 0 = no needle)' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Deg' type='s16' description='New position in degrees, 135 to 405' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='OldDeg' type='s16' description='Previous position in degrees, ignored on the first draw' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><param name='Colours' type='u8' description='RGB x 4: Thumb/needle, Background, Low side, High side' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' ><array size='12' /></param><command class_type='comment' title='' comment='Drawn by the display firmware, not simulated.
+The Display Manager draws the gauge itself during simulation.' textarea='12,0,12,0' /></flowline>
+				</macro>
+				<macro >
 					<flowline name='GraphCreate_Sim' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster
-than drawing the graph from the microcontroller. Only one graph can be active at a time, creating a new graph
-replaces the old one. The border, background, grid and minor grid colours come from the selected colour
+than drawing the graph from the microcontroller. Up to four graphs (index 0 to 3) can be on the display at once,
+they must not overlap. Creating a graph again with the same index replaces it. Needs display firmware 3.1 or later
+for graph indexes 1 to 3. The border, background, grid and minor grid colours come from the selected colour
 palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Graph' type='u8' description='Graph index 0 to 3, up to four graphs can be on the display at once' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='X' type='u16' description='Left edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y' type='u16' description='Top edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Width' type='u16' description='The graph is drawn from X to X + Width' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -4047,10 +4067,11 @@ The Display Creator Graph draws the graph manually during simulation.' textarea=
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='GraphAddData_Sim' description='Adds a data point to a trace on the graph created by GraphCreate (API command M).
+					<flowline name='GraphAddData_Sim' description='Adds a data point to a trace on a graph created by GraphCreate (API command M).
 Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest
 trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Graph' type='u8' description='Graph index 0 to 3, up to four graphs can be on the display at once' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Trace' type='u8' description='Trace index 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='X' type='s16' description='XY graphs only: X value, ignored for scrolling graphs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y' type='s16' description='Y value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />

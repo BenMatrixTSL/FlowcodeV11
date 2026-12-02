@@ -135,6 +135,10 @@ No - individual I/O pins will be used allowing for better flexibility' />
 					<property name='Use Backlight Pin' target='UseBacklight' typeid='7' hidden='0' locked='0' info='' />
 					<property name='LED' target='led_pin' typeid='5' hidden='0' locked='0' info='LED backlight strobe pin connection' />
 					<property name='ESP_OPT' target='ESP_OPT' typeid='7' hidden='1' locked='1' info='' />
+					<property name='Use LCD_CAM' target='UseLCDCAM' typeid='7' hidden='1' locked='0' info='ESP32-S3 16-bit parallel only.
+Yes - large single colour fills (clear, solid rectangles, long lines) are sent by the ESP32-S3 LCD_CAM peripheral using DMA instead of toggling the WR pin from code.
+Needs the data lines on GPIO0 to GPIO15, the same as the existing direct register writes.' />
+					<property name='LCD_CAM Clock MHz' target='LCDCAM_MHz' typeid='21' hidden='1' locked='0' info='WR clock used by LCD_CAM fills in MHz, 1 to 40. Lower it if large fills show the wrong pixels.' />
 				</property>
 				<property name='Fonts' folder='Base_GLCD::property_2' hidden='0' >
 					<property name='Font Count' target='Base_GLCD::FontCount' typeid='16' hidden='0' locked='0' info='Specifies the number of fonts available to use on the display.' filter='0011
@@ -734,6 +738,8 @@ May take some time to complete, resets back to no when complete.' />
 				<value target='UseBacklight' data='1' />
 				<value target='led_pin' data='$PORTA.17' />
 				<value target='ESP_OPT' data='0' />
+				<value target='UseLCDCAM' data='1' />
+				<value target='LCDCAM_MHz' data='20' />
 				<value target='Base_GLCD::FontCount' data='001' />
 				<value target='Base_GLCD::ExternalFonts' data='0' />
 				<value target='Base_GLCD::commsicon2::LinkTo' data='0' />
@@ -793,6 +799,7 @@ May take some time to complete, resets back to no when complete.' />
 				<event class='Components' event='Initialise' target='Ev_Initialise' />
 				<event class='Components' event='Property' target='Ev_Property' />
 				<event class='Components' event='Resize' target='Ev_Resize' />
+				<event class='Compile' event='AddHeader' target='Ev_AddHeader' />
 			</events>
 			<apis >
 				<api name='ReadFontWidth' alt='ReadFontWidth' type='5' proto='0' />
@@ -1226,7 +1233,8 @@ Not compatible with orientations other than 0.' statediag='0' >
 						<local name='PixelY' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='Yinc' type='s16' description='' isconst='0' isHidden='0' isinit='1' usrinit='1' setinit='1' />
 						<local name='Xinc' type='s16' description='' isconst='0' isHidden='0' isinit='1' usrinit='1' setinit='1' />
-						<local name='Straight' type='b1' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<local name='Start' type='u16' description='First pixel of the current run' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='N' type='u32' description='Pixels in the current run' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='decision' title='Decision' exp='(Orientation &amp; 0x01) == 0' swap='0' >
 							<flowline >
 								<command class_type='decision' title='Decision' exp='.X1 &gt;= pixel_width' swap='0' >
@@ -1385,17 +1393,7 @@ Not compatible with orientations other than 0.' statediag='0' >
 									<exp exp='.PixelX = .PixelX * -1' />
 								</command>
 							</flowline>
-							<flowline >
-								<command class_type='decision' title='Decision' exp='.PixelX = 0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Straight = 1' />
-											<exp exp='.PixelX = 1' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-							</flowline>
+							<flowline />
 						</command>
 						<command class_type='decision' title='If negative Y direction' exp='.PixelY &lt; 0' swap='0' >
 							<flowline >
@@ -1404,19 +1402,9 @@ Not compatible with orientations other than 0.' statediag='0' >
 									<exp exp='.PixelY = .PixelY * -1' />
 								</command>
 							</flowline>
-							<flowline >
-								<command class_type='decision' title='Decision' exp='.PixelY = 0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Straight = 1' />
-											<exp exp='.PixelY = 1' />
-										</command>
-									</flowline>
-									<flowline />
-								</command>
-							</flowline>
+							<flowline />
 						</command>
-						<command class_type='decision' title='Decision' exp='.Straight' swap='0' >
+						<command class_type='decision' title='Horizontal, vertical or a single pixel? One window fill' exp='(.PixelX = 0) || (.PixelY = 0)' swap='0' >
 							<flowline >
 								<command class_type='call' title='User Macro' macro='Window' >
 									<argument exp='.X1' />
@@ -1425,81 +1413,153 @@ Not compatible with orientations other than 0.' statediag='0' >
 									<argument exp='.Y2' />
 								</command>
 								<command class_type='calculation' title='Calculation' >
-									<exp exp='.PixelX = (.PixelX * .PixelY) + 1' />
-									<exp exp='' />
+									<exp exp='.N = .PixelX + .PixelY + 1' />
 								</command>
-								<command class_type='loop' title='Loop' type='2' exp='.PixelX' for1='' for3='' >
-									<flowline >
-										<command class_type='call' title='User Macro' macro='FastPlot' />
-									</flowline>
+								<command class_type='call' title='Call Macro' macro='FillPixels' >
+									<argument exp='.N' />
+									<argument exp='1' />
 								</command>
 							</flowline>
 							<flowline >
-								<command class_type='decision' title='Decision' exp='.PixelY &lt;= .PixelX' swap='0' >
+								<command class_type='comment' title='' comment='Diagonal: Bresenham, but each horizontal (or vertical) run of pixels is drawn as one window
+and fill instead of a window per pixel' textarea='12,0,12,0' />
+								<command class_type='decision' title='Mostly horizontal?' exp='.PixelY &lt;= .PixelX' swap='0' >
 									<flowline >
 										<command class_type='calculation' title='Calculation' >
 											<exp exp='.C1 = 2 * .PixelX' />
 											<exp exp='.M1 = 2 * .PixelY' />
+											<exp exp='.Start = .X1' />
 										</command>
-										<command class_type='loop' title='Loop' type='0' exp='.X1 != .X2' for1='' for3='' >
+										<command class_type='loop' title='Step along the line, one row at a time' type='0' exp='.X1 != .X2' for1='' for3='' >
 											<flowline >
-												<command class_type='call' title='Call Macro' macro='Plot' >
-													<argument exp='.X1' />
-													<argument exp='.Y1' />
-												</command>
 												<command class_type='calculation' title='Calculation' >
 													<exp exp='.X1 = .X1 + .Xinc' />
-												</command>
-												<command class_type='calculation' title='Calculation' >
 													<exp exp='.D1 = .D1 + .M1' />
 												</command>
-												<command class_type='decision' title='Decision' exp='.D1 &gt; .PixelX' swap='0' >
+												<command class_type='decision' title='Moving to the next row? Draw the finished run' exp='.D1 &gt; .PixelX' swap='0' >
 													<flowline >
-														<command class_type='calculation' title='Calculation' >
-															<exp exp='.Y1 = .Y1 + .Yinc' />
+														<command class_type='call' title='Call Macro' macro='Window' >
+															<argument exp='.Start' />
+															<argument exp='.Y1' />
+															<argument exp='.X1 - .Xinc' />
+															<argument exp='.Y1' />
+														</command>
+														<command class_type='decision' title='Decision' exp='.Xinc &gt; 0' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.N = .X1 - .Start' />
+																</command>
+															</flowline>
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.N = .Start - .X1' />
+																</command>
+															</flowline>
+														</command>
+														<command class_type='call' title='Call Macro' macro='FillPixels' >
+															<argument exp='.N' />
+															<argument exp='1' />
 														</command>
 														<command class_type='calculation' title='Calculation' >
+															<exp exp='.Y1 = .Y1 + .Yinc' />
 															<exp exp='.D1 = .D1 - .C1' />
+															<exp exp='.Start = .X1' />
 														</command>
 													</flowline>
 													<flowline />
 												</command>
 											</flowline>
+										</command>
+										<command class_type='call' title='Last run, up to and including the end point' macro='Window' >
+											<argument exp='.Start' />
+											<argument exp='.Y1' />
+											<argument exp='.X2' />
+											<argument exp='.Y1' />
+										</command>
+										<command class_type='decision' title='Decision' exp='.Xinc &gt; 0' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.N = .X2 - .Start + 1' />
+												</command>
+											</flowline>
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.N = .Start - .X2 + 1' />
+												</command>
+											</flowline>
+										</command>
+										<command class_type='call' title='Call Macro' macro='FillPixels' >
+											<argument exp='.N' />
+											<argument exp='1' />
 										</command>
 									</flowline>
 									<flowline >
 										<command class_type='calculation' title='Calculation' >
 											<exp exp='.C1 = 2 * .PixelY' />
 											<exp exp='.M1 = 2 * .PixelX' />
+											<exp exp='.Start = .Y1' />
 										</command>
-										<command class_type='loop' title='Loop' type='0' exp='.Y1 != .Y2' for1='' for3='' >
+										<command class_type='loop' title='Step along the line, one column at a time' type='0' exp='.Y1 != .Y2' for1='' for3='' >
 											<flowline >
-												<command class_type='call' title='Call Macro' macro='Plot' >
-													<argument exp='.X1' />
-													<argument exp='.Y1' />
-												</command>
 												<command class_type='calculation' title='Calculation' >
 													<exp exp='.Y1 = .Y1 + .Yinc' />
-												</command>
-												<command class_type='calculation' title='Calculation' >
 													<exp exp='.D1 = .D1 + .M1' />
 												</command>
-												<command class_type='decision' title='Decision' exp='.D1 &gt; .PixelY' swap='0' >
+												<command class_type='decision' title='Moving to the next column? Draw the finished run' exp='.D1 &gt; .PixelY' swap='0' >
 													<flowline >
-														<command class_type='calculation' title='Calculation' >
-															<exp exp='.X1 = .X1 + .Xinc' />
+														<command class_type='call' title='Call Macro' macro='Window' >
+															<argument exp='.X1' />
+															<argument exp='.Start' />
+															<argument exp='.X1' />
+															<argument exp='.Y1 - .Yinc' />
+														</command>
+														<command class_type='decision' title='Decision' exp='.Yinc &gt; 0' swap='0' >
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.N = .Y1 - .Start' />
+																</command>
+															</flowline>
+															<flowline >
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.N = .Start - .Y1' />
+																</command>
+															</flowline>
+														</command>
+														<command class_type='call' title='Call Macro' macro='FillPixels' >
+															<argument exp='.N' />
+															<argument exp='1' />
 														</command>
 														<command class_type='calculation' title='Calculation' >
+															<exp exp='.X1 = .X1 + .Xinc' />
 															<exp exp='.D1 = .D1 - .C1' />
+															<exp exp='.Start = .Y1' />
 														</command>
 													</flowline>
 													<flowline />
 												</command>
 											</flowline>
 										</command>
-										<command class_type='call' title='Call Macro' macro='Plot' >
+										<command class_type='call' title='Last run, up to and including the end point' macro='Window' >
 											<argument exp='.X1' />
-											<argument exp='.Y1' />
+											<argument exp='.Start' />
+											<argument exp='.X1' />
+											<argument exp='.Y2' />
+										</command>
+										<command class_type='decision' title='Decision' exp='.Yinc &gt; 0' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.N = .Y2 - .Start + 1' />
+												</command>
+											</flowline>
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.N = .Start - .Y2 + 1' />
+												</command>
+											</flowline>
+										</command>
+										<command class_type='call' title='Call Macro' macro='FillPixels' >
+											<argument exp='.N' />
+											<argument exp='1' />
 										</command>
 									</flowline>
 								</command>
@@ -2914,6 +2974,38 @@ Not compatible with orientations other than 0.' statediag='0' >
 							<argument exp='&quot;BGCOL&quot;' />
 							<argument exp='.Colour' />
 						</command>
+						<command class_type='comment' title='' comment='ESP32-S3 LCD_CAM fills are only possible when the direct register optimisation is in use' textarea='12,0,12,0' />
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;UseLCDCAM&quot;' />
+							<argument exp='ESP_OPT' />
+						</command>
+						<command class_type='sim' title='Built-in Function' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;LCDCAM_MHz&quot;' />
+							<argument exp='ESP_OPT &amp;&amp; UseLCDCAM' />
+						</command>
+						<command class_type='decision' title='Decision' exp='LCDCAM_MHz &lt; 1' swap='0' >
+							<flowline >
+								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+									<argument exp='this' />
+									<argument exp='&quot;LCDCAM_MHz&quot;' />
+									<argument exp='1' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='decision' title='Decision' exp='LCDCAM_MHz &gt; 40' swap='0' >
+									<flowline >
+										<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+											<argument exp='this' />
+											<argument exp='&quot;LCDCAM_MHz&quot;' />
+											<argument exp='40' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+							</flowline>
+						</command>
 					</flowline>
 				</macro>
 				<macro >
@@ -3652,9 +3744,8 @@ Switching the backlight on and off at high speed allow the light to be dimmed.' 
 				<macro >
 					<flowline name='ClearDisplay' description='This macro clears the display of any previous output by overwriting the entire display with the background colour.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<local name='Y' type='u16' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
-						<local name='X' type='u16' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
 						<local name='OrientationSave' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='N' type='u32' description='Number of pixels on the display' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='calculation' title='Calculation' >
 							<exp exp='.OrientationSave = Orientation' />
 							<exp exp='Orientation = 0' />
@@ -3668,28 +3759,323 @@ Switching the backlight on and off at high speed allow the light to be dimmed.' 
 						<command class_type='calculation' title='Calculation' >
 							<exp exp='dc_pin = 1' />
 						</command>
-						<command class_type='loop' title='Loop' type='0' exp='.Y &lt; pixel_height' for1='' for3='' >
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.X = 0' />
-								</command>
-								<command class_type='loop' title='Loop' type='0' exp='.X &lt; pixel_width' for1='' for3='' >
-									<flowline >
-										<command class_type='call' title='Call Macro' macro='LCD_Write_Bus16' >
-											<argument exp='0' />
-										</command>
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.X = .X + 1' />
-										</command>
-									</flowline>
-								</command>
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.Y = .Y + 1' />
-								</command>
-							</flowline>
+						<command class_type='calculation' title='Pixel count, 32-bit so it cannot overflow' >
+							<exp exp='.N = pixel_width' />
+							<exp exp='.N = .N * pixel_height' />
+						</command>
+						<command class_type='call' title='Fill with the background colour' macro='FillPixels' >
+							<argument exp='.N' />
+							<argument exp='0' />
 						</command>
 						<command class_type='calculation' title='Calculation' >
 							<exp exp='Orientation = .OrientationSave' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='FillPixels' description='Writes Count pixels of the foreground (Fg = 1) or background (Fg = 0) colour into the current window.
+16-bit parallel bus: the colour is put on the data bus once and then only the WR line is strobed,
+which is much faster than writing every pixel.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Count' type='u32' description='Number of pixels to write' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Fg' type='u8' description='1 = foreground colour, 0 = background colour' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Col' type='u16' description='Colour being filled' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Anything to write?' exp='.Count &gt; 0' swap='0' >
+							<flowline >
+								<command class_type='call' title='First pixel puts the colour on the data bus' macro='LCD_Write_Bus16' >
+									<argument exp='.Fg' />
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Count = .Count - 1' />
+								</command>
+								<command class_type='decision' title='16-bit parallel? The colour stays on the bus, only strobe WR' exp='ConnType = 2' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Chip select per write? Hold it for the whole fill' exp='UseCS &amp;&amp; ToggleCS' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Enable CS' >
+													<exp exp='chip_sel_pin = 0' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+										<command class_type='decision' title='ESP32-S3 LCD_CAM? Send the bulk of the pixels by DMA' exp='ESP_OPT &amp;&amp; UseLCDCAM' swap='0' >
+											<flowline >
+												<command class_type='decision' title='Decision' exp='.Fg' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.Col = foreground_col_var' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.Col = background_col_var' />
+														</command>
+													</flowline>
+												</command>
+												<command class_type='native' title='Returns the pixels left over for the WR loop below' ccode='#ifdef MX_ILI9488_LCDCAM
+  FCL_COUNT = ILI9488_CamFill(FCL_COL, FCL_COUNT);
+#endif' language='C' />
+											</flowline>
+											<flowline />
+										</command>
+										<command class_type='loop' title='8 pixels per pass' type='0' exp='.Count &gt;= 8' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='8 pixels' >
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='.Count = .Count - 8' />
+												</command>
+											</flowline>
+										</command>
+										<command class_type='loop' title='Remaining pixels' type='0' exp='.Count' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='1 pixel' >
+													<exp exp='wr_pin = 0' />
+													<exp exp='wr_pin = 1' />
+													<exp exp='.Count = .Count - 1' />
+												</command>
+											</flowline>
+										</command>
+										<command class_type='decision' title='Decision' exp='UseCS &amp;&amp; ToggleCS' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Disable CS' >
+													<exp exp='chip_sel_pin = 1' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='loop' title='SPI / 8-bit bus - write every pixel' type='0' exp='.Count' for1='' for3='' >
+											<flowline >
+												<command class_type='call' title='Call Macro' macro='LCD_Write_Bus16' >
+													<argument exp='.Fg' />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Count = .Count - 1' />
+												</command>
+											</flowline>
+										</command>
+									</flowline>
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ev_AddHeader' description='Sent to a component to allow dynamic amendment of header code' statediag='0' >
+						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='HeadCode' type='T8*' description='Text to amend for header' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='20' />
+						</param>
+						<local name='S' type='T8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='40' />
+						</local>
+						<local name='T' type='T8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
+							<array size='40' />
+						</local>
+						<local name='Idx' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Len' type='s16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='WR' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='DC' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='OK' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Return = 0' />
+						</command>
+						<command class_type='decision' title='ESP32-S3 LCD_CAM fills enabled?' exp='(ConnType = 2) &amp;&amp; ESP_OPT &amp;&amp; UseLCDCAM' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.OK = 1' />
+								</command>
+								<command class_type='sim' title='Pin string, e.g. $PORTA.18' macro='Component.Property.GetValue' >
+									<return exp='.S' />
+									<argument exp='this' />
+									<argument exp='&quot;wr_pin&quot;' />
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Idx = Contains$(.S, &quot;.&quot;, 0)' />
+									<exp exp='.Len = Length$(.S)' />
+								</command>
+								<command class_type='decision' title='Port.bit format?' exp='(.Idx &gt; 0) &amp;&amp; ((.Idx + 1) &lt; .Len)' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Bit number after the dot - StringToInt$ needs a string variable' >
+											<exp exp='.T = Right$ (.S, .Len - .Idx - 1)' />
+											<exp exp='.WR = StringToInt$ (.T)' />
+										</command>
+										<command class_type='decision' title='ESP PORTB is GPIO32 upwards' exp='.S[.Idx - 1] = &apos;B&apos;' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.WR = .WR + 32' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.OK = 0' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='sim' title='Pin string, e.g. $PORTA.18' macro='Component.Property.GetValue' >
+									<return exp='.S' />
+									<argument exp='this' />
+									<argument exp='&quot;dc_pin&quot;' />
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Idx = Contains$(.S, &quot;.&quot;, 0)' />
+									<exp exp='.Len = Length$(.S)' />
+								</command>
+								<command class_type='decision' title='Port.bit format?' exp='(.Idx &gt; 0) &amp;&amp; ((.Idx + 1) &lt; .Len)' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Bit number after the dot - StringToInt$ needs a string variable' >
+											<exp exp='.T = Right$ (.S, .Len - .Idx - 1)' />
+											<exp exp='.DC = StringToInt$ (.T)' />
+										</command>
+										<command class_type='decision' title='ESP PORTB is GPIO32 upwards' exp='.S[.Idx - 1] = &apos;B&apos;' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.DC = .DC + 32' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.OK = 0' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='decision' title='Pins understood? Otherwise the component falls back to the WR loop' exp='.OK' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Pin numbers and clock' >
+											<exp exp='.HeadCode = .HeadCode + &quot;\n//ILI9488 ESP32-S3 LCD_CAM fills\n#define MX_ILI9488_LCDCAM\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#define MX_ILI9488_WR_GPIO &quot; + ToString$(.WR) + &quot;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#define MX_ILI9488_DC_GPIO &quot; + ToString$(.DC) + &quot;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#define MX_ILI9488_LCDCAM_HZ (&quot; + ToString$(LCDCAM_MHz) + &quot; * 1000000)\n&quot;' />
+										</command>
+										<command class_type='calculation' title='LCD_CAM helper code' >
+											<exp exp='.HeadCode = .HeadCode + &quot;//ILI9488 - ESP32-S3 LCD_CAM block fills (i80 bus + DMA)\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;//The display is normally driven by direct GPIO writes. Large single colour fills switch the\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;//data lines (GPIO0-15) and WR over to the LCD_CAM peripheral, DMA the pixels, then switch back.\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#ifndef MX_ILI9488_LCDCAM_INC\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#define MX_ILI9488_LCDCAM_INC\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#include &lt;stdint.h&gt;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#include &lt;esp_lcd_panel_io.h&gt;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#include &lt;esp_lcd_io_i80.h&gt;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#include &lt;esp_rom_gpio.h&gt;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#include &lt;esp_heap_caps.h&gt;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#include &lt;soc/gpio_sig_map.h&gt;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#include &lt;soc/lcd_periph.h&gt;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#ifndef MX_ILI9488_LCDCAM_MIN\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#define MX_ILI9488_LCDCAM_MIN 256\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#endif\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#define MX_ILI9488_LCDCAM_BUFPIX 2048\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static esp_lcd_panel_io_handle_t ILI9488_CamIO = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static uint16_t *ILI9488_CamBuf = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static uint16_t ILI9488_CamCol = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static uint8_t ILI9488_CamColOK = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static volatile uint32_t ILI9488_CamDone = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static bool ILI9488_CamDoneCB(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data_t *ed, void *ctx)\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;{\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ILI9488_CamDone++;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  return false;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;}\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static void ILI9488_CamPins(int ToLCD)\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;{\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  for (int i = 0; i &lt; 16; i++)\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    esp_rom_gpio_connect_out_signal(i, ToLCD ? lcd_periph_signals.buses[0].data_sigs[i] : SIG_GPIO_OUT_IDX, false, false);\n&quot;' />
+										</command>
+										<command class_type='calculation' title='LCD_CAM helper code' >
+											<exp exp='.HeadCode = .HeadCode + &quot;  esp_rom_gpio_connect_out_signal(MX_ILI9488_WR_GPIO, ToLCD ? lcd_periph_signals.buses[0].wr_sig : SIG_GPIO_OUT_IDX, false, false);\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;}\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static void ILI9488_CamInit(void)\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;{\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  esp_lcd_i80_bus_handle_t bus = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  esp_lcd_i80_bus_config_t bc = {0};\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  esp_lcd_panel_io_i80_config_t ic = {0};\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  if (ILI9488_CamIO) return;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  bc.clk_src = LCD_CLK_SRC_DEFAULT;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  bc.dc_gpio_num = MX_ILI9488_DC_GPIO;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  bc.wr_gpio_num = MX_ILI9488_WR_GPIO;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  for (int i = 0; i &lt; 16; i++) bc.data_gpio_nums[i] = i;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  bc.bus_width = 16;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  bc.max_transfer_bytes = MX_ILI9488_LCDCAM_BUFPIX * 2;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  if (esp_lcd_new_i80_bus(&amp;bc, &amp;bus) != ESP_OK) return;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ic.cs_gpio_num = -1;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ic.pclk_hz = MX_ILI9488_LCDCAM_HZ;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ic.trans_queue_depth = 4;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ic.on_color_trans_done = ILI9488_CamDoneCB;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ic.lcd_cmd_bits = 8;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ic.lcd_param_bits = 8;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ic.dc_levels.dc_idle_level = 1;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ic.dc_levels.dc_data_level = 1;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ILI9488_CamBuf = (uint16_t *)heap_caps_aligned_alloc(64, MX_ILI9488_LCDCAM_BUFPIX * 2, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  if ((ILI9488_CamBuf == 0) || (esp_lcd_new_panel_io_i80(bus, &amp;ic, &amp;ILI9488_CamIO) != ESP_OK))\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  {\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    ILI9488_CamIO = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    if (ILI9488_CamBuf) heap_caps_free(ILI9488_CamBuf);\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    ILI9488_CamBuf = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    esp_lcd_del_i80_bus(bus);\n&quot;' />
+										</command>
+										<command class_type='calculation' title='LCD_CAM helper code' >
+											<exp exp='.HeadCode = .HeadCode + &quot;  }\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  //Creating the bus connected the pins to LCD_CAM - give them back to the GPIO driver\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ILI9488_CamPins(0);\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  esp_rom_gpio_connect_out_signal(MX_ILI9488_DC_GPIO, SIG_GPIO_OUT_IDX, false, false);\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;}\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;//Writes Count pixels of Colour by DMA, the bus must already be in pixel data mode (DC high, window set).\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;//Returns the number of pixels left for the caller to write (Count is rounded down to whole DMA bursts).\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;static uint32_t ILI9488_CamFill(uint16_t Colour, uint32_t Count)\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;{\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  uint32_t queued = 0, n, left;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  if ((ILI9488_CamIO == 0) || (Count &lt; MX_ILI9488_LCDCAM_MIN)) return Count;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  left = Count &amp; 7;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  Count = Count - left;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  if ((ILI9488_CamColOK == 0) || (Colour != ILI9488_CamCol))\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  {\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    for (n = 0; n &lt; MX_ILI9488_LCDCAM_BUFPIX; n++) ILI9488_CamBuf[n] = Colour;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    ILI9488_CamCol = Colour;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    ILI9488_CamColOK = 1;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  }\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ILI9488_CamDone = 0;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ILI9488_CamPins(1);\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  while (Count)\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  {\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    n = (Count &gt; MX_ILI9488_LCDCAM_BUFPIX) ? MX_ILI9488_LCDCAM_BUFPIX : Count;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    if (esp_lcd_panel_io_tx_color(ILI9488_CamIO, -1, ILI9488_CamBuf, n * 2) != ESP_OK) break;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    queued++;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;    Count = Count - n;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  }\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  while (ILI9488_CamDone != queued) {}\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;  ILI9488_CamPins(0);\n&quot;' />
+										</command>
+										<command class_type='calculation' title='LCD_CAM helper code' >
+											<exp exp='.HeadCode = .HeadCode + &quot;  return left + Count;\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;}\n&quot;' />
+											<exp exp='.HeadCode = .HeadCode + &quot;#endif\n&quot;' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+							</flowline>
+							<flowline />
 						</command>
 					</flowline>
 				</macro>
@@ -4279,6 +4665,7 @@ Switching the backlight on and off at high speed allow the light to be dimmed.' 
 						<local name='Xmax' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='Ymin' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='Ymax' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='N' type='u32' description='Number of pixels to fill' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='decision' title='Decision' exp='.Solid = 1' swap='0' >
 							<flowline >
 								<command class_type='decision' title='Decision' exp='.X1 &gt; .X2' swap='0' >
@@ -4316,25 +4703,12 @@ Switching the backlight on and off at high speed allow the light to be dimmed.' 
 									<argument exp='.Ymax - 1' />
 								</command>
 								<command class_type='calculation' title='Calculation' >
-									<exp exp='.Y1 = .Ymin' />
+									<exp exp='.N = .Xmax - .Xmin' />
+									<exp exp='.N = .N * (.Ymax - .Ymin)' />
 								</command>
-								<command class_type='loop' title='Loop' type='0' exp='.Y1 &lt; .YMax' for1='' for3='' >
-									<flowline >
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.X1 = .Xmin' />
-										</command>
-										<command class_type='loop' title='Loop' type='0' exp='.X1 &lt; .XMax' for1='' for3='' >
-											<flowline >
-												<command class_type='call' title='User Macro' macro='FastPlot' />
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='.X1 = .X1 + 1' />
-												</command>
-											</flowline>
-										</command>
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Y1 = .Y1 + 1' />
-										</command>
-									</flowline>
+								<command class_type='call' title='Fill with the foreground colour' macro='FillPixels' >
+									<argument exp='.N' />
+									<argument exp='1' />
 								</command>
 							</flowline>
 							<flowline >
@@ -4362,7 +4736,7 @@ Switching the backlight on and off at high speed allow the light to be dimmed.' 
 									<argument exp='.X1' />
 									<argument exp='.Y2' />
 								</command>
-								<command class_type='decision' title='Decision' exp='.Transparent = 0' swap='0' >
+								<command class_type='decision' title='Fill the inside?' exp='.Transparent = 0' swap='0' >
 									<flowline >
 										<command class_type='decision' title='Decision' exp='.X1 &gt; .X2' swap='0' >
 											<flowline >
@@ -4392,39 +4766,24 @@ Switching the backlight on and off at high speed allow the light to be dimmed.' 
 												</command>
 											</flowline>
 										</command>
-										<command class_type='call' title='User Macro' macro='Window' >
-											<argument exp='.Xmin' />
-											<argument exp='.Ymin' />
-											<argument exp='.Xmax - 1' />
-											<argument exp='.Ymax - 1' />
-										</command>
-										<command class_type='calculation' title='Calculation' >
-											<exp exp='.Y1 = .Ymin' />
-										</command>
-										<command class_type='loop' title='Loop' type='0' exp='.Y1 &lt; .YMax' for1='' for3='' >
+										<command class_type='decision' title='Any inside left?' exp='(.Xmax &gt; .Xmin) &amp;&amp; (.Ymax &gt; .Ymin)' swap='0' >
 											<flowline >
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='.X1 = .Xmin' />
-												</command>
-												<command class_type='loop' title='Loop' type='0' exp='.X1 &lt; .XMax' for1='' for3='' >
-													<flowline >
-														<command class_type='decision' title='Decision' exp='.Solid' swap='0' >
-															<flowline >
-																<command class_type='call' title='User Macro' macro='FastPlot' />
-															</flowline>
-															<flowline >
-																<command class_type='call' title='User Macro' macro='FastBPlot' />
-															</flowline>
-														</command>
-														<command class_type='calculation' title='Calculation' >
-															<exp exp='.X1 = .X1 + 1' />
-														</command>
-													</flowline>
+												<command class_type='call' title='User Macro' macro='Window' >
+													<argument exp='.Xmin' />
+													<argument exp='.Ymin' />
+													<argument exp='.Xmax - 1' />
+													<argument exp='.Ymax - 1' />
 												</command>
 												<command class_type='calculation' title='Calculation' >
-													<exp exp='.Y1 = .Y1 + 1' />
+													<exp exp='.N = .Xmax - .Xmin' />
+													<exp exp='.N = .N * (.Ymax - .Ymin)' />
+												</command>
+												<command class_type='call' title='Solid = 0: background colour, otherwise foreground' macro='FillPixels' >
+													<argument exp='.N' />
+													<argument exp='.Solid' />
 												</command>
 											</flowline>
+											<flowline />
 										</command>
 									</flowline>
 									<flowline />
@@ -4805,6 +5164,14 @@ Switching the backlight on and off at high speed allow the light to be dimmed.' 
 							<flowline />
 						</command>
 						<command class_type='call' title='Call Macro' macro='ClearDisplay' />
+						<command class_type='decision' title='ESP32-S3 LCD_CAM fills enabled?' exp='ESP_OPT &amp;&amp; UseLCDCAM' swap='0' >
+							<flowline >
+								<command class_type='native' title='Create the LCD_CAM i80 bus' ccode='#ifdef MX_ILI9488_LCDCAM
+  ILI9488_CamInit();
+#endif' language='C' />
+							</flowline>
+							<flowline />
+						</command>
 					</flowline>
 				</macro>
 				<macro >

@@ -136,8 +136,9 @@
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='GraphCreate' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster&#10;than drawing the graph from the microcontroller. Only one graph can be active at a time, creating a new graph&#10;replaces the old one. The border, background, grid and minor grid colours come from the selected colour&#10;palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
+					<flowline name='GraphCreate' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster&#10;than drawing the graph from the microcontroller. Up to four graphs (index 0 to 3) can be on the display at once,&#10;they must not overlap. Creating a graph again with the same index replaces it. Needs display firmware 3.1 or later&#10;for graph indexes 1 to 3. The border, background, grid and minor grid colours come from the selected colour&#10;palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Graph' type='u8' description='Graph index 0 to 3, up to four graphs can be on the display at once' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='X' type='u16' description='Left edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y' type='u16' description='Top edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Width' type='u16' description='The graph is drawn from X to X + Width' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -198,8 +199,9 @@
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='GraphAddData_Sim' description='Adds a data point to a trace on the graph created by GraphCreate (API command M).&#10;Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest&#10;trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
+					<flowline name='GraphAddData_Sim' description='Adds a data point to a trace on a graph created by GraphCreate (API command M).&#10;Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest&#10;trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Graph' type='u8' description='Graph index 0 to 3, up to four graphs can be on the display at once' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Trace' type='u8' description='Trace index 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='X' type='s16' description='XY graphs only: X value, ignored for scrolling graphs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y' type='s16' description='Y value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -263,8 +265,9 @@
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='GraphCreate_Sim' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster&#10;than drawing the graph from the microcontroller. Only one graph can be active at a time, creating a new graph&#10;replaces the old one. The border, background, grid and minor grid colours come from the selected colour&#10;palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
+					<flowline name='GraphCreate_Sim' description='Creates a graph that is drawn and updated by the display firmware (API command L), which is much faster&#10;than drawing the graph from the microcontroller. Up to four graphs (index 0 to 3) can be on the display at once,&#10;they must not overlap. Creating a graph again with the same index replaces it. Needs display firmware 3.1 or later&#10;for graph indexes 1 to 3. The border, background, grid and minor grid colours come from the selected colour&#10;palette, see SetColourPalette. Trace colours are fixed: 0=Red, 1=Green, 2=Blue, 3=Purple, 4=Pink, 5=Lime.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Graph' type='u8' description='Graph index 0 to 3, up to four graphs can be on the display at once' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='X' type='u16' description='Left edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y' type='u16' description='Top edge of the graph' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Width' type='u16' description='The graph is drawn from X to X + Width' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -311,8 +314,9 @@
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='GraphAddData' description='Adds a data point to a trace on the graph created by GraphCreate (API command M).&#10;Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest&#10;trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
+					<flowline name='GraphAddData' description='Adds a data point to a trace on a graph created by GraphCreate (API command M).&#10;Scrolling graphs: add one point to every trace in order 0, 1, 2... the display redraws once the highest&#10;trace has been updated. Values outside MinY to MaxY are clamped.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Graph' type='u8' description='Graph index 0 to 3, up to four graphs can be on the display at once' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Trace' type='u8' description='Trace index 0 to 5' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='X' type='s16' description='XY graphs only: X value, ignored for scrolling graphs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Y' type='s16' description='Y value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />

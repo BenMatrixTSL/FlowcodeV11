@@ -1,13 +1,14 @@
-REM CRC: 1CECFE3DB3A1BD5169AEA98AD43ADE631EF0A88FFA736FBD84BE44176323F463C8515F4CD0D20BEBDFE06A9E70103FA105C640EF477B79E0C7881D2E5EEC9BD6C224CC8FEEF312C5C951050EA34CC75A14C7C93C31DAFADEA9B11F738DF98E15C96E6528AAD9D6D66954F191918D76F05058F85C62E78168DB2117B7F66DFFAB9D4CD39D9819A47B593E224EEC6BA2B1CF18B22880D87C51B667E8BA6E12E6B26FA06B6F4F108199331CCC4A9A2DADF899B5E4011DBDD5202C3050DA273BE4EE6509A24415E875A50C291367E8A951EDEB1BC6E96162CA89AE50ACE3D7DDA2D28E9421B336835453
-REM REVISION: 2.0
+REM CRC: 1CECFE3DB3A1BD5169AEA98AD43ADE631EF0A88FFA736FBD84BE44176323F463C8515F4CD0D20BEBDFE06A9E70103FA105C640EF477B79E0C7881D2E5EEC9BD67EDBFB413D00296D3AF1F0FF2BEC01C840F95D75065804C8A9B11F738DF98E15C96E6528AAD9D6D66954F191918D76F05058F85C62E78168DB2117B7F66DFFAB9D4CD39D9819A47B593E224EEC6BA2B1CF18B22880D87C51B667E8BA6E12E6B26FA06B6F4F108199331CCC4A9A2DADF899B5E4011DBDD5202C3050DA273BE4EE53B2FBAB4C0237AFCB622941D9977A070F698A285AC75F24B102E252EF93D75D5E8762EF89D4F832
+REM REVISION: 3.0
 REM GUID: E810EE73-4726-4718-B23E-B579C5ADBC40
-REM DATE: 12\11\2026
+REM DATE: 02\12\2026
 REM DIR: FCD\ARM\batch\stm32comp.bat
 
 @setlocal enabledelayedexpansion
 
 @REM These are the calling parameters ...
-@REM "$(target)" "$(outdir)" "$(chipalt)" "$(family)" "$(lscript)" "$(romsize)" "$(ramsize)" "$(compilerstarm)"
+@REM "$(target)" "$(outdir)" "$(chipalt)" "$(family)" "$(lscript)" "$(clock)" "$(romsize)" "$(ramsize)" "$(compilerstarm)"
+@REM Supported families: C0 F0 F1 F2 F3 F4 F7 G0 G4 H5 H7 H7RS L0 L1 L4 L5 N6 U0 U3 U5 WB WBA WL
 @PUSHD %~2
 
 @REM Setup the build parameters 
@@ -25,34 +26,77 @@ REM DIR: FCD\ARM\batch\stm32comp.bat
 @REM Setup the path for the tools ...
 @PATH=%MX_STARM%gcc\bin
 
-@set MX_FPUType=-mfloat-abi=hard -mfpu=fpv4-sp-d16
 @set OptLevel=s
 
-@IF "%MX_FAMILY%" == "F0" (
-	@SET MX_CORE=cortex-m0
-	@SET MX_FPUType=-mfloat-abi=soft -D__SOFTFP__
-	)
-@IF "%MX_FAMILY%" == "F1" (
-	@SET MX_CORE=cortex-m3
-	@SET MX_FPUType=-mfloat-abi=soft -D__SOFTFP__
-	)
-@IF "%MX_FAMILY%" == "F2" (@SET MX_CORE=cortex-m3)
-@IF "%MX_FAMILY%" == "F3" (@SET MX_CORE=cortex-m4)
-@IF "%MX_FAMILY%" == "F4" (@SET MX_CORE=cortex-m4)
-@IF "%MX_FAMILY%" == "F7" (@SET MX_CORE=cortex-m7)
+@REM Core and FPU per STM32 family
+@SET FPU_SOFT=-mfloat-abi=soft -D__SOFTFP__
+@SET FPU_V4SP=-mfloat-abi=hard -mfpu=fpv4-sp-d16
+@SET FPU_V5SP=-mfloat-abi=hard -mfpu=fpv5-sp-d16
+@SET FPU_V5DP=-mfloat-abi=hard -mfpu=fpv5-d16
+@SET MX_CORE=
+@SET MX_FPUType=
+@SET MX_EXTRAFLAGS=
+@SET MX_EXTRADEFS=
 
-@IF "%MX_FAMILY%" == "L0" (@SET MX_CORE=cortex-l0)
-@IF "%MX_FAMILY%" == "L1" (@SET MX_CORE=cortex-l1)
-@IF "%MX_FAMILY%" == "L4" (@SET MX_CORE=cortex-l4)
+@REM Mainstream
+@IF /I "%MX_FAMILY%" == "C0"   (SET MX_CORE=cortex-m0plus& SET "MX_FPUType=%FPU_SOFT%")
+@IF /I "%MX_FAMILY%" == "F0"   (SET MX_CORE=cortex-m0&     SET "MX_FPUType=%FPU_SOFT%")
+@IF /I "%MX_FAMILY%" == "F1"   (SET MX_CORE=cortex-m3&     SET "MX_FPUType=%FPU_SOFT%")
+@IF /I "%MX_FAMILY%" == "F3"   (SET MX_CORE=cortex-m4&     SET "MX_FPUType=%FPU_V4SP%")
+@IF /I "%MX_FAMILY%" == "G0"   (SET MX_CORE=cortex-m0plus& SET "MX_FPUType=%FPU_SOFT%")
+@IF /I "%MX_FAMILY%" == "G4"   (SET MX_CORE=cortex-m4&     SET "MX_FPUType=%FPU_V4SP%")
+@REM High performance
+@IF /I "%MX_FAMILY%" == "F2"   (SET MX_CORE=cortex-m3&     SET "MX_FPUType=%FPU_SOFT%")
+@IF /I "%MX_FAMILY%" == "F4"   (SET MX_CORE=cortex-m4&     SET "MX_FPUType=%FPU_V4SP%")
+@IF /I "%MX_FAMILY%" == "F7"   (SET MX_CORE=cortex-m7&     SET "MX_FPUType=%FPU_V5SP%")
+@IF /I "%MX_FAMILY%" == "H5"   (SET MX_CORE=cortex-m33&    SET "MX_FPUType=%FPU_V5SP%")
+@IF /I "%MX_FAMILY%" == "H7"   (SET MX_CORE=cortex-m7&     SET "MX_FPUType=%FPU_V5DP%")
+@IF /I "%MX_FAMILY%" == "H7RS" (SET MX_CORE=cortex-m7&     SET "MX_FPUType=%FPU_V5DP%")
+@IF /I "%MX_FAMILY%" == "N6"   (SET MX_CORE=cortex-m55&    SET "MX_FPUType=-mfloat-abi=hard"& SET MX_EXTRAFLAGS=-mcmse)
+@REM Ultra low power
+@IF /I "%MX_FAMILY%" == "L0"   (SET MX_CORE=cortex-m0plus& SET "MX_FPUType=%FPU_SOFT%")
+@IF /I "%MX_FAMILY%" == "L1"   (SET MX_CORE=cortex-m3&     SET "MX_FPUType=%FPU_SOFT%")
+@IF /I "%MX_FAMILY%" == "L4"   (SET MX_CORE=cortex-m4&     SET "MX_FPUType=%FPU_V4SP%")
+@IF /I "%MX_FAMILY%" == "L5"   (SET MX_CORE=cortex-m33&    SET "MX_FPUType=%FPU_V5SP%")
+@IF /I "%MX_FAMILY%" == "U0"   (SET MX_CORE=cortex-m0plus& SET "MX_FPUType=%FPU_SOFT%")
+@IF /I "%MX_FAMILY%" == "U3"   (SET MX_CORE=cortex-m33&    SET "MX_FPUType=%FPU_V5SP%")
+@IF /I "%MX_FAMILY%" == "U5"   (SET MX_CORE=cortex-m33&    SET "MX_FPUType=%FPU_V5SP%")
+@REM Wireless
+@IF /I "%MX_FAMILY%" == "WB"   (SET MX_CORE=cortex-m4&     SET "MX_FPUType=%FPU_V4SP%")
+@IF /I "%MX_FAMILY%" == "WBA"  (SET MX_CORE=cortex-m33&    SET "MX_FPUType=%FPU_V5SP%")
+@IF /I "%MX_FAMILY%" == "WL"   (SET MX_CORE=cortex-m4&     SET "MX_FPUType=%FPU_SOFT%")
+
+@IF "%MX_CORE%" == "" (
+	@ECHO Unsupported STM32 family "%MX_FAMILY%"
+	@GOTO Error
+	)
+
+@REM H7 dual core parts build for the Cortex-M7 core
+@FOR %%P IN (H745 H747 H755 H757) DO @IF NOT "!MX_DEVICE:%%P=!" == "%MX_DEVICE%" SET MX_EXTRADEFS=-DCORE_CM7
+
+@SET MX_DRIVERS=%MX_STARM%stm32cube%MX_FAMILY%\Drivers
+@SET MX_DEVDIR=%MX_DRIVERS%\CMSIS\Device\ST\STM32%MX_FAMILY%xx\Source\Templates
+
+@REM Startup file - most parts use startup_<device>.s, WB/WL dual core parts add _cm4, N6 adds _fsbl
+@SET MX_STARTUP=
+@SET MX_STARTSFX=
+@FOR %%S IN ("" "_cm4" "_fsbl") DO @IF NOT DEFINED MX_STARTUP IF EXIST "%MX_DEVDIR%\gcc\startup_%MX_DEVICE%%%~S.s" SET "MX_STARTUP=%MX_DEVDIR%\gcc\startup_%MX_DEVICE%%%~S.s"& SET "MX_STARTSFX=%%~S"
+@IF NOT DEFINED MX_STARTUP (
+	@ECHO Startup file not found for %MX_DEVICE% in "%MX_DEVDIR%\gcc"
+	@GOTO Error
+	)
+@IF /I "%MX_FAMILY%" == "WL" IF "%MX_STARTSFX%" == "_cm4" SET MX_EXTRADEFS=-DCORE_CM4
+
+@REM System file - N6 only provides the FSBL variant
+@SET MX_SYSTEM=%MX_DEVDIR%\system_stm32%MX_FAMILY%xx.c
+@IF NOT EXIST "%MX_SYSTEM%" SET MX_SYSTEM=%MX_DEVDIR%\system_stm32%MX_FAMILY%xx_fsbl.c
 
 @SET MX_CC=arm-none-eabi-gcc
 @SET MX_COPY=arm-none-eabi-objcopy
 @SET MX_DUMP=arm-none-eabi-objdump
 @SET MX_SIZE=arm-none-eabi-size
-@SET MX_CFLAGS=-mcpu=%MX_CORE% -mthumb %MX_FPUType% -Os
-@SET MX_DEFINES=-DSTM32 -DSTM32%MX_FAMILY% -D%MX_DEVICE% -DUSE_HAL_DRIVER -DHSE_VALUE=%MX_HSE_VALUE%
-
-@SET MX_DRIVERS=%MX_STARM%stm32cube%MX_FAMILY%\Drivers
+@SET MX_CFLAGS=-mcpu=%MX_CORE% -mthumb %MX_FPUType% %MX_EXTRAFLAGS% -Os
+@SET MX_DEFINES=-DSTM32 -DSTM32%MX_FAMILY% -D%MX_DEVICE% -DUSE_HAL_DRIVER -DHSE_VALUE=%MX_HSE_VALUE% %MX_EXTRADEFS%
 
 @SET MX_HEADERS=-I"%MX_DRIVERS%\CMSIS\Include" -I"%MX_DRIVERS%\CMSIS\Device\ST\STM32%MX_FAMILY%xx\Include" -I"%MX_DRIVERS%\STM32%MX_FAMILY%xx_HAL_Driver\Inc" -I"%MX_DRIVERS%\STM32%MX_FAMILY%xx_HAL_Driver\Inc\Legacy" -I"%MX_STARM%inc"
 
@@ -62,7 +106,7 @@ REM DIR: FCD\ARM\batch\stm32comp.bat
 @REM STM32Cube USB Device Library - used by the USB Serial CAL which compiles the library sources in when required
 @SET MX_USBDLIB=%MX_STARM%stm32cube%MX_FAMILY%\Middlewares\ST\STM32_USB_Device_Library
 @IF EXIST "%MX_USBDLIB%\Core\Inc\usbd_core.h" SET MX_HEADERS=!MX_HEADERS! -I"%MX_USBDLIB%\Core\Inc" -I"%MX_USBDLIB%\Core\Src" -I"%MX_USBDLIB%\Class\CDC\Inc" -I"%MX_USBDLIB%\Class\CDC\Src"
-@SET MX_CTRL=-fmessage-length=0 -fdata-sections -ffunction-sections -w -c
+@SET MX_CTRL=-fmessage-length=0 -fdata-sections -ffunction-sections -std=gnu11 -w -c
 @SET MX_HALSRC=%MX_DRIVERS%\STM32%MX_FAMILY%xx_HAL_Driver\Src
 @SET MX_OBJECTS=%MX_PROJECT%_%MX_DEVICE%_%MX_HSE_VALUE%
 @ECHO.
@@ -84,9 +128,9 @@ call :MakeObj "%%G"
 ::HALdone
 
 @REM Build the startup objects ...
-%MX_CC% %MX_CFLAGS% %MX_DEFINES% %MX_HEADERS% %MX_CTRL% "%MX_DRIVERS%\CMSIS\Device\ST\STM32%MX_FAMILY%xx\Source\Templates\gcc\startup_%MX_DEVICE%.s" -o "%MX_OBJECTS%\startup.o"
+%MX_CC% %MX_CFLAGS% %MX_DEFINES% %MX_HEADERS% %MX_CTRL% "%MX_STARTUP%" -o "%MX_OBJECTS%\startup.o"
 @IF %ERRORLEVEL% NEQ 0 GOTO Error
-%MX_CC% %MX_CFLAGS% %MX_DEFINES% %MX_HEADERS% %MX_CTRL% "%MX_DRIVERS%\CMSIS\Device\ST\STM32%MX_FAMILY%xx\Source\Templates\system_stm32%MX_FAMILY%xx.c" -o "%MX_OBJECTS%\system.o"
+%MX_CC% %MX_CFLAGS% %MX_DEFINES% %MX_HEADERS% %MX_CTRL% "%MX_SYSTEM%" -o "%MX_OBJECTS%\system.o"
 @IF %ERRORLEVEL% NEQ 0 GOTO Error
 %MX_CC% %MX_CFLAGS% %MX_DEFINES% %MX_HEADERS% %MX_CTRL% "%MX_STARM%src\syscalls.c" -o "%MX_OBJECTS%\syscalls.o"
 @IF %ERRORLEVEL% NEQ 0 GOTO Error

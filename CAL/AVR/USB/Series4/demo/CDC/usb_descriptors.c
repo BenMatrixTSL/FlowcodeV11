@@ -1,7 +1,7 @@
-// CRC: 77485F5F6A861F9125D47827B4DE49268C393A82E1DD33789BDC71E63800C2D57DF507285C9C50725F499CC7EBAC12FB7CEFEFE752EDAF102944149DFB642A44555DE2D1306A6AA2C335C4C1A1F6B0E84C583A04AB25A1C66E2CF8008F71C5299A0D46BD3B6AACB92DE4D84759EBB5079CA9DA2D2BBCDAE2A4D1C56CD1580BF56A7A1675A8A26E4A239184B75D7C857969D3DB573038A1821564189BF3988DEE6B38D29D0F9747D0913FD205237B7EF85996B0099CC67601C5F8F849205328509CAE58172BDB372AF99EE35CF88E4B443311CE7DEFFC0EFB549D34A0D5AD11F3BFFBC46AD80324E90BBF2721E06B3D01041F889356645EB976D3E34736BD7539F516F4BDFF4A1CBE
-// REVISION: 1.0
+// CRC: 77485F5F6A861F9125D47827B4DE49268C393A82E1DD33789BDC71E63800C2D57DF507285C9C50725F499CC7EBAC12FB7CEFEFE752EDAF102944149DFB642A44555DE2D1306A6AA2C335C4C1A1F6B0E84C583A04AB25A1C66E2CF8008F71C5297EDBFB413D00296D3AF1F0FF2BEC01C840F95D75065804C8A9B11F738DF98E1552B7BF209F3169C9239184B75D7C857969D3DB573038A1821564189BF3988DEE6B38D29D0F9747D0913FD205237B7EF85996B0099CC67601C5F8F849205328509CAE58172BDB372AF99EE35CF88E4B443311CE7DEFFC0EFB549D34A0D5AD11F3C19C97713871BA4DE66291FA0C0E6A9380195E01C0319861ADE7F62E1D9AF28DE7B6485568F872D0
+// REVISION: 2.0
 // GUID: 48C8B8C4-E088-4C2E-BCBA-3DD15C125F15
-// DATE: 08\08\2022
+// DATE: 02\12\2026
 // DIR: CAL\AVR\USB\Series4\demo\CDC\usb_descriptors.c
 /*This file is prepared for Doxygen automatic documentation generation.*/
 //! \file *********************************************************************
@@ -71,7 +71,7 @@
 //_____ D E F I N I T I O N ________________________________________________
 
 // usb_user_device_descriptor
-code S_usb_device_descriptor usb_dev_desc =
+const code S_usb_device_descriptor usb_dev_desc =
 {
   sizeof(usb_dev_desc)
 , DESCRIPTOR_DEVICE
@@ -90,7 +90,7 @@ code S_usb_device_descriptor usb_dev_desc =
 };
 
 // usb_user_configuration_descriptor FS
-code S_usb_user_configuration_descriptor usb_conf_desc = {
+const code S_usb_user_configuration_descriptor usb_conf_desc = {
  { sizeof(S_usb_configuration_descriptor)
  , DESCRIPTOR_CONFIGURATION
  , Usb_write_word_enum_struc(sizeof(S_usb_user_configuration_descriptor))
@@ -153,7 +153,7 @@ code S_usb_user_configuration_descriptor usb_conf_desc = {
 
 
                                       // usb_user_manufacturer_string_descriptor
-code S_usb_manufacturer_string_descriptor usb_user_manufacturer_string_descriptor = {
+const code S_usb_manufacturer_string_descriptor usb_user_manufacturer_string_descriptor = {
   sizeof(usb_user_manufacturer_string_descriptor)
 , DESCRIPTOR_STRING
 , USB_MANUFACTURER_NAME
@@ -162,7 +162,7 @@ code S_usb_manufacturer_string_descriptor usb_user_manufacturer_string_descripto
 
                                       // usb_user_product_string_descriptor
 
-code S_usb_product_string_descriptor usb_user_product_string_descriptor = {
+const code S_usb_product_string_descriptor usb_user_product_string_descriptor = {
   sizeof(usb_user_product_string_descriptor)
 , DESCRIPTOR_STRING
 , USB_PRODUCT_NAME
@@ -171,7 +171,7 @@ code S_usb_product_string_descriptor usb_user_product_string_descriptor = {
 
                                       // usb_user_serial_number
 #if (USB_DEVICE_SN_USE==ENABLE)
-code S_usb_serial_number usb_user_serial_number = {
+const code S_usb_serial_number usb_user_serial_number = {
 #if (USE_DEVICE_SN_UNIQUE==ENABLE)
   sizeof(usb_user_serial_number)+4*SN_LENGTH
 , DESCRIPTOR_STRING
@@ -185,7 +185,7 @@ sizeof(usb_user_serial_number)
 
                                       // usb_user_language_id
 
-code S_usb_language_id usb_user_language_id = {
+const code S_usb_language_id usb_user_language_id = {
   sizeof(usb_user_language_id)
 , DESCRIPTOR_STRING
 , Usb_write_word_enum_struc(LANGUAGE_ID)

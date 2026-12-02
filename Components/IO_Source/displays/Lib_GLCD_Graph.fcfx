@@ -1707,6 +1707,7 @@ Line - Draws a line from the last point to the new point' filter='000Point
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<param name='Data' type='s16' description='Data Value to plot' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Index' type='u8' description='Plot Index: Range 0-7' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='S' type='u16' description='Scaled value' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='decision' title='If data point is on a value plot index' exp='.Index &lt; NumPlots' swap='0' >
 							<flowline >
 								<command class_type='decision' title='Check data is in range' exp='.Data &lt; MinVal' swap='0' >
@@ -1734,89 +1735,120 @@ Line - Draws a line from the last point to the new point' filter='000Point
 									</flowline>
 									<flowline />
 								</command>
-								<command class_type='call' title='Clear old plot data' macro='DrawData' >
-									<argument exp='.Index' />
-									<argument exp='0' />
-								</command>
-								<command class_type='decision' title='GridEnabled?' exp='ShowGrid' swap='0' >
+								<command class_type='decision' title='Scrolling graph?' exp='Scrolling = 1' swap='0' >
 									<flowline >
-										<command class_type='decision' title='If the first plot then redraw grid' exp='.Index = 0' swap='0' >
+										<command class_type='decision' title='Scale to the plot height' exp='YScale = 1.0' swap='0' >
 											<flowline >
-												<command class_type='decision' title='Decision' exp='Scrolling' swap='0' >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.S = .Data' />
+												</command>
+											</flowline>
+											<flowline >
+												<command class_type='decision' title='Decision' exp='YShift &gt; 0' swap='0' >
 													<flowline >
-														<command class_type='call' title='Call Macro' macro='DrawGrid' />
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.S = .Data &gt;&gt; YShift' />
+														</command>
 													</flowline>
 													<flowline >
-														<command class_type='decision' title='Decision' exp='DataOffset[0] = 0' swap='0' >
-															<flowline >
-																<command class_type='call' title='Call Macro' macro='DrawGrid' />
-															</flowline>
-															<flowline />
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.S = (FLOAT .Data * YScale)' />
 														</command>
 													</flowline>
 												</command>
 											</flowline>
-											<flowline />
+										</command>
+										<command class_type='call' title='Scroll one segment at a time - no flicker' macro='ScrollData' >
+											<argument exp='.Index' />
+											<argument exp='.S' />
 										</command>
 									</flowline>
-									<flowline />
-								</command>
-								<command class_type='decision' title='Decision' exp='Scrolling = 1' swap='0' >
 									<flowline >
-										<command class_type='calculation' title='Advance data Pointer' >
-											<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
+										<command class_type='call' title='Clear old plot data' macro='DrawData' >
+											<argument exp='.Index' />
+											<argument exp='0' />
 										</command>
-										<command class_type='decision' title='Wrap data pointer if required' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
+										<command class_type='decision' title='GridEnabled?' exp='ShowGrid' swap='0' >
 											<flowline >
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='DataOffset[.Index] = 0' />
+												<command class_type='decision' title='If the first plot then redraw grid' exp='.Index = 0' swap='0' >
+													<flowline >
+														<command class_type='decision' title='Decision' exp='Scrolling' swap='0' >
+															<flowline >
+																<command class_type='call' title='Call Macro' macro='DrawGrid' />
+															</flowline>
+															<flowline >
+																<command class_type='decision' title='Decision' exp='DataOffset[0] = 0' swap='0' >
+																	<flowline >
+																		<command class_type='call' title='Call Macro' macro='DrawGrid' />
+																	</flowline>
+																	<flowline />
+																</command>
+															</flowline>
+														</command>
+													</flowline>
+													<flowline />
 												</command>
 											</flowline>
 											<flowline />
 										</command>
-									</flowline>
-									<flowline />
-								</command>
-								<command class_type='decision' title='Decision' exp='YScale = 1.0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Scale to be in the range of the chart height' >
-											<exp exp='Data[.Index][DataOffset[.Index]] = .Data' />
+										<command class_type='decision' title='Decision' exp='Scrolling = 1' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Advance data Pointer' >
+													<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
+												</command>
+												<command class_type='decision' title='Wrap data pointer if required' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='DataOffset[.Index] = 0' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+											</flowline>
+											<flowline />
 										</command>
-									</flowline>
-									<flowline >
-										<command class_type='decision' title='Decision' exp='YShift &gt; 0' swap='0' >
+										<command class_type='decision' title='Decision' exp='YScale = 1.0' swap='0' >
 											<flowline >
 												<command class_type='calculation' title='Scale to be in the range of the chart height' >
-													<exp exp='Data[.Index][DataOffset[.Index]] = .Data &gt;&gt; YShift' />
+													<exp exp='Data[.Index][DataOffset[.Index]] = .Data' />
 												</command>
 											</flowline>
 											<flowline >
-												<command class_type='calculation' title='Scale to be in the range of the chart height' >
-													<exp exp='Data[.Index][DataOffset[.Index]] = (FLOAT .Data * YScale)' />
+												<command class_type='decision' title='Decision' exp='YShift &gt; 0' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Scale to be in the range of the chart height' >
+															<exp exp='Data[.Index][DataOffset[.Index]] = .Data &gt;&gt; YShift' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='calculation' title='Scale to be in the range of the chart height' >
+															<exp exp='Data[.Index][DataOffset[.Index]] = (FLOAT .Data * YScale)' />
+														</command>
+													</flowline>
 												</command>
 											</flowline>
 										</command>
-									</flowline>
-								</command>
-								<command class_type='call' title='Draw new updated data plot' macro='DrawData' >
-									<argument exp='.Index' />
-									<argument exp='1' />
-								</command>
-								<command class_type='decision' title='Decision' exp='Scrolling = 0' swap='0' >
-									<flowline >
-										<command class_type='calculation' title='Advance data Pointer' >
-											<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
+										<command class_type='call' title='Draw new updated data plot' macro='DrawData' >
+											<argument exp='.Index' />
+											<argument exp='1' />
 										</command>
-										<command class_type='decision' title='Wrap data pointer if required' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
+										<command class_type='decision' title='Decision' exp='Scrolling = 0' swap='0' >
 											<flowline >
-												<command class_type='calculation' title='Calculation' >
-													<exp exp='DataOffset[.Index] = 0' />
+												<command class_type='calculation' title='Advance data Pointer' >
+													<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
+												</command>
+												<command class_type='decision' title='Wrap data pointer if required' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='DataOffset[.Index] = 0' />
+														</command>
+													</flowline>
+													<flowline />
 												</command>
 											</flowline>
 											<flowline />
 										</command>
 									</flowline>
-									<flowline />
 								</command>
 							</flowline>
 							<flowline />
@@ -2028,6 +2060,414 @@ Line - Draws a line from the last point to the new point' filter='000Point
 								<command class_type='call' title='Call Macro' macro='DrawGrid' />
 							</flowline>
 							<flowline />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_SetColour' description='Sets the foreground colour from a 0xBBGGRR colour value.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Colour' type='u32' description='0xBBGGRR' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='call' title='Component Macro' component='Glcd_Col_Dummy1' macro='SetForegroundColour' >
+							<argument exp='.Colour &amp; 0xFF' />
+							<argument exp='(.Colour &gt;&gt; 8) &amp; 0xFF' />
+							<argument exp='(.Colour &gt;&gt; 16) &amp; 0xFF' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_Column' description='Converts a data point index into a pixel column offset, the same as DrawData.' statediag='0' >
+						<return name='Return' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='N' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='decision' title='Decision' exp='XScale = 1.0' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Return = .N' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='decision' title='Decision' exp='XShift &gt; 0' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Return = .N &lt;&lt; XShift' />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Return = FLOAT .N * XScale' />
+										</command>
+									</flowline>
+								</command>
+							</flowline>
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='ScrollData' description='Scrolling graphs: adds a point and scrolls the plot left one point without flicker.
+Works from left to right: erase the old segment, repair the grid lines under it, then draw the new segment
+to its left. Only one segment of the plot is missing at any moment instead of the whole plot.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Index' type='u8' description='Plot index' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='NewV' type='u16' description='New value, already scaled to pixels' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Count' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Idx' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VCur' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VNext' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='C0' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='C1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='C2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BX1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BX2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BY1' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='BY2' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Er' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='HY' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' >
+							<array size='32' />
+						</local>
+						<local name='NH' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Ix' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VI' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VX' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='fX' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<local name='TI' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='TX' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='tF' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<local name='GC' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='Colour' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='switch' title='Plot colour' textarea='36,25,36,25' exp='.Index' >
+							<case >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Colour = P1Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='1' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Colour = P2Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='2' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Colour = P3Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='3' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Colour = P4Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='4' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Colour = P5Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='5' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Colour = P6Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='6' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Colour = P7Col' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='7' >
+								<flowline >
+									<command class_type='calculation' title='Calculation' >
+										<exp exp='.Colour = P8Col' />
+									</command>
+								</flowline>
+							</case>
+						</command>
+						<command class_type='comment' title='' comment='Horizontal grid rows, same float positions as DrawGrid' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.NH = 0' />
+						</command>
+						<command class_type='decision' title='Decision' exp='ShowGrid &amp; 2' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.fX = 0' />
+								</command>
+								<command class_type='loop' title='Loop' type='0' exp='(.NH &lt; (GridYSubDivisions - 1)) &amp;&amp; (.NH &lt; 32)' for1='' for3='' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.fX = .fX + (GridYSpacing * YScale)' />
+											<exp exp='.HY[.NH] = YB - .fX' />
+											<exp exp='.NH = .NH + 1' />
+										</command>
+									</flowline>
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='comment' title='' comment='Next vertical grid line at or to the right of the current segment' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.VI = 0' />
+							<exp exp='.VX = 65535' />
+							<exp exp='.fX = 0' />
+						</command>
+						<command class_type='decision' title='Decision' exp='(ShowGrid &amp; 1) &amp;&amp; (GridXSubDivisions &gt; 1)' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.VI = 1' />
+									<exp exp='.fX = .fX + (GridXSpacing * XScale)' />
+									<exp exp='.VX = XR + .fX' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='comment' title='' comment='Column Count shows the data point Count places after the oldest point' textarea='12,0,12,0' />
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.Idx = DataOffset[.Index] + 1' />
+						</command>
+						<command class_type='decision' title='Decision' exp='.Idx &gt;= NumPoints' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Idx = 0' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='calculation' title='Calculation' >
+							<exp exp='.VCur = Data[.Index][.Idx]' />
+							<exp exp='.C1 = XR + Prv_Column(0)' />
+							<exp exp='.C0 = .C1' />
+						</command>
+						<command class_type='loop' title='Each column from left to right' type='2' forvar='.Count' exp='NumPoints' for1='' for3='' >
+							<flowline >
+								<command class_type='decision' title='Value and column of the next point' exp='(.Count + 1) &lt; NumPoints' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.Idx = .Idx + 1' />
+										</command>
+										<command class_type='decision' title='Decision' exp='.Idx &gt;= NumPoints' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.Idx = 0' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.VNext = Data[.Index][.Idx]' />
+											<exp exp='.C2 = XR + Prv_Column(.Count + 1)' />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='calculation' title='The new value scrolls in on the right' >
+											<exp exp='.VNext = .NewV' />
+											<exp exp='.C2 = .C1' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Er = 0' />
+								</command>
+								<command class_type='decision' title='Line or Point?' exp='GraphStyle' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Decision' exp='(.Count + 1) &lt; NumPoints' swap='0' >
+											<flowline >
+												<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+													<argument exp='BgCol' />
+												</command>
+												<command class_type='call' title='Erase the old segment' component='Glcd_Col_Dummy1' macro='DrawLine' >
+													<argument exp='.C1' />
+													<argument exp='YB - .VCur' />
+													<argument exp='.C2' />
+													<argument exp='YB - .VNext' />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.BX1 = .C1' />
+													<exp exp='.BX2 = .C2' />
+													<exp exp='.BY1 = YB - .VCur' />
+													<exp exp='.BY2 = YB - .VNext' />
+													<exp exp='.Er = 1' />
+												</command>
+												<command class_type='decision' title='Decision' exp='.BY1 &gt; .BY2' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.BY1 = YB - .VNext' />
+															<exp exp='.BY2 = YB - .VCur' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+											<argument exp='BgCol' />
+										</command>
+										<command class_type='call' title='Erase the old point' component='Glcd_Col_Dummy1' macro='Plot' >
+											<argument exp='.C1' />
+											<argument exp='YB - .VCur' />
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.BX1 = .C1' />
+											<exp exp='.BX2 = .C1' />
+											<exp exp='.BY1 = YB - .VCur' />
+											<exp exp='.BY2 = .BY1' />
+											<exp exp='.Er = 1' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='decision' title='Repair the grid lines under the erased pixels' exp='.Er &amp;&amp; ShowGrid' swap='0' >
+									<flowline >
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.GC = 0' />
+										</command>
+										<command class_type='loop' title='Skip grid lines to the left' type='0' exp='.VX &lt; .BX1' for1='' for3='' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.VI = .VI + 1' />
+												</command>
+												<command class_type='decision' title='Decision' exp='.VI &lt; GridXSubDivisions' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.fX = .fX + (GridXSpacing * XScale)' />
+															<exp exp='.VX = XR + .fX' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.VX = 65535' />
+														</command>
+													</flowline>
+												</command>
+											</flowline>
+										</command>
+										<command class_type='calculation' title='Calculation' >
+											<exp exp='.TI = .VI' />
+											<exp exp='.tF = .fX' />
+											<exp exp='.TX = .VX' />
+										</command>
+										<command class_type='loop' title='Vertical grid lines inside the box' type='0' exp='.TX &lt;= .BX2' for1='' for3='' >
+											<flowline >
+												<command class_type='decision' title='Grid colour not set yet?' exp='.GC = 0' swap='0' >
+													<flowline >
+														<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+															<argument exp='GridCol' />
+														</command>
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.GC = 1' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+												<command class_type='call' title='Draw line' component='Glcd_Col_Dummy1' macro='DrawLine' >
+													<argument exp='.TX' />
+													<argument exp='.BY2' />
+													<argument exp='.TX' />
+													<argument exp='.BY1' />
+												</command>
+												<command class_type='calculation' title='Calculation' >
+													<exp exp='.TI = .TI + 1' />
+												</command>
+												<command class_type='decision' title='Decision' exp='.TI &lt; GridXSubDivisions' swap='0' >
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.tF = .tF + (GridXSpacing * XScale)' />
+															<exp exp='.TX = XR + .tF' />
+														</command>
+													</flowline>
+													<flowline >
+														<command class_type='calculation' title='Calculation' >
+															<exp exp='.TX = 65535' />
+														</command>
+													</flowline>
+												</command>
+											</flowline>
+										</command>
+										<command class_type='loop' title='Horizontal grid lines inside the box' type='2' forvar='.Ix' exp='.NH' for1='' for3='' >
+											<flowline >
+												<command class_type='decision' title='Decision' exp='(.HY[.Ix] &gt;= .BY1) &amp;&amp; (.HY[.Ix] &lt;= .BY2)' swap='0' >
+													<flowline >
+														<command class_type='decision' title='Grid colour not set yet?' exp='.GC = 0' swap='0' >
+															<flowline >
+																<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+																	<argument exp='GridCol' />
+																</command>
+																<command class_type='calculation' title='Calculation' >
+																	<exp exp='.GC = 1' />
+																</command>
+															</flowline>
+															<flowline />
+														</command>
+														<command class_type='call' title='Draw line' component='Glcd_Col_Dummy1' macro='DrawLine' >
+															<argument exp='.BX1' />
+															<argument exp='.HY[.Ix]' />
+															<argument exp='.BX2' />
+															<argument exp='.HY[.Ix]' />
+														</command>
+													</flowline>
+													<flowline />
+												</command>
+											</flowline>
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='decision' title='Line or Point?' exp='GraphStyle' swap='0' >
+									<flowline >
+										<command class_type='decision' title='Decision' exp='.Count &gt; 0' swap='0' >
+											<flowline >
+												<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+													<argument exp='.Colour' />
+												</command>
+												<command class_type='call' title='Draw the new segment one to the left' component='Glcd_Col_Dummy1' macro='DrawLine' >
+													<argument exp='.C0' />
+													<argument exp='YB - .VCur' />
+													<argument exp='.C1' />
+													<argument exp='YB - .VNext' />
+												</command>
+											</flowline>
+											<flowline />
+										</command>
+									</flowline>
+									<flowline >
+										<command class_type='call' title='User Macro' macro='Prv_SetColour' >
+											<argument exp='.Colour' />
+										</command>
+										<command class_type='call' title='Draw the new point' component='Glcd_Col_Dummy1' macro='Plot' >
+											<argument exp='.C1' />
+											<argument exp='YB - .VNext' />
+										</command>
+									</flowline>
+								</command>
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.C0 = .C1' />
+									<exp exp='.C1 = .C2' />
+									<exp exp='.VCur = .VNext' />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='calculation' title='Advance data pointer' >
+							<exp exp='DataOffset[.Index] = DataOffset[.Index] + 1' />
+						</command>
+						<command class_type='decision' title='Decision' exp='DataOffset[.Index] &gt;= NumPoints' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='DataOffset[.Index] = 0' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='calculation' title='Store the new value as the newest point' >
+							<exp exp='Data[.Index][DataOffset[.Index]] = .NewV' />
 						</command>
 					</flowline>
 				</macro>

@@ -1,10 +1,12 @@
-// CRC: 1CECFE3DB3A1BD5169AEA98AD43ADE6372B0769B507F81115D8154FA38791F8D840D1BC31E56037F838FBC742DDCD3C49A0D46BD3B6AACB92DE4D84759EBB5079CA9DA2D2BBCDAE2A4D1C56CD1580BF5189AF36EBEDCC92958C7E17CC94FDF18494E74938D4D50057DCAAABCADB100799DB6BF6C84972FB541FF6CB691500DB24EF767DC2777A58EC338247D801B81F3231409C1C2DA23814D36BB4B3CFC00FC756684AB1CA1D8F2549D34A0D5AD11F3B13AAAC3AEEAAE053431A3E8C96C7E821011C9B5051802E407369D99911C23D5D43797C197BFDEC5
-// REVISION: 1.0
+// CRC: 1CECFE3DB3A1BD5169AEA98AD43ADE6372B0769B507F81115D8154FA38791F8D840D1BC31E56037F838FBC742DDCD3C47EDBFB413D00296D3AF1F0FF2BEC01C840F95D75065804C8A9B11F738DF98E15CD73AAECCE935B8A58C7E17CC94FDF18494E74938D4D50057DCAAABCADB100799DB6BF6C84972FB541FF6CB691500DB24EF767DC2777A58EC338247D801B81F3231409C1C2DA23814D36BB4B3CFC00FC756684AB1CA1D8F2549D34A0D5AD11F345FD23EFBE1422D630928384B2AC86E1C731DC04BD076043B102E252EF93D75D5E8762EF89D4F832
+// REVISION: 2.0
 // GUID: B4FC325C-94C3-4D6B-99FA-D28E958E6E35
-// DATE: 08\08\2022
+// DATE: 02\12\2026
 // DIR: FCD\ARM\src\MX_IRQs.c
 
-#ifdef STM32F0
+#if defined STM32C0
+	#include "stm32c0xx_hal.h"
+#elif defined STM32F0
 	#include "stm32f0xx_hal.h"
 #elif defined STM32F1
 	#include "stm32f1xx_hal.h"
@@ -16,6 +18,38 @@
 	#include "stm32f4xx_hal.h"
 #elif defined STM32F7
 	#include "stm32f7xx_hal.h"
+#elif defined STM32G0
+	#include "stm32g0xx_hal.h"
+#elif defined STM32G4
+	#include "stm32g4xx_hal.h"
+#elif defined STM32H5
+	#include "stm32h5xx_hal.h"
+#elif defined STM32H7RS
+	#include "stm32h7rsxx_hal.h"
+#elif defined STM32H7
+	#include "stm32h7xx_hal.h"
+#elif defined STM32L0
+	#include "stm32l0xx_hal.h"
+#elif defined STM32L1
+	#include "stm32l1xx_hal.h"
+#elif defined STM32L4
+	#include "stm32l4xx_hal.h"
+#elif defined STM32L5
+	#include "stm32l5xx_hal.h"
+#elif defined STM32N6
+	#include "stm32n6xx_hal.h"
+#elif defined STM32U0
+	#include "stm32u0xx_hal.h"
+#elif defined STM32U3
+	#include "stm32u3xx_hal.h"
+#elif defined STM32U5
+	#include "stm32u5xx_hal.h"
+#elif defined STM32WBA
+	#include "stm32wbaxx_hal.h"
+#elif defined STM32WB
+	#include "stm32wbxx_hal.h"
+#elif defined STM32WL
+	#include "stm32wlxx_hal.h"
 #endif
 
 __weak void MX_ISR_TIM1(){}
@@ -146,6 +180,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 }
 
 
+#ifdef HAL_TIM_MODULE_ENABLED
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *hTim)
 {
 	uint32_t TIMinst = (uint32_t)hTim->Instance;
@@ -239,7 +274,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *hTim)
 	  #endif
 	}
 }
+#endif
 
+#ifdef HAL_UART_MODULE_ENABLED
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *hUart)
 {
 	uint32_t UARTinst = (uint32_t)hUart->Instance;
@@ -288,3 +325,4 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *hUart)
 	  #endif
 	}
 }
+#endif

@@ -1,7 +1,7 @@
-// CRC: 77485F5F6A861F9125D47827B4DE49268C393A82E1DD33789BDC71E63800C2D53F5F6A18E6F66E466F9DB641FCB79B700E82260F3703D44E9748FA55286B73229F49B15EA4FA1A5CBC04149400627248F44901BA6D6A39C58439069F5482766A2CD5FA18BFE3470540B49F2B949A5DD59A0D46BD3B6AACB92DE4D84759EBB5079CA9DA2D2BBCDAE2A4D1C56CD1580BF5A45D0F166BB541B1A9FDFD26D4D8775359626F4D4427D98E42DC4C04AED95A373DD01A6D90701935B532469632CDC644C6B030A4EF241F56B452B5267006C3FAA0CB0C1464832CF84A1CB7C20951E099DF8A375CE59CE163549D34A0D5AD11F3B17D24CD97C0E2FDA0850785D64A3373387117F49C7A8FA735929AA8E37C906168E257DA63DC3B7B
-// REVISION: 1.0
+// CRC: 77485F5F6A861F9125D47827B4DE49268C393A82E1DD33789BDC71E63800C2D53F5F6A18E6F66E466F9DB641FCB79B700E82260F3703D44E9748FA55286B73229F49B15EA4FA1A5CBC04149400627248F44901BA6D6A39C58439069F5482766A2CD5FA18BFE3470540B49F2B949A5DD57EDBFB413D00296D3AF1F0FF2BEC01C840F95D75065804C8A9B11F738DF98E159112C6EAC25DAED4A9FDFD26D4D8775359626F4D4427D98E42DC4C04AED95A373DD01A6D90701935B532469632CDC644C6B030A4EF241F56B452B5267006C3FAA0CB0C1464832CF84A1CB7C20951E099DF8A375CE59CE163549D34A0D5AD11F3776744998F74072F96B3E0C5A300488C8A1506CF05CFC485A3608A0B0CE69F969622A912E6E6A2FB
+// REVISION: 2.0
 // GUID: 8B1FA4D0-8E2C-4C88-9FEC-C968A28BDDA1
-// DATE: 08\08\2022
+// DATE: 02\12\2026
 // DIR: CAL\AVR\USB\Series2\demo\cdc\usb_specific_request.h
 /*This file is prepared for Doxygen automatic documentation generation.*/
 //! \file *********************************************************************
@@ -56,14 +56,14 @@
 
 //_____ M A C R O S ________________________________________________________
 
-extern  code S_usb_device_descriptor usb_dev_desc;
-extern  code S_usb_user_configuration_descriptor usb_conf_desc;
-extern  code S_usb_manufacturer_string_descriptor usb_user_manufacturer_string_descriptor;
-extern  code S_usb_product_string_descriptor usb_user_product_string_descriptor;
+extern  const code S_usb_device_descriptor usb_dev_desc;
+extern  const code S_usb_user_configuration_descriptor usb_conf_desc;
+extern  const code S_usb_manufacturer_string_descriptor usb_user_manufacturer_string_descriptor;
+extern  const code S_usb_product_string_descriptor usb_user_product_string_descriptor;
 #if (USB_DEVICE_SN_USE==ENABLE)
-extern  code S_usb_serial_number usb_user_serial_number;
+extern  const code S_usb_serial_number usb_user_serial_number;
 #endif
-extern  code S_usb_language_id usb_user_language_id;
+extern  const code S_usb_language_id usb_user_language_id;
 
 
 //_____ D E F I N I T I O N ________________________________________________
