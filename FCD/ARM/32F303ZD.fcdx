@@ -1,7 +1,7 @@
-<!-- CRC: 1CECFE3DB3A1BD5169AEA98AD43ADE63BCC0CBCA9E174A3C8A8DD0C0D8487A95DA6183FD7E79AA9B6577EF8789F001E857B57B0F0B0A43C64F754F99A1A736FEA4BAF1B34E38B68E0C3CAEE8E7DA6987B1E631B08885D1EABFCF8F22E02B6B850A6C40F5DB276B591118F8B10688C95B728A221B07A7CD41B1F9C615454F2B33873D4A24A5FEC9D24407BCF86152D275BC33A9FC060D733C23157D369972BEDB15E9873826349C51086944AE325796A659B6F978A4C687F403599F5C3A7BCC3B59291506FC0F07F2850400E5B608E745107C571680B732A8 -->
-<!-- REVISION: 2.0 -->
+<!-- CRC: 1CECFE3DB3A1BD5169AEA98AD43ADE63BCC0CBCA9E174A3C8A8DD0C0D8487A95DA6183FD7E79AA9B6577EF8789F001E83DB917B59C4D71BBD01D57FCEF3E7642B6D800DB0061DE71A9B11F738DF98E1544DE212214CC7D9FBFCF8F22E02B6B850A6C40F5DB276B591118F8B10688C95B728A221B07A7CD41B1F9C615454F2B33873D4A24A5FEC9D24407BCF86152D275BC33A9FC060D733C23157D369972BEDB15E9873826349C51086944AE325796A6634F6EF935BEF85FBAB4BF6781BD786080D7351E592DB78476D3E34736BD7539F516F4BDFF4A1CBE -->
+<!-- REVISION: 3.0 -->
 <!-- GUID: E1ED93B2-8658-4DD1-89B1-4046A48D6FC3 -->
-<!-- DATE: 17\06\2025 -->
+<!-- DATE: 04\12\2026 -->
 <!-- DIR: FCD\ARM\32F303ZD.fcdx -->
 <root>
 
@@ -12,7 +12,7 @@
 </build>
 
 <device name='32F303ZD'
-        namealt='32F303xd'
+        namealt='32F303xE'
         product='ARM' compiler='STARM' cal='STARM' 
         family='F3'
         bits='32' >
@@ -34,15 +34,13 @@
         <format >
             <dword address='RCC_OSC_TYPE' value='0' />
             <dword address='RCC_PLL_SRC' value='1' />
-            <dword address='RCC_PLLM' value='16' />
-            <dword address='RCC_PLLN' value='192' />
-            <dword address='RCC_PLLP' value='4' />
-            <dword address='RCC_PLLQ' value='4' />
+            <dword address='RCC_PRE_DIV' value='2' />
+            <dword address='RCC_PLL_MUL' value='6' />
             <dword address='RCC_SYSCLK_SRC' value='2' />
             <dword address='RCC_AHB_PRE' value='1' />
-            <dword address='RCC_APB1_PRE' value='2' />
+            <dword address='RCC_APB1_PRE' value='1' />
             <dword address='RCC_APB2_PRE' value='1' />
-            <dword address='FLASH_LTNC' value='4' />
+            <dword address='FLASH_LTNC' value='3' />
 
         </format>
         <setting />
@@ -57,8 +55,8 @@
                 <option name='HSI' value='1' />
                 <option name='HSE/EXT' value='2' />
             </setting>
-
-            <setting name='PLLM (PLL source divider)' offset='64' mask='0x3F' bits='6' hint='PLLM (PLL source divider)' >
+            <setting name='PLL source divider' offset='64' mask='0x1F' bits='5' hint='PLL source divider' >
+                <option name='/1' value='1' />
                 <option name='/2' value='2' />
                 <option name='/3' value='3' />
                 <option name='/4' value='4' />
@@ -74,57 +72,31 @@
                 <option name='/14' value='14' />
                 <option name='/15' value='15' />
                 <option name='/16' value='16' />
-                <option name='/17' value='17' />
-                <option name='/18' value='18' />
-                <option name='/19' value='19' />
-                <option name='/20' value='20' />
-                <option name='/21' value='21' />
-                <option name='/22' value='22' />
-                <option name='/23' value='23' />
-                <option name='/24' value='24' />
-                <option name='/25' value='25' />
-                <option name='/26' value='26' />
             </setting>
-            <setting name='PLLN (Main PLL multiplier)' offset='96' mask='0x01FF' bits='9' hint='PLLN (Main PLL multiplier)' >
-                <option name='x100' value='100' />
-                <option name='x192' value='192' />
-                <option name='x200' value='200' />
-                <option name='x240' value='240' />
-                <option name='x300' value='300' />
-                <option name='x336' value='336' />
-                <option name='x384' value='384' />
-                <option name='x400' value='400' />
-                <option name='x432' value='432' />
+            <setting name='PLL multiplier' offset='96' mask='0x01F' bits='5' hint='PLL multiplier' >
+                <option name='x2' value='2' />
+                <option name='x3' value='3' />
+                <option name='x4' value='4' />
+                <option name='x5' value='5' />
+                <option name='x6' value='6' />
+                <option name='x7' value='7' />
+                <option name='x8' value='8' />
+                <option name='x9' value='9' />
+                <option name='x10' value='10' />
+                <option name='x11' value='11' />
+                <option name='x12' value='12' />
+                <option name='x13' value='13' />
+                <option name='x14' value='14' />
+                <option name='x15' value='15' />
+                <option name='x16' value='16' />
             </setting>
-            <setting name='PLLP (Main PLL divisor for main system clock)' offset='128' mask='0x0F' bits='4' hint='PLLP (Main PLL divisor for main system clock)' >
-                <option name='/2' value='2' />
-                <option name='/4' value='4' />
-                <option name='/6' value='6' />
-                <option name='/8' value='8' />
-            </setting>
-            <setting name='PLLQ (Main PLL divisor for USB, SDIO)' offset='160' mask='0x0F' bits='4' hint='PLLQ (Main PLL divisor for USB, SDIO)' >
-                <option name='/2' value='2' />
-                <option name='/3' value='3' />
-                <option name='/4' value='4' />
-                <option name='/5' value='5' />
-                <option name='/6' value='6' />
-                <option name='/7' value='7' />
-                <option name='/8' value='8' />
-                <option name='/9' value='9' />
-                <option name='/10' value='10' />
-                <option name='/11' value='11' />
-                <option name='/12' value='12' />
-                <option name='/13' value='13' />
-                <option name='/14' value='14' />
-                <option name='/15' value='15' />
-            </setting>
-            
-            <setting name='System clock selector (HSI, HSE, PLL)' offset='192' mask='3' bits='2' hint='System clock selector (HSI, HSE, PLL)' >
+
+            <setting name='System clock selector (HSI, HSE, PLL)' offset='128' mask='3' bits='2' hint='System clock selector (HSI, HSE, PLL)' >
                 <option name='HSI internal oscillator selected as system clock' value='0' />
                 <option name='HSE external oscillator selected as system clock' value='1' />
                 <option name='PLL selected as system clock' value='2' />
             </setting>
-            <setting name='HPRE (AHB prescaler)' offset='224' mask='0x3FF' bits='10' hint='HPRE (AHB prescaler)' >
+            <setting name='HPRE (AHB prescaler)' offset='160' mask='0x3FF' bits='10' hint='HPRE (AHB prescaler)' >
                 <option name='System clock not divided (/1)' value='1' />
                 <option name='System clock divided by 2' value='2' />
                 <option name='System clock divided by 4' value='4' />
@@ -135,29 +107,25 @@
                 <option name='System clock divided by 256' value='256' />
                 <option name='System clock divided by 512' value='512' />
             </setting>    
-            <setting name='PPRE1 (APB1 Low speed prescaler)' offset='256' mask='0x1F' bits='5' hint='PPRE1 (APB1 Low speed prescaler)' >
-                <option name='ABH clock not divided (/1)' value='1' />
-                <option name='ABH clock divided by 2' value='2' />
-                <option name='ABH clock divided by 4' value='4' />
-                <option name='ABH clock divided by 8' value='8' />
-                <option name='ABH clock divided by 16' value='16' />
-            </setting>    
-            <setting name='PPRE2 (APB2 High speed prescaler)' offset='288' mask='0x1F' bits='5' hint='PPRE2 (APB2 High speed prescaler)' >
+            <setting name='PPRE1 (APB1 Low speed prescaler)' offset='192' mask='0x1F' bits='5' hint='PPRE1 (APB1 Low speed prescaler)' >
                 <option name='ABH clock not divided (/1)' value='1' />
                 <option name='ABH clock divided by 2' value='2' />
                 <option name='ABH clock divided by 4' value='4' />
                 <option name='ABH clock divided by 8' value='8' />
                 <option name='ABH clock divided by 16' value='16' />
             </setting>
-            <setting name='LATENCY (Flash Latency)' offset='320' mask='7' bits='3' hint='LATENCY (Flash Latency)' >
+            <setting name='PPRE2 (APB2 High speed prescaler)' offset='224' mask='0x1F' bits='5' hint='PPRE2 (APB2 High speed prescaler)' >
+                <option name='ABH clock not divided (/1)' value='1' />
+                <option name='ABH clock divided by 2' value='2' />
+                <option name='ABH clock divided by 4' value='4' />
+                <option name='ABH clock divided by 8' value='8' />
+                <option name='ABH clock divided by 16' value='16' />
+            </setting>    
+
+            <setting name='LATENCY (Flash Latency)' offset='256' mask='7' bits='3' hint='LATENCY (Flash Latency)' >
                 <option name='Zero wait states' value='0' />
                 <option name='1 wait state' value='1' />
                 <option name='2 wait states' value='2' />
-                <option name='3 wait states' value='3' />
-                <option name='4 wait states' value='4' />
-                <option name='5 wait states' value='5' />
-                <option name='6 wait states' value='6' />
-                <option name='7 wait states' value='7' />
             </setting>
             
         </settings>
@@ -175,7 +143,7 @@
         <pin name='PC15' port='2' bit='15' />
         <pin name='PH0' port='7' bit='0' />
         <pin name='PH1' port='7' bit='1' />
-        <pin name='PF2' port='5' bit='2' adc='10' />
+        <pin name='PF2' port='5' bit='2' />
         <pin name='PF3' port='5' bit='3' />
         <pin name='PF4' port='5' bit='4' adc='5' />
         <pin name='PF5' port='5' bit='5' />
@@ -234,7 +202,7 @@
         <pin name='PE14' port='4' bit='14' />
         <pin name='PE15' port='4' bit='15' />
         <pin name='PB10' port='1' bit='10' />
-        <pin name='PB11' port='1' bit='11' adc='14' />
+        <pin name='PB11' port='1' bit='11' />
         <pin name='VSS' />
         <pin name='VDD' />
         
@@ -326,9 +294,9 @@
             <option name="256" value="256" />
             <option name="1024" value="1024" />
         </prescaler>
-        <out name='TIM1_CH1' af0='6' port0='0'  pin0='8'  af1='2' port1='2' pin1='0' af2='2' port2='4' pin2='9' />
-        <out name='TIM1_CH2' af0='6' port0='0'  pin0='9'  af1='2' port1='2' pin1='1' af2='2' port2='4' pin2='11' />
-        <out name='TIM1_CH3' af0='6' port0='0'  pin0='10' af1='2' port1='2' pin1='2' af2='2' port2='4' pin2='13' />
+        <out name='TIM1_CH1' af0='6' port0='0' pin0='8' af1='2' port1='2' pin1='0' af2='2' port2='4' pin2='9' />
+        <out name='TIM1_CH2' af0='6' port0='0' pin0='9' af1='2' port1='2' pin1='1' af2='2' port2='4' pin2='11' />
+        <out name='TIM1_CH3' af0='6' port0='0' pin0='10' af1='2' port1='2' pin1='2' af2='2' port2='4' pin2='13' />
         <out name='TIM1_CH4' af0='11' port0='0' pin0='11' af1='2' port1='2' pin1='3' af2='2' port2='4' pin2='14' />
         
         <out name='TIM2_CH1' af0='1' port0='0' pin0='0' af1='1' port1='0' pin1='5' af2='1' port2='0' pin2='15' af3='2' port3='3' pin3='3' />
@@ -346,10 +314,10 @@
         <out name='TIM4_CH3' af0='10' port0='0' pin0='13' af1='2' port1='1' pin1='8' af2='2' port2='3' pin2='14' />
         <out name='TIM4_CH4' af0='2' port0='1' pin0='9' af1='2' port1='3' pin1='15' af2='2' port2='5' pin2='6' />
         
-        <out name='TIM8_CH1' af0='5' port0='0' pin0='15' af1='5' port1='1' pin1='6' af2='4' port2='2' pin2='6' />
+        <out name='TIM8_CH1' af0='2' port0='0' pin0='15' af1='5' port1='1' pin1='6' af2='4' port2='2' pin2='6' />
         <out name='TIM8_CH2' af0='5' port0='0' pin0='14' af1='10' port1='1' pin1='8' af2='4' port2='2' pin2='7' />
         <out name='TIM8_CH3' af0='10' port0='1' pin0='9' af1='4' port1='2' pin1='8'  />
-        <out name='TIM8_CH4' af0='4'  port0='2' pin0='9' af1='4' port1='3' pin1='1' />
+        <out name='TIM8_CH4' af0='4' port0='2' pin0='9' af1='4' port1='3' pin1='1' />
         
         <out name='TIM15_CH1' af0='9' port0='0' pin0='2' af1='1' port1='1' pin1='14' af2='3' port2='5' pin2='9' />
         <out name='TIM15_CH2' af0='9' port0='0' pin0='3' af1='1' port1='1' pin1='15' af2='3' port2='5' pin2='10' />
@@ -363,12 +331,11 @@
         <out name='TIM20_CH4' af0='6' port0='4' pin0='1' af1='2' port1='5' pin1='3' af2='2' port2='5' pin2='15' />
     </pwm>
 
-    <adc type='1' bits='12' >
+    <adc type='3' bits='12' >
         <speed >
+            <option name='PCLK' value='1' />
             <option name='PCLK/2' value='2' />
             <option name='PCLK/4' value='4' />
-            <option name='PCLK/6' value='6' />
-            <option name='PCLK/8' value='8' />
         </speed>
     </adc>
 
@@ -381,7 +348,7 @@
     </dac>
 
     <uart remappable='2' name='USART1' >
-        <tx af0='7' port0='0' pin0='9'  af1='7' port1='1' pin1='6' af2='7' port2='2' pin2='4' af3='7' port3='4' pin3='0' />
+        <tx af0='7' port0='0' pin0='9' af1='7' port1='1' pin1='6' af2='7' port2='2' pin2='4' af3='7' port3='4' pin3='0' />
         <rx af0='7' port0='0' pin0='10' af1='7' port1='1' pin1='7' af2='7' port2='2' pin2='5' af3='7' port3='4' pin3='1' />
     </uart>
 
@@ -431,8 +398,8 @@
     </spi>
     
     <i2c remappable='2' master='1' >
-        <scl af0='4' port0='0' pin0='15'  af1='4' port1='1' pin1='6' af2='4' port2='1' pin2='8'  />
-        <sda af0='4' port0='0' pin0='14'  af1='4' port1='1' pin1='7' af2='4' port2='1' pin2='9'  />
+        <scl af0='4' port0='0' pin0='15' af1='4' port1='1' pin1='6' af2='4' port2='1' pin2='8'  />
+        <sda af0='4' port0='0' pin0='14' af1='4' port1='1' pin1='7' af2='4' port2='1' pin2='9'  />
     </i2c>
     
     <interrupts >
@@ -949,6 +916,7 @@ int main()
     __HAL_RCC_GPIOE_CLK_ENABLE();
     __HAL_RCC_GPIOF_CLK_ENABLE();
     __HAL_RCC_GPIOG_CLK_ENABLE();
+    __HAL_RCC_GPIOH_CLK_ENABLE();
 ' />
         <end code='    mainendloop: goto mainendloop;\n\treturn 0;\n}\n\n' />
         <init code='' />

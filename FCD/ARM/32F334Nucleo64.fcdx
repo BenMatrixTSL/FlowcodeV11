@@ -199,7 +199,7 @@
         <out name='TIM15_CH1' af0='9' port0='0' pin0='2' />
         <out name='TIM15_CH2' af0='9' port0='0' pin0='3' />
 
-        <out name='TIM16_CH1' af0='1' port0='0' pin0='6' af1='1'  port1='1' pin1='4' af2='1' port2='1' pin2='8' />
+        <out name='TIM16_CH1' af0='1' port0='0' pin0='6' af1='1' port1='1' pin1='4' af2='1' port2='1' pin2='8' />
         <out name='TIM17_CH1' af0='1' port0='0' pin0='7' af1='10' port1='1' pin1='5' af2='1' port2='1' pin2='9' />
     </pwm>
 
@@ -240,8 +240,8 @@
     </spi>
     
     <i2c remappable='2' master='1' >
-        <scl af0='4' port0='0' pin0='15'  af1='4' port1='1' pin1='6' af2='4' port2='1' pin2='8'  />
-        <sda af0='4' port0='0' pin0='14'  af1='4' port1='1' pin1='7' af2='4' port2='1' pin2='9'  />
+        <scl af0='4' port0='0' pin0='15' af1='4' port1='1' pin1='6' af2='4' port2='1' pin2='8'  />
+        <sda af0='4' port0='0' pin0='14' af1='4' port1='1' pin1='7' af2='4' port2='1' pin2='9'  />
     </i2c>
     
     <interrupts >
@@ -285,26 +285,6 @@
                 </rollover>
             </options>
         </interrupt>        
-        <interrupt ident='TMR4' reg='TMR4' type='timer16' name='Timer 4'
-            handler='#ifndef MX_ISR_T4\n#define MX_ISR_T4\nvoid TIM4_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM4));\n}\n\nvoid MX_ISR_TIM4()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
-            enable='MX_HANDLE_TIM4.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM4.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM4.Init.RepetitionCounter=0;\n__HAL_RCC_TIM4_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM4_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM4_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE_TIM4));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM4));\n'
-            disable='HAL_NVIC_DisableIRQ(TIM4_IRQn);\n'
-            global='\nTIM_HandleTypeDef MX_HANDLE_TIM4;\n' >
-            <timer overflow='65536' extrange='0' />
-            <options >
-                <prescale name='Prescaler Rate' >
-                    <entry name='1:1' value='MX_HANDLE_TIM4.Init.Prescaler = 1;\n' />
-                    <entry name='1:4' value='MX_HANDLE_TIM4.Init.Prescaler = 4;\n' />
-                    <entry name='1:16' value='MX_HANDLE_TIM4.Init.Prescaler = 16;\n' />
-                    <entry name='1:64' value='MX_HANDLE_TIM4.Init.Prescaler = 64;\n' />
-                    <entry name='1:256' value='MX_HANDLE_TIM4.Init.Prescaler = 256;\n' />
-                    <entry name='1:1024' value='MX_HANDLE_TIM4.Init.Prescaler = 1024;\n' />
-                </prescale>
-                <rollover name='Rollover Value' >
-                    <entry name='65536' min='1' max='65536' value='MX_HANDLE_TIM4.Instance=TIM4;\nMX_HANDLE_TIM4.Init.Period=%d-1;\n' />
-                </rollover>
-            </options>
-        </interrupt>
         <interrupt ident='TMR7' reg='TMR7' type='timer16' name='Timer 7'
             handler='#ifndef MX_ISR_T7\n#define MX_ISR_T7\nvoid TIM7_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM7));\n}\n\nvoid MX_ISR_TIM7()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
             enable='MX_HANDLE_TIM7.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM7.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM7.Init.RepetitionCounter=0;\n__HAL_RCC_TIM7_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM7_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM7_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE_TIM7));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM7));\n'

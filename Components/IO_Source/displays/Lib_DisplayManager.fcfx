@@ -1951,7 +1951,7 @@
 						<param name='B' type='u8' description='Blue channel 0-255' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Redraw' type='b1' description='0 = Do not redraw, 1 = Redraw the item straight away in the new colours' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='MQTT_Str' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
-							<array size='100' />
+							<array size='30' />
 						</local>
 						<command class_type='decision' title='Decision' exp='.ID &gt; 0' swap='0' >
 							<flowline >
@@ -2058,7 +2058,7 @@
 										<command class_type='call' title='String Label' component='JSONEncoder1' macro='GenerateJSON' >
 											<return exp='.MQTT_Str' />
 										</command>
-										<command class_type='native' title='Code' ccode='      MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, FCLsz_MQTT_STR);' language='C' />
+										<command class_type='native' title='Code' ccode='      MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, 60);' language='C' />
 									</flowline>
 									<flowline />
 								</command>
@@ -2829,7 +2829,7 @@
 						<param name='Width' type='u16' description='New width in pixels' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Height' type='u16' description='New height in pixels' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='MQTT_Str' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
-							<array size='100' />
+							<array size='30' />
 						</local>
 						<command class_type='decision' title='Decision' exp='.ID &gt; 0' swap='0' >
 							<flowline >
@@ -2892,7 +2892,7 @@
 										<command class_type='call' title='String Label' component='JSONEncoder1' macro='GenerateJSON' >
 											<return exp='.MQTT_Str' />
 										</command>
-										<command class_type='native' title='Code' ccode='      MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, FCLsz_MQTT_STR);' language='C' />
+										<command class_type='native' title='Code' ccode='      MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, 60);' language='C' />
 									</flowline>
 									<flowline />
 								</command>
@@ -4082,7 +4082,6 @@
 						<local name='Seam' type='s16' description='Degrees past the new thumb so the high colour overlaps the low as on a full draw' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='Step' type='u8' description='Arc circle spacing, 0 = automatic' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='Ang' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<local name='Firmware' type='u8' description='1 when the E-Blocks 3 display firmware drew the widget' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><local name='Flags' type='u8' description='E-Blocks 3: bit 0 = gauge, bit 1 = first draw' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' /><local name='Cols' type='u8' description='E-Blocks 3: widget colours RGB x 4' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' ><array size='12' /></local>
 						<command class_type='calculation' title='Calculation' >
 							<exp exp='.WI = .ID - MaxObjects' />
 						</command>
@@ -4146,13 +4145,6 @@
 									<exp exp='.Dn = 0' />
 									<exp exp='.Step = 0' />
 								</command>
-								<command class_type='comment' title='' comment='E-Blocks 3 cap touch display: one command, the display firmware draws the widget.
-Only defined when compiling with the E-Blocks 3 display, otherwise the widget is drawn below.' textarea='12,0,12,0' /><command class_type='calculation' title='Calculation' ><exp exp='.Firmware = 0' /><exp exp='.Flags = .Gauge &amp; 1' /><exp exp='.OldDeg = 0' /><exp exp='.Cols[0] = WidgetColour[.WI][0][0]' /><exp exp='.Cols[1] = WidgetColour[.WI][0][1]' /><exp exp='.Cols[2] = WidgetColour[.WI][0][2]' /><exp exp='.Cols[3] = WidgetColour[.WI][1][0]' /><exp exp='.Cols[4] = WidgetColour[.WI][1][1]' /><exp exp='.Cols[5] = WidgetColour[.WI][1][2]' /><exp exp='.Cols[6] = WidgetColour[.WI][2][0]' /><exp exp='.Cols[7] = WidgetColour[.WI][2][1]' /><exp exp='.Cols[8] = WidgetColour[.WI][2][2]' /><exp exp='.Cols[9] = WidgetColour[.WI][3][0]' /><exp exp='.Cols[10] = WidgetColour[.WI][3][1]' /><exp exp='.Cols[11] = WidgetColour[.WI][3][2]' /></command><command class_type='decision' title='First draw?' exp='OldValue[.WI] &gt; 1.0' swap='0' ><flowline ><command class_type='calculation' title='Calculation' ><exp exp='.Flags = .Flags | 2' /></command></flowline><flowline ><command class_type='calculation' title='Calculation' ><exp exp='.OldDeg = 135 + fmul(270, OldValue[.WI])' /></command></flowline></command><command class_type='native' title='Display firmware gauge' ccode='#ifdef MX_CAPTOUCH_DrawGauge
-MX_CAPTOUCH_DrawGauge(FCL_CX, FCL_CY, FCL_ROUT, FCL_FLAGS, FCL_LW, FCL_THUMB, FCL_DEG, FCL_OLDDEG, FCL_COLS, 12);
-FCL_FIRMWARE = 1;
-#endif' cmdcolor='3389439' cmdcolor_sec='3389439' language='C' />
-								<command class_type='decision' title='Not drawn by the display firmware? Draw it here' exp='.Firmware = 0' swap='0' >
-									<flowline >
 								<command class_type='call' title='User Macro' macro='Prv_SetColour' >
 									<argument exp='.ID' />
 									<argument exp='1' />
@@ -4355,9 +4347,6 @@ FCL_FIRMWARE = 1;
 										</command>
 									</flowline>
 								</command>
-									</flowline>
-									<flowline />
-								</command>
 								<command class_type='calculation' title='Calculation' >
 									<exp exp='OldValue[.WI] = Value[.WI]' />
 								</command>
@@ -4492,8 +4481,8 @@ FCL_FIRMWARE = 1;
 							<array size='20' />
 						</param>
 						<param name='Font' type='u8' description='GLCD Font Index to use' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='HAlignment' type='u8' description='0=Left, 1=Center, 2=Right' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='VAlignment' type='u8' description='0=Top, 1=Middle, 2=Bottom' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='HAlignment' type='u8' description='0=Left, 1=Center, 2=Right. Add (Padding &lt;&lt; 2) to move the text a further 0-63 pixels from the left/right edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='VAlignment' type='u8' description='0=Top, 1=Middle, 2=Bottom. Add (Padding &lt;&lt; 2) to move the text a further 0-63 pixels from the top/bottom edge' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Transparent' type='b1' description='0=Background Colour Drawn, 1=Don&apos;t Draw Background Colour' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='ValidID' type='b1' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
 						<local name='PixelHeight' type='u8' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
@@ -4503,9 +4492,18 @@ FCL_FIRMWARE = 1;
 						<local name='X' type='s16' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
 						<local name='TextPixelWidth' type='u16' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='IsWidget' type='b1' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<local name='HPad' type='u8' description='Extra horizontal padding (bits 2-7 of HAlignment)' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='VPad' type='u8' description='Extra vertical padding (bits 2-7 of VAlignment)' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<local name='AlignData' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='MQTT_Str' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
-							<array size='100' />
+							<array size='60' />
 						</local>
+						<command class_type='calculation' title='Split optional padding (bits 2-7) from the alignment values' >
+							<exp exp='.HPad = .HAlignment &gt;&gt; 2' />
+							<exp exp='.HAlignment = .HAlignment &amp; 0x03' />
+							<exp exp='.VPad = .VAlignment &gt;&gt; 2' />
+							<exp exp='.VAlignment = .VAlignment &amp; 0x03' />
+						</command>
 						<command class_type='decision' title='Check ID is valid' exp='(.ID &gt; 0) &amp;&amp; (.ID &lt;= NumObjects)' swap='0' >
 							<flowline >
 								<command class_type='calculation' title='Calculation' >
@@ -4615,7 +4613,7 @@ FCL_FIRMWARE = 1;
 													<case exp='2' >
 														<flowline >
 															<command class_type='calculation' title='Calculation' >
-																<exp exp='.X = W[.ID] - (.TextPixelWidth + TextAlignOffset)' />
+																<exp exp='.X = W[.ID] - (.TextPixelWidth + TextAlignOffset + .HPad)' />
 															</command>
 														</flowline>
 													</case>
@@ -4623,7 +4621,7 @@ FCL_FIRMWARE = 1;
 											</flowline>
 											<flowline >
 												<command class_type='calculation' title='Calculation' >
-													<exp exp='.X = TextAlignOffset' />
+													<exp exp='.X = TextAlignOffset + .HPad' />
 												</command>
 											</flowline>
 										</command>
@@ -4636,7 +4634,7 @@ FCL_FIRMWARE = 1;
 											<case >
 												<flowline >
 													<command class_type='calculation' title='Calculation' >
-														<exp exp='.Y = TextAlignOffset' />
+														<exp exp='.Y = TextAlignOffset + .VPad' />
 													</command>
 												</flowline>
 											</case>
@@ -4650,7 +4648,7 @@ FCL_FIRMWARE = 1;
 											<case exp='2' >
 												<flowline >
 													<command class_type='calculation' title='Calculation' >
-														<exp exp='.Y = H[.ID] - (.PixelHeight + TextAlignOffset)' />
+														<exp exp='.Y = H[.ID] - (.PixelHeight + TextAlignOffset + .VPad)' />
 													</command>
 												</flowline>
 											</case>
@@ -4727,7 +4725,7 @@ FCL_FIRMWARE = 1;
 													<case exp='2' >
 														<flowline >
 															<command class_type='calculation' title='Calculation' >
-																<exp exp='.X = W[.ID] - (.TextPixelWidth + TextAlignOffset)' />
+																<exp exp='.X = W[.ID] - (.TextPixelWidth + TextAlignOffset + .HPad)' />
 															</command>
 														</flowline>
 													</case>
@@ -4735,7 +4733,7 @@ FCL_FIRMWARE = 1;
 											</flowline>
 											<flowline >
 												<command class_type='calculation' title='Calculation' >
-													<exp exp='.X = TextAlignOffset' />
+													<exp exp='.X = TextAlignOffset + .HPad' />
 												</command>
 											</flowline>
 										</command>
@@ -4748,7 +4746,7 @@ FCL_FIRMWARE = 1;
 											<case >
 												<flowline >
 													<command class_type='calculation' title='Calculation' >
-														<exp exp='.Y = TextAlignOffset' />
+														<exp exp='.Y = TextAlignOffset + .VPad' />
 													</command>
 												</flowline>
 											</case>
@@ -4762,7 +4760,7 @@ FCL_FIRMWARE = 1;
 											<case exp='2' >
 												<flowline >
 													<command class_type='calculation' title='Calculation' >
-														<exp exp='.Y = H[.ID] - (.PixelHeight + TextAlignOffset)' />
+														<exp exp='.Y = H[.ID] - (.PixelHeight + TextAlignOffset + .VPad)' />
 													</command>
 												</flowline>
 											</case>
@@ -4809,14 +4807,20 @@ FCL_FIRMWARE = 1;
 													<argument exp='2' />
 													<argument exp='.Text' />
 												</command>
+												<command class_type='calculation' title='Align = Transparent | H&lt;&lt;1 | V&lt;&lt;3 | Font&lt;&lt;5 | HPad&lt;&lt;9 | VPad&lt;&lt;15' >
+													<exp exp='.AlignData = .VPad' />
+													<exp exp='.AlignData = (.AlignData &lt;&lt; 6) | .HPad' />
+													<exp exp='.AlignData = (.AlignData &lt;&lt; 4) | (.Font &amp; 0x0F)' />
+													<exp exp='.AlignData = (.AlignData &lt;&lt; 5) | (.VAlignment &lt;&lt; 3) | (.HAlignment &lt;&lt; 1) | .Transparent' />
+												</command>
 												<command class_type='call' title='Various settings' component='JSONEncoder1' macro='AssignDataAsNumber' >
 													<argument exp='3' />
-													<argument exp='.Transparent | (.HAlignment &lt;&lt; 1) | (.VAlignment&lt;&lt;3) | (.Font&lt;&lt;5)' />
+													<argument exp='.AlignData' />
 												</command>
 												<command class_type='call' title='String Label' component='JSONEncoder1' macro='GenerateJSON' >
 													<return exp='.MQTT_Str' />
 												</command>
-												<command class_type='native' title='Code' ccode='        MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, FCLsz_MQTT_STR);' language='C' />
+												<command class_type='native' title='Code' ccode='        MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, 60);' language='C' />
 											</flowline>
 											<flowline />
 										</command>
@@ -5102,22 +5106,6 @@ FCL_FIRMWARE = 1;
 										<command class_type='sim' title='Get the panel background colour' macro='Panel.GetDisplayCreatorBackCol' >
 											<return exp='.BgColour' />
 											<argument exp='.PanelID' />
-										</command>
-										<command class_type='comment' title='' comment='Web mirror: M record = MaxObjects and MaxWidgets as 5 ASCII digits each, so the web page numbers
-widgets the same way. Digits never match a record header, so older parsers skip it byte by byte.' textarea='12,0,12,0' />
-										<command class_type='calculation' title='Max objects and widgets for the web mirror' >
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;M&apos;)' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxObjects / 10000) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxObjects / 1000) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxObjects / 100) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxObjects / 10) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxObjects / 1) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxWidgets / 10000) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxWidgets / 1000) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxWidgets / 100) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxWidgets / 10) MOD 10))' />
-											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;0&apos; + ((MaxWidgets / 1) MOD 10))' />
-											<exp exp='.idx = .idx + 11' />
 										</command>
 										<command class_type='calculation' title='Calculation' >
 											<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;C&apos;)' />
@@ -5584,11 +5572,19 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 																			<argument exp='.Handle' />
 																			<argument exp='&quot;VAlignment&quot;' />
 																		</command>
+																		<command class_type='calculation' title='Default padding' >
+																			<exp exp='.PosInt[2] = 0' />
+																		</command>
+																		<command class_type='sim' title='Get Padding' macro='Component.Property.GetValue' >
+																			<return exp='.PosInt[2]' />
+																			<argument exp='.Handle' />
+																			<argument exp='&quot;Padding&quot;' />
+																		</command>
 																		<command class_type='calculation' title='Calculation' >
 																			<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,&apos;S&apos;)' />
 																			<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,.SubType)' />
-																			<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,.PosInt[0])' />
-																			<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,.PosInt[1])' />
+																			<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,.PosInt[0] | ((.PosInt[2] &amp; 0x3F) &lt;&lt; 2))' />
+																			<exp exp='Prv_EncodeDCLayoutString(.EncodedLayoutText,.PosInt[1] | ((.PosInt[2] &amp; 0x3F) &lt;&lt; 2))' />
 																		</command>
 																		<command class_type='loop' title='Loop' type='2' forvar='.StrIdx' exp='Length$(.TempStr)' for1='' for3='' >
 																			<flowline >
@@ -5733,7 +5729,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 						<param name='Value' type='f32' description='Range: 0 to 1 - values outside the range are clamped' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<param name='RedrawSlider' type='b1' description='0 = Do not redraw, 1 = Redraw now' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='MQTT_Str' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
-							<array size='100' />
+							<array size='30' />
 						</local>
 						<command class_type='decision' title='Decision' exp='.WidgetID &gt; 0' swap='0' >
 							<flowline >
@@ -5799,7 +5795,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 																<command class_type='call' title='String Label' component='JSONEncoder1' macro='GenerateJSON' >
 																	<return exp='.MQTT_Str' />
 																</command>
-																<command class_type='native' title='Code' ccode='            MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, FCLsz_MQTT_STR);' language='C' />
+																<command class_type='native' title='Code' ccode='            MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, 60);' language='C' />
 															</flowline>
 															<flowline />
 														</command>
@@ -6195,7 +6191,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 						<param name='Y' type='s16' description='Y pixel coordinate, or Y offset when Relative = 1' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Relative' type='b1' description='0=Absolute Positioning, 1=Relative Positioning' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='MQTT_Str' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
-							<array size='100' />
+							<array size='30' />
 						</local>
 						<command class_type='decision' title='Decision' exp='.ID &gt; 0' swap='0' >
 							<flowline >
@@ -6286,7 +6282,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 										<command class_type='call' title='String Label' component='JSONEncoder1' macro='GenerateJSON' >
 											<return exp='.MQTT_Str' />
 										</command>
-										<command class_type='native' title='Code' ccode='      MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, FCLsz_MQTT_STR);' language='C' />
+										<command class_type='native' title='Code' ccode='      MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, 60);' language='C' />
 									</flowline>
 									<flowline />
 								</command>
@@ -6592,7 +6588,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 						<param name='Transparancy' type='b1' description='0=Disabled, 1=Enabled' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Redraw' type='b1' description='0 = Do not redraw, 1 = Redraw now' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='MQTT_Str' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
-							<array size='100' />
+							<array size='30' />
 						</local>
 						<command class_type='calculation' title='Calculation' >
 							<exp exp='BitmapFilename = .Filename' />
@@ -6675,7 +6671,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 								<command class_type='call' title='String Label' component='JSONEncoder1' macro='GenerateJSON' >
 									<return exp='.MQTT_Str' />
 								</command>
-								<command class_type='native' title='Code' ccode='    MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, FCLsz_MQTT_STR);' language='C' />
+								<command class_type='native' title='Code' ccode='    MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, 60);' language='C' />
 							</flowline>
 							<flowline />
 						</command>
@@ -7260,7 +7256,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 							<array size='3' />
 						</local>
 						<local name='MQTT_Str' type='T8' description='' isconst='0' isHidden='0' isinit='1' usrinit='&quot;&quot;' setinit='&quot;&quot;' >
-							<array size='100' />
+							<array size='30' />
 						</local>
 						<command class_type='calculation' title='Calculation' >
 							<exp exp='NumWidgets = 0' />
@@ -7304,7 +7300,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 								<command class_type='call' title='String Label' component='JSONEncoder1' macro='GenerateJSON' >
 									<return exp='.MQTT_Str' />
 								</command>
-								<command class_type='native' title='Code' ccode='    MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, FCLsz_MQTT_STR);' language='C' />
+								<command class_type='native' title='Code' ccode='    MX_CAPTOUCH_SendBinaryAction(FCL_MQTT_STR, 60);' language='C' />
 							</flowline>
 							<flowline />
 						</command>
@@ -7405,7 +7401,7 @@ widgets the same way. Digits never match a record header, so older parsers skip 
 				<resources />
 				<properties />
 				<values >
-					<value target='DataBytes' data='100' />
+					<value target='DataBytes' data='60' />
 					<value target='AppendNewline' data='0' />
 				</values>
 				<events />

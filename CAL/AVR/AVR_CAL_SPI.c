@@ -44,8 +44,18 @@
  * 210613 | BR | Bug fix defines mod for HW SPI Prescaler - also related mods to init
  * 030713 | LM | Standard API calls
  * 220118 | LM | Add transaction functions
+ * 041226 | -- | Map SPCR/SPSR/SPDR to SPI0 when only numbered registers exist (ATmega328PB/324PB)
  *
  */
+
+//ATmega328PB/324PB and other parts with two SPI units only name the registers with an instance number,
+//so map the unnumbered names used below onto SPI0.
+#if !defined(SPCR) && defined(SPCR0)
+	#define SPCR	SPCR0
+	#define SPSR	SPSR0
+	#define SPDR	SPDR0
+#endif
+
 
 
 //When using hardware SPI channels override port and pin conns with FCD conn definitions

@@ -181,8 +181,8 @@
         
         <out name='TIM2_CH1' af0='2' port0='0' pin0='5' />
         <out name='TIM2_CH2' af0='2' port0='0' pin0='1' af1='2' port1='1' pin1='3'  />
-        <out name='TIM2_CH3' af0='2' port0='0' pin0='2' af1='2' port1='1' pin1='10'  />
-        <out name='TIM2_CH4' af0='2' port0='0' pin0='3' af1='2' port1='1' pin1='11'  />
+        <out name='TIM2_CH3' af0='2' port0='0' pin0='2'  />
+        <out name='TIM2_CH4' af0='2' port0='0' pin0='3'  />
         <out name='TIM3_CH1' af0='1' port0='0' pin0='6' af1='1' port1='1' pin1='4'  />
         <out name='TIM3_CH2' af0='1' port0='0' pin0='7' af1='1' port1='1' pin1='5'  />
         <out name='TIM3_CH3' af0='1' port0='1' pin0='0'  />
@@ -209,7 +209,7 @@
     </dac>
     
     <uart remappable='2' name='USART1' >
-        <tx af0='1' port0='0' pin0='9'  af1='0' port1='1' pin1='6' />
+        <tx af0='1' port0='0' pin0='9' af1='0' port1='1' pin1='6' />
         <rx af0='1' port0='0' pin0='10' af1='0' port1='1' pin1='7' />
     </uart>
     
@@ -224,22 +224,11 @@
         <mosi af0='0' port0='0' pin0='7' af1='0' port1='1' pin1='5'  />
     </spi>
     
-    <spi remappable='3' name='SPI2' >
-        <clk  af0='0' port0='1' pin0='13' />
-        <miso af0='0' port0='1' pin0='14' />
-        <mosi af0='0' port0='1' pin0='15' />
-    </spi>
-
     <i2c remappable='2' master='1' >
-        <scl af0='1' port0='1' pin0='6' af1='1' port1='1' pin1='8' />
-        <sda af0='1' port0='1' pin0='7' af1='1' port1='1' pin1='9' />
+        <scl af0='1' port0='1' pin0='6' />
+        <sda af0='1' port0='1' pin0='7' />
     </i2c>
 
-    <i2c remappable='2' master='1' >
-        <scl af0='1' port0='1' pin0='10'  />
-        <sda af0='1' port0='1' pin0='11'  />
-    </i2c>
-    
     <interrupts >
         <interrupt ident='TMR2' reg='TMR2' type='timer16' name='Timer 2' 
             handler='#ifndef MX_ISR_T2\n#define MX_ISR_T2\nvoid TIM2_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM2));\n}\n\nvoid MX_ISR_TIM2()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
@@ -403,7 +392,6 @@
             <options >
                 <pps name='Port' >
                     <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_2,' port='0' pin='2' />
-                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_2,' port='1' pin='2' />
                 </pps>
                 <edge name='Interrupt Edge Select' >
                     <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
@@ -439,7 +427,6 @@
             <options >
                 <pps name='Port' >
                     <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_12,' port='0' pin='12' />
-                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_12,' port='1' pin='12' />
                 </pps>
                 <edge name='Interrupt Edge Select' >
                     <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />

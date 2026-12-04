@@ -43,8 +43,21 @@
  * 020415 | LM | Added support for Slave
  * 260416 | LM | Added use of TWI Prescaler for bit rate
  * 220118 | LM | Addition of transaction functions
+ * 041226 | -- | Map TWBR/TWCR/TWSR/TWDR/TWAR/TWAMR to TWI0 when only numbered registers exist (ATmega328PB/324PB)
  *
  */
+
+//ATmega328PB/324PB and other parts with two TWI units only name the registers with an instance number,
+//so map the unnumbered names used below onto TWI0.
+#if !defined(TWBR) && defined(TWBR0)
+	#define TWBR	TWBR0
+	#define TWCR	TWCR0
+	#define TWSR	TWSR0
+	#define TWDR	TWDR0
+	#define TWAR	TWAR0
+	#define TWAMR	TWAMR0
+#endif
+
 
 
 

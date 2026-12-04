@@ -44,7 +44,116 @@
  * 210114 | BR | Added some code to automatically switch the tris of the TX UART pin for XMEGA devices
  * 300914 | BR | Tried to make the baud calculation a bit more reliable for higher speed bauds at odd crystal frequencies
  * 121114 | LM | Added use of delay for receive timeout, as register loop was being compiled out
+ * 041226 | -- | Numbered USART bit names for headers that only define un-numbered ones (ATmega324PB)
  */
+
+//Some device headers (e.g. ATmega324PB) only name the USART bits without an instance number,
+//so supply the numbered names used below. The bit positions are the same for every USART.
+#if defined(UCSR0A) && defined(RXEN) && !defined(RXEN0)
+	#define MPCM0	MPCM
+	#define U2X0	U2X
+	#define UPE0	UPE
+	#define DOR0	DOR
+	#define FE0	FE
+	#define UDRE0	UDRE
+	#define TXC0	TXC
+	#define RXC0	RXC
+	#define TXB80	TXB8
+	#define RXB80	RXB8
+	#define UCSZ02	UCSZ2
+	#define TXEN0	TXEN
+	#define RXEN0	RXEN
+	#define UDRIE0	UDRIE
+	#define TXCIE0	TXCIE
+	#define RXCIE0	RXCIE
+	#define UCPOL0	UCPOL
+	#define UCSZ00	UCSZ0
+	#define UCSZ01	UCSZ1
+	#define USBS0	USBS
+	#define UPM00	UPM0
+	#define UPM01	UPM1
+	#define UMSEL00	UMSEL0
+	#define UMSEL01	UMSEL1
+#endif
+#if defined(UCSR1A) && defined(RXEN) && !defined(RXEN1)
+	#define MPCM1	MPCM
+	#define U2X1	U2X
+	#define UPE1	UPE
+	#define DOR1	DOR
+	#define FE1	FE
+	#define UDRE1	UDRE
+	#define TXC1	TXC
+	#define RXC1	RXC
+	#define TXB81	TXB8
+	#define RXB81	RXB8
+	#define UCSZ12	UCSZ2
+	#define TXEN1	TXEN
+	#define RXEN1	RXEN
+	#define UDRIE1	UDRIE
+	#define TXCIE1	TXCIE
+	#define RXCIE1	RXCIE
+	#define UCPOL1	UCPOL
+	#define UCSZ10	UCSZ0
+	#define UCSZ11	UCSZ1
+	#define USBS1	USBS
+	#define UPM10	UPM0
+	#define UPM11	UPM1
+	#define UMSEL10	UMSEL0
+	#define UMSEL11	UMSEL1
+#endif
+#if defined(UCSR2A) && defined(RXEN) && !defined(RXEN2)
+	#define MPCM2	MPCM
+	#define U2X2	U2X
+	#define UPE2	UPE
+	#define DOR2	DOR
+	#define FE2	FE
+	#define UDRE2	UDRE
+	#define TXC2	TXC
+	#define RXC2	RXC
+	#define TXB82	TXB8
+	#define RXB82	RXB8
+	#define UCSZ22	UCSZ2
+	#define TXEN2	TXEN
+	#define RXEN2	RXEN
+	#define UDRIE2	UDRIE
+	#define TXCIE2	TXCIE
+	#define RXCIE2	RXCIE
+	#define UCPOL2	UCPOL
+	#define UCSZ20	UCSZ0
+	#define UCSZ21	UCSZ1
+	#define USBS2	USBS
+	#define UPM20	UPM0
+	#define UPM21	UPM1
+	#define UMSEL20	UMSEL0
+	#define UMSEL21	UMSEL1
+#endif
+#if defined(UCSR3A) && defined(RXEN) && !defined(RXEN3)
+	#define MPCM3	MPCM
+	#define U2X3	U2X
+	#define UPE3	UPE
+	#define DOR3	DOR
+	#define FE3	FE
+	#define UDRE3	UDRE
+	#define TXC3	TXC
+	#define RXC3	RXC
+	#define TXB83	TXB8
+	#define RXB83	RXB8
+	#define UCSZ32	UCSZ2
+	#define TXEN3	TXEN
+	#define RXEN3	RXEN
+	#define UDRIE3	UDRIE
+	#define TXCIE3	TXCIE
+	#define RXCIE3	RXCIE
+	#define UCPOL3	UCPOL
+	#define UCSZ30	UCSZ0
+	#define UCSZ31	UCSZ1
+	#define USBS3	USBS
+	#define UPM30	UPM0
+	#define UPM31	UPM1
+	#define UMSEL30	UMSEL0
+	#define UMSEL31	UMSEL1
+#endif
+
 
 
 #ifndef MX_UART_SW_DEFS

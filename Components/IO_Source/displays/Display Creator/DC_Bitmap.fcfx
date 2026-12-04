@@ -102,6 +102,7 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 					<property name='Vertical Alignment' target='VAlignment' typeid='16' hidden='0' locked='0' info='Vertical alignment of the text label inside the shape' filter='000Top
 001Middle
 002Bottom' />
+					<property name='Padding' target='Padding' typeid='21' hidden='1' locked='0' info='Number of extra pixels to move the text away from the edge of the shape when it is not centred (0 to 63).&#13;&#10;Applies to the left or right edge for Left / Right alignment and to the top or bottom edge for Top / Bottom alignment.' />
 					<property name='Text Theme' target='TextTheme' typeid='16' hidden='1' locked='0' info='The colour theme used to draw the text' />
 					<property name='Text Colour' target='TextColour' typeid='1' hidden='0' locked='0' info='The colour of the text' />
 				</property>
@@ -124,6 +125,7 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 				<value target='Font' data='000' />
 				<value target='HAlignment' data='001' />
 				<value target='VAlignment' data='001' />
+				<value target='Padding' data='0' />
 				<value target='TextTheme' data='000' />
 				<value target='TextColour' data='0' />
 			</values>
@@ -131,6 +133,7 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 				<event class='System' event='User' target='Ev_User' />
 				<event class='System' event='Timer' target='Ev_Timer' />
 				<event class='Compile' event='AddVar' target='Ev_AddVar' />
+				<event class='Components' event='Resize' target='Ev_Resize' />
 				<event class='Components' event='Property' target='Ev_Property' />
 				<event class='Components' event='Initialise' target='Ev_Initialise' />
 				<event class='Simulation' event='Start' target='Ev_Start' />
@@ -324,7 +327,7 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 							<exp exp='DisplayManagerDummy1::ModifyBitmap(ID,FilenameVar,Scaling,UseTransparancy,0)' />
 						</command>
 						<command class_type='calculation' title='SetTextLabel' >
-							<exp exp='DisplayManagerDummy1::SetTextLabel(ID,.Text,Font,HAlignment,VAlignment,1)' />
+							<exp exp='DisplayManagerDummy1::SetTextLabel(ID,.Text,Font,HAlignment | (Padding &lt;&lt; 2),VAlignment | (Padding &lt;&lt; 2),1)' />
 						</command>
 					</flowline>
 				</macro>
@@ -338,7 +341,7 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 							<exp exp='DisplayManagerDummy1::ModifyBitmap(ID,FilenameVar,Scaling,UseTransparancy,0)' />
 						</command>
 						<command class_type='calculation' title='SetTextLabel' >
-							<exp exp='DisplayManagerDummy1::SetTextLabel(ID,.Text,Font,HAlignment,VAlignment,1)' />
+							<exp exp='DisplayManagerDummy1::SetTextLabel(ID,.Text,Font,HAlignment | (Padding &lt;&lt; 2),VAlignment | (Padding &lt;&lt; 2),1)' />
 						</command>
 					</flowline>
 				</macro>
@@ -360,7 +363,7 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 							<exp exp='DisplayManagerDummy1::ModifyBitmap(ID,FilenameVar,Scaling,UseTransparancy,0)' />
 						</command>
 						<command class_type='calculation' title='SetTextLabel' >
-							<exp exp='DisplayManagerDummy1::SetTextLabel(ID,.Text,Font,HAlignment,VAlignment,1)' />
+							<exp exp='DisplayManagerDummy1::SetTextLabel(ID,.Text,Font,HAlignment | (Padding &lt;&lt; 2),VAlignment | (Padding &lt;&lt; 2),1)' />
 						</command>
 					</flowline>
 				</macro>
@@ -698,6 +701,34 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 							</flowline>
 							<flowline />
 						</command>
+						<command class_type='comment' title='' comment='Text padding - limit to 0 to 63 and only show when the text is not centred' textarea='12,0,12,0' />
+						<command class_type='decision' title='Limit padding to 63' exp='Padding &gt; 63' swap='0' >
+							<flowline >
+								<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+									<argument exp='this' />
+									<argument exp='&quot;Padding&quot;' />
+									<argument exp='63' />
+								</command>
+							</flowline>
+							<flowline >
+								<command class_type='decision' title='Limit padding to 0' exp='Padding &lt; 0' swap='0' >
+									<flowline >
+										<command class_type='sim' title='Built-in Function' macro='Component.Property.SetValue' >
+											<argument exp='this' />
+											<argument exp='&quot;Padding&quot;' />
+											<argument exp='0' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='sim' title='Show padding when the text is not centred' macro='Component.Property.SetVisible' >
+							<argument exp='this' />
+							<argument exp='&quot;Padding&quot;' />
+							<argument exp='(HAlignment != 1) || (VAlignment != 1)' />
+						</command>
+						<command class_type='call' title='Position the text label' macro='Prv_PositionText' />
 					</flowline>
 				</macro>
 				<macro >
@@ -843,6 +874,63 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 				<macro >
 					<flowline name='Main' description='' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Ev_Resize' description='Sent to the mouse target when the user has altered the position of a component child' statediag='0' >
+						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Component' type='h32' description='The component that has been altered' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='PrevPos' type='h32' description='The position of the object before the start of positioning' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<param name='Final' type='b1' description='True if this is the end of a drag operation' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='call' title='Position the text label' macro='Prv_PositionText' />
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_PositionText' description='Simulation only - positions the text label inside the component area, inset by the Padding property.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<local name='Pos' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
+							<array size='4' />
+						</local>
+						<local name='Pad' type='s32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<command class_type='sim' title='Get Padding' macro='Component.Property.GetValue' >
+							<return exp='.Pad' />
+							<argument exp='this' />
+							<argument exp='&quot;Padding&quot;' />
+						</command>
+						<command class_type='sim' title='Get component area' macro='Panel.Position.GetActual2dPosition' >
+							<return exp='.Pos' />
+							<argument exp='this' />
+						</command>
+						<command class_type='calculation' title='Inset by the padding on all sides' >
+							<exp exp='.Pos[0] = .Pos[0] + .Pad' />
+							<exp exp='.Pos[1] = .Pos[1] + .Pad' />
+							<exp exp='.Pos[2] = .Pos[2] - (.Pad * 2)' />
+							<exp exp='.Pos[3] = .Pos[3] - (.Pad * 2)' />
+						</command>
+						<command class_type='decision' title='Keep a minimum width' exp='.Pos[2] &lt; 1' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Pos[2] = 1' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='decision' title='Keep a minimum height' exp='.Pos[3] &lt; 1' swap='0' >
+							<flowline >
+								<command class_type='calculation' title='Calculation' >
+									<exp exp='.Pos[3] = 1' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='sim' title='Position text label' macro='Panel.Position.SetActual2dPosition' >
+							<argument exp='Text1' />
+							<argument exp='.Pos[0]' />
+							<argument exp='.Pos[1]' />
+							<argument exp='.Pos[2]' />
+							<argument exp='.Pos[3]' />
+							<argument exp='1' />
+						</command>
 					</flowline>
 				</macro>
 			</macros>
