@@ -43,6 +43,9 @@
  *        |    | in FCD\ARM\inc. Fixed F0/F3 build (no OTG only PCD init fields), F3
  *        |    | USB pin AF, missing CDC command endpoint PMA, F0/F3 48MHz USB clock,
  *        |    | stack/user buffers being transmitted asynchronously, missing ZLP.
+ * 071226 | BR | H7 support (USB2 OTG_FS on PA11/PA12, HSI48 + CRS clock, USB voltage detector)
+ *        |    | ep0_mps no longer uses DEP0CTL_MPS_64 (removed from current HALs - broke every family)
+ *        |    | Optional 1200bps touch reset into a bootloader (MX_USB_1200BPS_MAGIC, e.g. Arduino Giga)
  *
  * Notes:
  *
@@ -55,7 +58,7 @@
  *   - HAL_PCD_MODULE_ENABLED in the family stm32xxxx_hal_conf.h.
  *
  *  Supported USB peripherals:
- *   - USB_OTG_FS (F2/F4/F7) on PA11/PA12.
+ *   - USB_OTG_FS (F2/F4/F7, H7 USB2_OTG_FS) on PA11/PA12.
  *   - USB Full Speed device peripheral (F0/F1/F3/L0/L1/L4) on PA11/PA12.
  *
  *  USB clock (must be 48MHz):
@@ -65,6 +68,12 @@
  *   - F3: PLL output must be 72MHz (USB = PLL / 1.5) or 48MHz (USB = PLL),
  *     PLL should be sourced from HSE for USB accuracy.
  *   - F2/F4/F7: PLLQ output (set via the chip configuration) must be 48MHz.
+ *   - H7: USB is clocked from HSI48 trimmed by the CRS from USB SOF (crystal-less).
+ *
+ *  1200bps touch (only when the device file defines MX_USB_1200BPS_MAGIC):
+ *   - Opening the port at 1200 baud and dropping DTR (closing it) writes the magic
+ *     value to RTC backup register 0 and resets the chip ~200ms later, so a bootloader
+ *     that checks that register (Arduino Giga: 0xDF59) stays in DFU mode for programming.
  *
  */
 
@@ -98,7 +107,7 @@
 	#define MX_USB_CLOCK_ENABLE()		__HAL_RCC_USB_CLK_ENABLE()
 #endif
 
-#if defined(STM32F2) || defined(STM32F4) || defined(STM32F7)
+#if defined(STM32F2) || defined(STM32F4) || defined(STM32F7) || defined(STM32H7)
 	#define MX_USB_IRQn				OTG_FS_IRQn
 	#define MX_USB_IRQHandler		OTG_FS_IRQHandler
 #elif defined(STM32F0)
@@ -339,6 +348,30 @@ static void MX_USB_ClockConfig(void)
 		HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit);
 	#endif
 
+#elif defined(STM32H7)
+	RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+	RCC_CRSInitTypeDef RCC_CRSInitStruct = {0};
+
+	//Crystal-less USB - HSI48 trimmed by the clock recovery system from the USB2 (OTG_FS) SOF
+	__HAL_RCC_HSI48_ENABLE();
+	while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSI48RDY) == RESET);
+
+	PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_USB;
+	PeriphClkInit.UsbClockSelection = RCC_USBCLKSOURCE_HSI48;
+	HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit);
+
+	__HAL_RCC_CRS_CLK_ENABLE();
+	RCC_CRSInitStruct.Prescaler = RCC_CRS_SYNC_DIV1;
+	RCC_CRSInitStruct.Source = RCC_CRS_SYNC_SOURCE_USB2;
+	RCC_CRSInitStruct.Polarity = RCC_CRS_SYNC_POLARITY_RISING;
+	RCC_CRSInitStruct.ReloadValue = __HAL_RCC_CRS_RELOADVALUE_CALCULATE(48000000, 1000);
+	RCC_CRSInitStruct.ErrorLimitValue = RCC_CRS_ERRORLIMIT_DEFAULT;
+	RCC_CRSInitStruct.HSI48CalibrationValue = RCC_CRS_HSI48CALIBRATION_DEFAULT;
+	HAL_RCCEx_CRSConfig(&RCC_CRSInitStruct);
+
+	//The USB transceiver supply must be monitored before the PHY will run
+	HAL_PWREx_EnableUSBVoltageDetector();
+
 #elif defined(STM32F3)
 	RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
 
@@ -373,7 +406,9 @@ void HAL_PCD_MspInit(PCD_HandleTypeDef *hpcd)
 		GPIO_InitStruct.Mode      = GPIO_MODE_AF_PP;
 		GPIO_InitStruct.Pull      = GPIO_NOPULL;
 		GPIO_InitStruct.Speed     = GPIO_SPEED_FREQ_HIGH;
-		#if MX_USB_IS_OTG
+		#if defined(STM32H7)
+			GPIO_InitStruct.Alternate = GPIO_AF10_OTG2_FS;
+		#elif MX_USB_IS_OTG
 			GPIO_InitStruct.Alternate = GPIO_AF10_OTG_FS;
 		#else
 			GPIO_InitStruct.Alternate = GPIO_AF14_USB;		//F3
@@ -414,9 +449,44 @@ void HAL_PCD_DataInStageCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 	USBD_LL_DataInStage((USBD_HandleTypeDef *)hpcd->pData, epnum, hpcd->IN_ep[epnum].xfer_buff);
 }
 
+#ifdef MX_USB_1200BPS_MAGIC
+static volatile uint32_t MX_USB_LineBaud = 9600;
+static volatile uint16_t MX_USB_TouchCount = 0;		//ms until reset, 0 = idle
+
+//Count down on the 1ms USB start of frame so the host can finish closing the port
+static void MX_USB_Touch1200Arm(void)
+{
+	MX_USB_TouchCount = 200;
+	#if MX_USB_IS_OTG
+		MX_USB_INSTANCE->GINTMSK |= USB_OTG_GINTMSK_SOFM;
+	#else
+		MX_USB_INSTANCE->CNTR |= USB_CNTR_SOFM;
+	#endif
+}
+
+static void MX_USB_Touch1200Reset(void)
+{
+	HAL_PWR_EnableBkUpAccess();
+	#if defined(__HAL_RCC_RTCAPB_CLK_ENABLE)
+		__HAL_RCC_RTCAPB_CLK_ENABLE();
+	#endif
+	RTC->BKP0R = MX_USB_1200BPS_MAGIC;
+	NVIC_SystemReset();
+}
+#endif
+
 void HAL_PCD_SOFCallback(PCD_HandleTypeDef *hpcd)
 {
 	USBD_LL_SOF((USBD_HandleTypeDef *)hpcd->pData);
+
+	#ifdef MX_USB_1200BPS_MAGIC
+		if (MX_USB_TouchCount)
+		{
+			MX_USB_TouchCount = MX_USB_TouchCount - 1;
+			if (MX_USB_TouchCount == 0)
+				MX_USB_Touch1200Reset();
+		}
+	#endif
 }
 
 void HAL_PCD_ResetCallback(PCD_HandleTypeDef *hpcd)
@@ -464,7 +534,11 @@ USBD_StatusTypeDef USBD_LL_Init(USBD_HandleTypeDef *pdev)
 
 	MX_USB_HANDLE_HPCD.Instance = MX_USB_INSTANCE;
 	MX_USB_HANDLE_HPCD.Init.speed = PCD_SPEED_FULL;
-	MX_USB_HANDLE_HPCD.Init.ep0_mps = DEP0CTL_MPS_64;
+	#ifdef DEP0CTL_MPS_64
+		MX_USB_HANDLE_HPCD.Init.ep0_mps = DEP0CTL_MPS_64;
+	#else
+		MX_USB_HANDLE_HPCD.Init.ep0_mps = 64;			//Not used by current HALs (EP0 size comes from the USB core)
+	#endif
 	MX_USB_HANDLE_HPCD.Init.phy_itface = PCD_PHY_EMBEDDED;
 	MX_USB_HANDLE_HPCD.Init.Sof_enable = DISABLE;
 	MX_USB_HANDLE_HPCD.Init.low_power_enable = DISABLE;
@@ -641,7 +715,19 @@ static int8_t MX_CDC_Control_FS(uint8_t cmd, uint8_t *pbuf, uint16_t length)
 	{
 		for (i = 0; i < 7; i++)
 			line_coding[i] = pbuf[i];
+
+		#ifdef MX_USB_1200BPS_MAGIC
+			MX_USB_LineBaud = (uint32_t)pbuf[0] | ((uint32_t)pbuf[1] << 8) | ((uint32_t)pbuf[2] << 16) | ((uint32_t)pbuf[3] << 24);
+		#endif
 	}
+	#ifdef MX_USB_1200BPS_MAGIC
+	else if (cmd == CDC_SET_CONTROL_LINE_STATE)
+	{
+		//pbuf is the setup request - wValue bit 0 is DTR. Port closed at 1200 baud = reset to bootloader.
+		if ((MX_USB_LineBaud == 1200) && ((((USBD_SetupReqTypedef *)pbuf)->wValue & 0x0001) == 0))
+			MX_USB_Touch1200Arm();
+	}
+	#endif
 	else if (cmd == CDC_GET_LINE_CODING)
 	{
 		for (i = 0; i < 7; i++)

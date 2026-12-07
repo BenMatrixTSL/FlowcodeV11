@@ -41,6 +41,7 @@
  * 190612 | BR | Fixed a bug when using timer 1 PWM channels
  * 280612 | BR | Added some addition PWM channels 14-16
  * 030713 | LM | Standard API calls
+ * 071226 | -- | Route PWM through the TOCPM pin mux (ATtiny441/841)
  */
 
 
@@ -96,6 +97,18 @@ CALFUNCTION(void, FC_CAL_PWM_SetDuty10Bit_, (MX_UINT16 duty));
 #endif
 #ifndef MX_PWM_TMR5_CNT
 	#define MX_PWM_TMR5_CNT	0
+#endif
+
+#ifdef TOCPMCOE
+	//Pin mux channel of the PWM pin and the timer feeding it (TOCCnS: 0 = TC0, 1 = TC1, 2 = TC2)
+	#define MX_PWM_TOCC_X			((&MX_PWM_PORT_X == &PORTB) ? 7 : (MX_PWM_PIN_X - 1))
+	#if (MX_PWM_CHANNEL_X <= MX_PWM_TMR0_CNT)
+		#define MX_PWM_TOCC_TMR_X	0
+	#elif (MX_PWM_CHANNEL_X <= (MX_PWM_TMR0_CNT + MX_PWM_TMR1_CNT))
+		#define MX_PWM_TOCC_TMR_X	1
+	#else
+		#define MX_PWM_TOCC_TMR_X	2
+	#endif
 #endif
 
 //Work out which timer resource to use.
@@ -520,6 +533,19 @@ CALFUNCTION(void, FC_CAL_PWM_Enable_, (void))
 		#endif
 	#endif
 
+	#ifdef TOCPMCOE
+		//ATtiny441/841: route the compare output through the pin mux (TOCC0-6 = PA1-PA7, TOCC7 = PB2)
+		{
+			MX_UINT8 tocc = MX_PWM_TOCC_X;
+			MX_UINT8 sel = MX_PWM_TOCC_TMR_X;
+			if (tocc < 4)
+				TOCPMSA0 = (TOCPMSA0 & ~(3 << (tocc * 2))) | (sel << (tocc * 2));
+			else
+				TOCPMSA1 = (TOCPMSA1 & ~(3 << ((tocc - 4) * 2))) | (sel << ((tocc - 4) * 2));
+			TOCPMCOE |= (1 << tocc);
+		}
+	#endif
+
 	#ifndef MX_XMEGA
 		#ifdef MX_PWM_CHAN_X
 			MX_TCCR_X &= ~(1 << MX_PWM_COM0_X);
@@ -556,6 +582,9 @@ CALFUNCTION(void, FC_CAL_PWM_Enable_, (void))
 
 CALFUNCTION(void, FC_CAL_PWM_Disable_, (void))
 {
+	#ifdef TOCPMCOE
+		TOCPMCOE &= ~(1 << MX_PWM_TOCC_X);					//disconnect the pin mux channel
+	#endif
 	#ifndef MX_XMEGA
 		MX_TCCR_X &= ~(1 << MX_PWM_COM1_X);			//Disable PWM Channel
 	#else
@@ -893,4 +922,6 @@ CALFUNCTION(void, FC_CAL_PWM_SetDuty10Bit_, (MX_UINT16 duty))
 #undef MX_PRESCALE_X
 #undef MX_PERIOD_X
 #undef MX_PWM_16BIT_TIMER
+#undef MX_PWM_TOCC_X
+#undef MX_PWM_TOCC_TMR_X
 

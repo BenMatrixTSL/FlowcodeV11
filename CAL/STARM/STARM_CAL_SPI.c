@@ -36,6 +36,7 @@
  * -------+----+-----------------------------------------------------
  * 290316 | BR | Created
  * 220118 | LM | Add transaction functions
+ * 071226 | -- | STM32H7: keep SCK/MOSI driven between transfers (MasterKeepIOState)
  *
  */
 
@@ -183,6 +184,9 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Master_Init_, (void))
 		MX_SPI_HANDLE_X.Init.TIMode            = SPI_TIMODE_DISABLE;
 		MX_SPI_HANDLE_X.Init.Mode 			 = SPI_MODE_MASTER;
 
+	#ifdef SPI_MASTER_KEEP_IO_STATE_ENABLE
+		MX_SPI_HANDLE_X.Init.MasterKeepIOState = SPI_MASTER_KEEP_IO_STATE_ENABLE;	// H7 disables the SPI after each transfer
+	#endif
 		HAL_SPI_Init(&MX_SPI_HANDLE_X);
 
 		//Special case for BL0061 ARM EB2 Board - Remap Flowcode Pins to Actual Port Pins

@@ -35,6 +35,7 @@
  *  date  | by | description
  * -------+----+-----------------------------------------------------
  * 230316 | BR | Created
+ * 071226 | BR | HAL_UART_Receive buffer cast to uint8_t * (GCC 15 treats the mismatch as an error)
  */
 
 
@@ -521,7 +522,7 @@ CALFUNCTION(MX_SINT16, FC_CAL_UART_Receive_, (MX_UINT8 nTimeout))
 			/**************** End of direct access UART code in order to support framing error **********/
 			#else
 			retVal = 0;
-			switch (HAL_UART_Receive(&MX_UART_HANDLE_X, &retVal, 1, nTimeout))
+			switch (HAL_UART_Receive(&MX_UART_HANDLE_X, (uint8_t *)&retVal, 1, nTimeout))
 			{
 				case HAL_OK:
 					#if (MX_UART_ECHO_X == 1)

@@ -36,7 +36,7 @@
     </pins>
     <eeprom type='1' bytes='128' />
     <interrupts >
-        <interrupt ident="TMR0" regl='TCNT0' regh='' type='timer8' name='Timer 0' handler='#ifndef MX_TIMER0OVF_HANDLER\n#define MX_TIMER0OVF_HANDLER\nISR(TIMER0_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER0 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='TIMSK |= (1 &lt;&lt; TOIE0);\n' disable='TIMSK &amp;= ~(1 &lt;&lt; TOIE0);\n' >
+        <interrupt ident="TMR0" regl='TCNT0' regh='' type='timer8' name='Timer 0' handler='#ifndef MX_TIMER0OVF_HANDLER\n#define MX_TIMER0OVF_HANDLER\nISR(TIMER0_OVF0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER0 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='TIMSK |= (1 &lt;&lt; TOIE0);\n' disable='TIMSK &amp;= ~(1 &lt;&lt; TOIE0);\n' >
             <timer overflow='256' extrange='0' />
             <options >
                 <prescale name='Prescaler Rate' >
@@ -53,8 +53,8 @@
         </interrupt>
         <interrupt ident='INT0' type='pin' name='INT0 Input' handler='#ifndef MX_INT0_HANDLER\n#define MX_INT0_HANDLER\nISR(INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;INT0 Input&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='GIMSK |= (1 &lt;&lt; INT0);\n' disable='GIMSK &amp;= ~(1 &lt;&lt; INT0);\n' >
             <ioc config='3' >
-                <rising port='3' mask='4' />
-                <falling port='3' mask='4' />
+                <rising port='1' mask='2' />
+                <falling port='1' mask='2' />
             </ioc>
             <options >
                 <edge name='Interrupt Edge Select' >

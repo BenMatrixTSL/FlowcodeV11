@@ -1,0 +1,1018 @@
+<!-- REVISION: 1.0 -->
+<!-- GUID: 46883BAC-0EA1-465B-A43C-A26D66BCA911 -->
+<!-- DATE: 07\12\2026 -->
+<!-- DIR: FCD\ARD\Arduino|Giga|R1|WiFi.fcdx -->
+<root>
+
+<build>
+<compiler exe="$(fcddir)ARM\batch\stm32comp.bat" params="&quot;$(target)&quot; &quot;$(outdir)&quot; &quot;$(chipalt)&quot; &quot;$(family)&quot; &quot;$(lscript)&quot; &quot;$(clock)&quot; &quot;$(romsize)&quot; &quot;$(ramsize)&quot; &quot;$(compilerstarm)&quot;" />
+<linker exe="$(appdir)tools\DoNothing\DoNothing.exe" params="" />
+<programmer exe="$(fcddir)ARM\batch\stm32_ard_dfu.bat" params="&quot;$(outdir)&quot; &quot;$(target)&quot; &quot;0x08040000&quot; &quot;0x0266&quot; &quot;0x0366&quot; &quot;Arduino Giga R1 WiFi&quot; &quot;$(comport)&quot;" UsesComm="1" />
+</build>
+
+<!-- Arduino Giga R1 WiFi: STM32H747XIH6, built for the Cortex-M7 core (the M4 core is not used).
+     product='ARD' so it lists with the Arduino boards; compiler/cal='STARM' and MX_CAL_STARM below
+     select the ST ARM toolchain and CAL (CAL\internals.c then drops MX_CAL_ARD).
+     The Arduino bootloader stays in the first 256K of flash: the program is linked at 0x08040000
+     (stm32h7_boot256k.ld) and loaded over USB DFU. Double-tap RESET to enter the bootloader first.
+     Clock: 16MHz HSE crystal, PLL1 to 400MHz CPU / 200MHz AXI / 100MHz APB; power is LDO (board wiring).
+     Not supported yet: Wi-Fi/Bluetooth module, the M4 core, SDRAM, QSPI flash, USB, CAN (FDCAN),
+     camera/display connectors and the analogue-only pins A8-A11. -->
+<device file = 'Arduino Giga R1 WiFi'
+        name='32H747XI'
+        namealt='32H747xx'
+        product='ARD' compiler='STARM' cal='STARM'
+        family='H7'
+        bits='32' >
+
+    <comminfo>
+        <com pid="0266" vid="2341" devdesc="Arduino Giga R1 WiFi" />
+        <com pid="0366" vid="2341" devdesc="Arduino Giga R1 WiFi (bootloader)" />
+        <com pid="F010" vid="12BF" devdesc="Arduino Giga R1 WiFi (Flowcode USB Serial)" />
+    </comminfo>
+
+    <parameters>
+        <lscript value = 'stm32h7_boot256k.ld' />
+        <romsize value = '1280K' />
+        <ramsize value = '512K' />
+    </parameters>
+
+    <clock max_speed='16000000' master_divider='1' default='16000000' />
+
+    <memory >
+        <flash bytes='1310720' />
+        <ram bytes='524288' />
+    </memory>
+
+    <configuration address='0' mult='1' >
+        <format >
+            <dword address='RCC_OSC_TYPE' value='1' />
+            <dword address='RCC_PLL_SRC' value='2' />
+            <dword address='RCC_PLLM' value='4' />
+            <dword address='RCC_PLLN' value='200' />
+            <dword address='RCC_PLLP' value='2' />
+            <dword address='RCC_PLLQ' value='8' />
+            <dword address='RCC_PLLR' value='8' />
+            <dword address='RCC_SYSCLK_SRC' value='2' />
+            <dword address='RCC_SYS_PRE' value='1' />
+            <dword address='RCC_AHB_PRE' value='2' />
+            <dword address='RCC_APB1_PRE' value='2' />
+            <dword address='RCC_APB2_PRE' value='2' />
+            <dword address='FLASH_LTNC' value='2' />
+        </format>
+        <setting />
+        <settings >
+            <setting name='Oscillator (HSI, HSE crystal, external clock)' offset='0' mask='3' bits='2' hint='Oscillator (HSI, HSE crystal, external clock)' >
+                <option name='HSI 64MHz internal' value='0' />
+                <option name='HSE 16MHz crystal' value='1' />
+                <option name='External clock (HSE bypass)' value='3' />
+            </setting>
+            <setting name='PLL1 source' offset='32' mask='3' bits='2' hint='PLL1 source' >
+                <option name='PLL off' value='0' />
+                <option name='HSI' value='1' />
+                <option name='HSE' value='2' />
+            </setting>
+            <setting name='PLLM (PLL1 input divider, keep the result 1-16MHz)' offset='64' mask='0x3F' bits='6' hint='PLLM (PLL1 input divider, keep the result 1-16MHz)' >
+                <option name='/1' value='1' />
+                <option name='/2' value='2' />
+                <option name='/3' value='3' />
+                <option name='/4' value='4' />
+                <option name='/5' value='5' />
+                <option name='/6' value='6' />
+                <option name='/7' value='7' />
+                <option name='/8' value='8' />
+                <option name='/9' value='9' />
+                <option name='/10' value='10' />
+                <option name='/11' value='11' />
+                <option name='/12' value='12' />
+                <option name='/13' value='13' />
+                <option name='/14' value='14' />
+                <option name='/15' value='15' />
+                <option name='/16' value='16' />
+                <option name='/17' value='17' />
+                <option name='/18' value='18' />
+                <option name='/19' value='19' />
+                <option name='/20' value='20' />
+                <option name='/21' value='21' />
+                <option name='/22' value='22' />
+                <option name='/23' value='23' />
+                <option name='/24' value='24' />
+                <option name='/25' value='25' />
+                <option name='/26' value='26' />
+                <option name='/27' value='27' />
+                <option name='/28' value='28' />
+                <option name='/29' value='29' />
+                <option name='/30' value='30' />
+                <option name='/31' value='31' />
+                <option name='/32' value='32' />
+            </setting>
+            <setting name='PLLN (PLL1 multiplier, VCO 192-960MHz)' offset='96' mask='0x1FF' bits='9' hint='PLLN (PLL1 multiplier, VCO 192-960MHz)' >
+                <option name='x50' value='50' />
+                <option name='x60' value='60' />
+                <option name='x100' value='100' />
+                <option name='x120' value='120' />
+                <option name='x150' value='150' />
+                <option name='x160' value='160' />
+                <option name='x200' value='200' />
+                <option name='x240' value='240' />
+            </setting>
+            <setting name='PLLP (PLL1 divider for the system clock)' offset='128' mask='0x7F' bits='7' hint='PLLP (PLL1 divider for the system clock)' >
+                <option name='/1' value='1' />
+                <option name='/2' value='2' />
+                <option name='/4' value='4' />
+                <option name='/6' value='6' />
+                <option name='/8' value='8' />
+                <option name='/10' value='10' />
+                <option name='/16' value='16' />
+                <option name='/32' value='32' />
+            </setting>
+            <setting name='PLLQ (PLL1 divider for SPI1/2/3, aim for 100MHz)' offset='160' mask='0x7F' bits='7' hint='PLLQ (PLL1 divider for SPI1/2/3, aim for 100MHz)' >
+                <option name='/2' value='2' />
+                <option name='/4' value='4' />
+                <option name='/6' value='6' />
+                <option name='/8' value='8' />
+                <option name='/10' value='10' />
+                <option name='/16' value='16' />
+            </setting>
+            <setting name='PLLR (PLL1 divider, R output)' offset='192' mask='0x7F' bits='7' hint='PLLR (PLL1 divider, R output)' >
+                <option name='/2' value='2' />
+                <option name='/4' value='4' />
+                <option name='/6' value='6' />
+                <option name='/8' value='8' />
+                <option name='/10' value='10' />
+                <option name='/16' value='16' />
+            </setting>
+            <setting name='System clock' offset='224' mask='3' bits='2' hint='System clock' >
+                <option name='HSI' value='0' />
+                <option name='HSE' value='1' />
+                <option name='PLL1 P' value='2' />
+            </setting>
+            <setting name='D1CPRE (CPU clock divider, CPU max 480MHz)' offset='256' mask='0x3FF' bits='10' hint='D1CPRE (CPU clock divider, CPU max 480MHz)' >
+                <option name='/1' value='1' />
+                <option name='/2' value='2' />
+                <option name='/4' value='4' />
+                <option name='/8' value='8' />
+                <option name='/16' value='16' />
+            </setting>
+            <setting name='HPRE (AXI/AHB divider, AXI max 240MHz)' offset='288' mask='0x3FF' bits='10' hint='HPRE (AXI/AHB divider, AXI max 240MHz)' >
+                <option name='/1' value='1' />
+                <option name='/2' value='2' />
+                <option name='/4' value='4' />
+                <option name='/8' value='8' />
+                <option name='/16' value='16' />
+            </setting>
+            <setting name='APB1/APB3/APB4 divider (max 120MHz)' offset='320' mask='0x1F' bits='5' hint='APB1/APB3/APB4 divider (max 120MHz)' >
+                <option name='/1' value='1' />
+                <option name='/2' value='2' />
+                <option name='/4' value='4' />
+                <option name='/8' value='8' />
+                <option name='/16' value='16' />
+            </setting>
+            <setting name='APB2 divider (max 120MHz)' offset='352' mask='0x1F' bits='5' hint='APB2 divider (max 120MHz)' >
+                <option name='/1' value='1' />
+                <option name='/2' value='2' />
+                <option name='/4' value='4' />
+                <option name='/8' value='8' />
+                <option name='/16' value='16' />
+            </setting>
+            <setting name='Minimum flash wait states (raised automatically if too low)' offset='384' mask='7' bits='3' hint='Minimum flash wait states (raised automatically if too low)' >
+                <option name='0' value='0' />
+                <option name='1' value='1' />
+                <option name='2' value='2' />
+                <option name='3' value='3' />
+                <option name='4' value='4' />
+                <option name='5' value='5' />
+                <option name='6' value='6' />
+                <option name='7' value='7' />
+            </setting>
+        </settings>
+    </configuration>
+
+    <!-- Pin names: chip pin / Arduino label. * = used on the board, not on a header. -->
+    <pins sides='4' smd='1' >
+        <!-- Port A -->
+        <pin name='PA0/A7' caption='A7' port='0' bit='0' adc='16' />
+        <pin name='PA1/D66' caption='D66' port='0' bit='1' adc='17' />
+        <pin name='PA2/D3' caption='D3' port='0' bit='2' adc='14' />
+        <pin name='PA3/D2' caption='D2' port='0' bit='3' adc='15' />
+        <pin name='PA4/A12/DAC0' caption='A12' port='0' bit='4' adc='18' />
+        <pin name='PA5/A13/DAC1' caption='A13' port='0' bit='5' adc='19' />
+        <pin name='PA6/D56' caption='D56' port='0' bit='6' adc='3' />
+        <pin name='PA7/D5' caption='D5' port='0' bit='7' adc='7' />
+        <pin name='PA9/D1/TX0' caption='D1' port='0' bit='9' />
+        <pin name='PA15/USB_HOST_EN*' caption='USB_HOST_EN' port='0' bit='15' />
+        <!-- Port B -->
+        <pin name='PB0/A2' caption='A2' port='1' bit='0' adc='9' />
+        <pin name='PB1/A3' caption='A3' port='1' bit='1' adc='5' />
+        <pin name='PB2/D47' caption='D47' port='1' bit='2' />
+        <pin name='PB3/SCK' caption='SCK' port='1' bit='3' />
+        <pin name='PB4/D7' caption='D7' port='1' bit='4' />
+        <pin name='PB5/CAN_RX' caption='CAN_RX' port='1' bit='5' />
+        <pin name='PB6/SCL1' caption='SCL1' port='1' bit='6' />
+        <pin name='PB7/D0/RX0' caption='D0' port='1' bit='7' />
+        <pin name='PB8/D8' caption='D8' port='1' bit='8' />
+        <pin name='PB9/D9' caption='D9' port='1' bit='9' />
+        <pin name='PB11/D20/SDA' caption='D20' port='1' bit='11' />
+        <pin name='PB12/D74' caption='D74' port='1' bit='12' />
+        <pin name='PB13/CAN_TX' caption='CAN_TX' port='1' bit='13' />
+        <!-- Port C -->
+        <pin name='PC0/A6' caption='A6' port='2' bit='0' adc='10' />
+        <pin name='PC1/D73' caption='D73' port='2' bit='1' adc='11' />
+        <pin name='PC2/A5' caption='A5' port='2' bit='2' adc='12' />
+        <pin name='PC3/A4' caption='A4' port='2' bit='3' adc='13' />
+        <pin name='PC4/A0' caption='A0' port='2' bit='4' adc='4' />
+        <pin name='PC5/A1' caption='A1' port='2' bit='5' adc='8' />
+        <pin name='PC6/D68' caption='D68' port='2' bit='6' />
+        <pin name='PC7/D15/RX3' caption='D15' port='2' bit='7' />
+        <pin name='PC13/BOOT0_BUTTON' caption='BOOT0_BUTTON' port='2' bit='13' />
+        <!-- Port D -->
+        <pin name='PD3/D75' caption='D75' port='3' bit='3' />
+        <pin name='PD4/D67' caption='D67' port='3' bit='4' />
+        <pin name='PD5/D18/TX1' caption='D18' port='3' bit='5' />
+        <pin name='PD6/D19/RX1' caption='D19' port='3' bit='6' />
+        <pin name='PD7/MOSI' caption='MOSI' port='3' bit='7' />
+        <pin name='PD13/D6' caption='D6' port='3' bit='13' />
+        <!-- Port E -->
+        <pin name='PE3/LED_BLUE' caption='LED_BLUE' port='4' bit='3' />
+        <pin name='PE4/D49' caption='D49' port='4' bit='4' />
+        <pin name='PE5/D51' caption='D51' port='4' bit='5' />
+        <pin name='PE6/D40' caption='D40' port='4' bit='6' />
+        <!-- Port G -->
+        <pin name='PG7/D53' caption='D53' port='6' bit='7' />
+        <pin name='PG9/MISO' caption='MISO' port='6' bit='9' />
+        <pin name='PG10/D44' caption='D44' port='6' bit='10' />
+        <pin name='PG11/D62' caption='D62' port='6' bit='11' />
+        <pin name='PG12/D24' caption='D24' port='6' bit='12' />
+        <pin name='PG13/D23' caption='D23' port='6' bit='13' />
+        <pin name='PG14/D14/TX3' caption='D14' port='6' bit='14' />
+        <!-- Port H -->
+        <pin name='PH4/D21/SCL' caption='D21' port='7' bit='4' />
+        <pin name='PH6/D13' caption='D13' port='7' bit='6' />
+        <pin name='PH8/D55' caption='D55' port='7' bit='8' />
+        <pin name='PH9/D65' caption='D65' port='7' bit='9' />
+        <pin name='PH10/D64' caption='D64' port='7' bit='10' />
+        <pin name='PH11/D63' caption='D63' port='7' bit='11' />
+        <pin name='PH12/SDA1' caption='SDA1' port='7' bit='12' />
+        <pin name='PH13/D16/TX2' caption='D16' port='7' bit='13' />
+        <pin name='PH14/D61' caption='D61' port='7' bit='14' />
+        <pin name='PH15/D46' caption='D46' port='7' bit='15' />
+        <!-- Port I -->
+        <pin name='PI0/D69' caption='D69' port='8' bit='0' />
+        <pin name='PI1/D70' caption='D70' port='8' bit='1' />
+        <pin name='PI2/D71' caption='D71' port='8' bit='2' />
+        <pin name='PI3/D72' caption='D72' port='8' bit='3' />
+        <pin name='PI4/D60' caption='D60' port='8' bit='4' />
+        <pin name='PI5/D54' caption='D54' port='8' bit='5' />
+        <pin name='PI6/D59' caption='D59' port='8' bit='6' />
+        <pin name='PI7/D58' caption='D58' port='8' bit='7' />
+        <pin name='PI9/D17/RX2' caption='D17' port='8' bit='9' />
+        <pin name='PI10/D43' caption='D43' port='8' bit='10' />
+        <pin name='PI11/D50' caption='D50' port='8' bit='11' />
+        <pin name='PI12/LED_RED' caption='LED_RED' port='8' bit='12' />
+        <pin name='PI13/D45' caption='D45' port='8' bit='13' />
+        <pin name='PI14/D39' caption='D39' port='8' bit='14' />
+        <pin name='PI15/D42' caption='D42' port='8' bit='15' />
+        <!-- Port J -->
+        <pin name='PJ0/D25' caption='D25' port='9' bit='0' />
+        <pin name='PJ1/D27' caption='D27' port='9' bit='1' />
+        <pin name='PJ2/D29' caption='D29' port='9' bit='2' />
+        <pin name='PJ3/D31' caption='D31' port='9' bit='3' />
+        <pin name='PJ4/D33' caption='D33' port='9' bit='4' />
+        <pin name='PJ5/D35' caption='D35' port='9' bit='5' />
+        <pin name='PJ6/D37' caption='D37' port='9' bit='6' />
+        <pin name='PJ7/D38' caption='D38' port='9' bit='7' />
+        <pin name='PJ8/D4' caption='D4' port='9' bit='8' />
+        <pin name='PJ9/D57' caption='D57' port='9' bit='9' />
+        <pin name='PJ10/D11' caption='D11' port='9' bit='10' />
+        <pin name='PJ11/D12' caption='D12' port='9' bit='11' />
+        <pin name='PJ12/D22' caption='D22' port='9' bit='12' />
+        <pin name='PJ13/LED_GREEN' caption='LED_GREEN' port='9' bit='13' />
+        <pin name='PJ14/D26' caption='D26' port='9' bit='14' />
+        <pin name='PJ15/D28' caption='D28' port='9' bit='15' />
+        <!-- Port K -->
+        <pin name='PK0/D48' caption='D48' port='10' bit='0' />
+        <pin name='PK1/D10' caption='D10' port='10' bit='1' />
+        <pin name='PK2/D52' caption='D52' port='10' bit='2' />
+        <pin name='PK3/D30' caption='D30' port='10' bit='3' />
+        <pin name='PK4/D32' caption='D32' port='10' bit='4' />
+        <pin name='PK5/D34' caption='D34' port='10' bit='5' />
+        <pin name='PK6/D36' caption='D36' port='10' bit='6' />
+        <pin name='PK7/D41' caption='D41' port='10' bit='7' />
+        <!-- Analogue only _C pads (no GPIO) -->
+        <pin name='PC2_C/A8' caption='A8' adc='20' />
+        <pin name='PC3_C/A9' caption='A9' adc='21' />
+        <pin name='PA1_C/A10' caption='A10' adc='1' />
+        <pin name='PA0_C/A11' caption='A11' adc='0' />
+    </pins>
+
+    <pwm regset='1' remappable='2' >
+        <timer>
+        </timer>
+        <prescaler >
+        </prescaler>
+        <out name='TIM1_CH1' af0='1' port0='10' pin0='1' />
+        <out name='TIM1_CH2' af0='1' port0='9' pin0='11' />
+        <out name='TIM1_CH3' af0='1' port0='9' pin0='9' />
+        <out name='TIM2_CH1' af0='1' port0='0' pin0='0' af1='1' port1='0' pin1='5' />
+        <out name='TIM2_CH2' af0='1' port0='0' pin0='1' af1='1' port1='1' pin1='3' />
+        <out name='TIM2_CH3' af0='1' port0='0' pin0='2' />
+        <out name='TIM2_CH4' af0='1' port0='0' pin0='3' af1='1' port1='1' pin1='11' />
+        <out name='TIM3_CH1' af0='2' port0='1' pin0='4' af1='2' port1='0' pin1='6' af2='2' port2='2' pin2='6' />
+        <out name='TIM3_CH2' af0='2' port0='0' pin0='7' af1='2' port1='2' pin1='7' />
+        <out name='TIM3_CH3' af0='2' port0='1' pin0='0' />
+        <out name='TIM3_CH4' af0='2' port0='1' pin0='1' />
+        <out name='TIM4_CH1' af0='2' port0='1' pin0='6' />
+        <out name='TIM4_CH2' af0='2' port0='3' pin0='13' af1='2' port1='1' pin1='7' />
+        <out name='TIM4_CH3' af0='2' port0='1' pin0='8' />
+        <out name='TIM4_CH4' af0='2' port0='1' pin0='9' />
+        <out name='TIM5_CH1' af0='2' port0='7' pin0='10' />
+        <out name='TIM5_CH2' af0='2' port0='7' pin0='11' />
+        <out name='TIM5_CH3' af0='2' port0='7' pin0='12' />
+        <out name='TIM5_CH4' af0='2' port0='8' pin0='0' />
+        <out name='TIM8_CH1' af0='3' port0='9' pin0='8' af1='3' port1='8' pin1='5' af2='3' port2='2' pin2='6' />
+        <out name='TIM8_CH2' af0='3' port0='9' pin0='10' af1='3' port1='8' pin1='6' af2='3' port2='9' pin2='6' af3='3' port3='2' pin3='7' />
+        <out name='TIM8_CH3' af0='3' port0='8' pin0='7' af1='3' port1='10' pin1='0' />
+        <out name='TIM8_CH4' af0='3' port0='8' pin0='2' />
+        <out name='TIM12_CH1' af0='2' port0='7' pin0='6' />
+        <out name='TIM12_CH2' af0='2' port0='7' pin0='9' />
+        <out name='TIM15_CH1' af0='4' port0='4' pin0='5' />
+        <out name='TIM15_CH2' af0='4' port0='4' pin0='6' />
+        <out name='TIM16_CH1' af0='1' port0='1' pin0='8' />
+        <out name='TIM17_CH1' af0='1' port0='1' pin0='9' />
+    </pwm>
+
+    <!-- adc='n' is ADC1 input INPn (ADC CAL type 6), 20/21 are ADC3 INP0/INP1 (PC2_C/PC3_C) -->
+    <adc type='6' bits='12' >
+        <speed >
+            <option name='HSI/2 (32MHz)' value='2' />
+            <option name='HSI/4 (16MHz)' value='4' />
+            <option name='HSI/8 (8MHz)' value='8' />
+            <option name='HSI/16 (4MHz)' value='16' />
+        </speed>
+    </adc>
+
+    <!-- FDCAN1: Arduino CAN1 (TX PH13/D16, RX PB8/D8); also TX PB9/D9, RX PH14/D61 or PI9/D17 -->
+    <can remappable='3' name='FDCAN1' >
+        <tx af0='9' port0='7' pin0='13' af1='9' port1='1' pin1='9' />
+        <rx af0='9' port0='1' pin0='8' af1='9' port1='7' pin1='14' af2='9' port2='8' pin2='9' />
+    </can>
+    <!-- FDCAN2: Arduino CAN (CAN_TX PB13, CAN_RX PB5); also TX PB6/SCL1, RX PB12/D74 -->
+    <can remappable='3' name='FDCAN2' >
+        <tx af0='9' port0='1' pin0='13' af1='9' port1='1' pin1='6' />
+        <rx af0='9' port0='1' pin0='5' af1='9' port1='1' pin1='12' />
+    </can>
+
+    <dac type='1' bits='12' >
+        <vref>
+        </vref>
+        <out port='0' pin='4' />
+        <out port='0' pin='5' />
+    </dac>
+
+    <uart remappable='2' name='USART1' >
+        <tx af0='7' port0='0' pin0='9' />
+        <rx af0='7' port0='1' pin0='7' />
+    </uart>
+    <uart remappable='2' name='USART2' >
+        <tx af0='7' port0='3' pin0='5' />
+        <rx af0='7' port0='3' pin0='6' />
+    </uart>
+    <uart remappable='2' name='UART4' >
+        <tx af0='8' port0='7' pin0='13' />
+        <rx af0='8' port0='8' pin0='9' />
+    </uart>
+    <uart remappable='2' name='USART6' >
+        <tx af0='7' port0='6' pin0='14' />
+        <rx af0='7' port0='2' pin0='7' />
+    </uart>
+
+    <spi remappable='3' name='SPI1' >
+        <clk  af0='5' port0='1' pin0='3' />
+        <miso af0='5' port0='6' pin0='9' />
+        <mosi af0='5' port0='3' pin0='7' />
+    </spi>
+    <spi remappable='3' name='SPI2' >
+        <clk  af0='5' port0='8' pin0='1' af1='5' port1='3' pin1='3' />
+        <miso af0='5' port0='8' pin0='2' af1='5' port1='2' pin1='2' />
+        <mosi af0='5' port0='8' pin0='3' af1='5' port1='2' pin1='1' af2='5' port2='2' pin2='3' />
+    </spi>
+    <spi remappable='3' name='SPI5' >
+        <clk  af0='5' port0='7' pin0='6' af1='5' port1='10' pin1='0' />
+        <miso af0='5' port0='9' pin0='11' />
+        <mosi af0='5' port0='9' pin0='10' />
+    </spi>
+
+    <i2c remappable='2' master='1' >
+        <scl af0='4' port0='1' pin0='8' af1='4' port1='1' pin1='6' />
+        <sda af0='4' port0='1' pin0='9' af1='4' port1='1' pin1='7' />
+    </i2c>
+    <i2c remappable='2' master='1' >
+        <scl af0='4' port0='7' pin0='4' />
+        <sda af0='4' port0='1' pin0='11' />
+    </i2c>
+    <!-- I2C3: no SCL pin reaches the Giga headers -->
+    <i2c master='1' missing = '1'>
+    </i2c>
+    <!-- I2C4: Arduino Wire1 on SCL1/SDA1 (default); also D63/D6, D8/D9 -->
+    <i2c remappable='2' master='1' >
+        <scl af0='6' port0='1' pin0='6' af1='4' port1='7' pin1='11' af2='6' port2='1' pin2='8' />
+        <sda af0='4' port0='7' pin0='12' af1='4' port1='3' pin1='13' af2='6' port2='1' pin2='9' />
+    </i2c>
+
+    <interrupts >
+        <interrupt ident='TMR2' reg='TMR2' type='timer16' name='Timer 2'
+            handler='#ifndef MX_ISR_T2\n#define MX_ISR_T2\nvoid TIM2_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM2));\n}\n\nvoid MX_ISR_TIM2()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_HANDLE_TIM2.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM2.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM2.Init.RepetitionCounter=0;\n__HAL_RCC_TIM2_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM2_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM2_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE_TIM2));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM2));\n'
+            disable='HAL_NVIC_DisableIRQ(TIM2_IRQn);\n'
+            global='\nTIM_HandleTypeDef MX_HANDLE_TIM2;\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='1:1' value='MX_HANDLE_TIM2.Init.Prescaler = 0;\n' />
+                    <entry name='1:4' value='MX_HANDLE_TIM2.Init.Prescaler = 3;\n' />
+                    <entry name='1:16' value='MX_HANDLE_TIM2.Init.Prescaler = 15;\n' />
+                    <entry name='1:64' value='MX_HANDLE_TIM2.Init.Prescaler = 63;\n' />
+                    <entry name='1:256' value='MX_HANDLE_TIM2.Init.Prescaler = 255;\n' />
+                    <entry name='1:1024' value='MX_HANDLE_TIM2.Init.Prescaler = 1023;\n' />
+                </prescale>
+                <rollover name='Rollover Value' >
+                    <entry name='65536' min='1' max='65536' value='MX_HANDLE_TIM2.Instance=TIM2;\nMX_HANDLE_TIM2.Init.Period=%d-1;\n' />
+                </rollover>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR3' reg='TMR3' type='timer16' name='Timer 3'
+            handler='#ifndef MX_ISR_T3\n#define MX_ISR_T3\nvoid TIM3_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM3));\n}\n\nvoid MX_ISR_TIM3()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_HANDLE_TIM3.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM3.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM3.Init.RepetitionCounter=0;\n__HAL_RCC_TIM3_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM3_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM3_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE_TIM3));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM3));\n'
+            disable='HAL_NVIC_DisableIRQ(TIM3_IRQn);\n'
+            global='\nTIM_HandleTypeDef MX_HANDLE_TIM3;\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='1:1' value='MX_HANDLE_TIM3.Init.Prescaler = 0;\n' />
+                    <entry name='1:4' value='MX_HANDLE_TIM3.Init.Prescaler = 3;\n' />
+                    <entry name='1:16' value='MX_HANDLE_TIM3.Init.Prescaler = 15;\n' />
+                    <entry name='1:64' value='MX_HANDLE_TIM3.Init.Prescaler = 63;\n' />
+                    <entry name='1:256' value='MX_HANDLE_TIM3.Init.Prescaler = 255;\n' />
+                    <entry name='1:1024' value='MX_HANDLE_TIM3.Init.Prescaler = 1023;\n' />
+                </prescale>
+                <rollover name='Rollover Value' >
+                    <entry name='65536' min='1' max='65536' value='MX_HANDLE_TIM3.Instance=TIM3;\nMX_HANDLE_TIM3.Init.Period=%d-1;\n' />
+                </rollover>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR4' reg='TMR4' type='timer16' name='Timer 4'
+            handler='#ifndef MX_ISR_T4\n#define MX_ISR_T4\nvoid TIM4_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM4));\n}\n\nvoid MX_ISR_TIM4()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_HANDLE_TIM4.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM4.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM4.Init.RepetitionCounter=0;\n__HAL_RCC_TIM4_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM4_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM4_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE_TIM4));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM4));\n'
+            disable='HAL_NVIC_DisableIRQ(TIM4_IRQn);\n'
+            global='\nTIM_HandleTypeDef MX_HANDLE_TIM4;\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='1:1' value='MX_HANDLE_TIM4.Init.Prescaler = 0;\n' />
+                    <entry name='1:4' value='MX_HANDLE_TIM4.Init.Prescaler = 3;\n' />
+                    <entry name='1:16' value='MX_HANDLE_TIM4.Init.Prescaler = 15;\n' />
+                    <entry name='1:64' value='MX_HANDLE_TIM4.Init.Prescaler = 63;\n' />
+                    <entry name='1:256' value='MX_HANDLE_TIM4.Init.Prescaler = 255;\n' />
+                    <entry name='1:1024' value='MX_HANDLE_TIM4.Init.Prescaler = 1023;\n' />
+                </prescale>
+                <rollover name='Rollover Value' >
+                    <entry name='65536' min='1' max='65536' value='MX_HANDLE_TIM4.Instance=TIM4;\nMX_HANDLE_TIM4.Init.Period=%d-1;\n' />
+                </rollover>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR5' reg='TMR5' type='timer16' name='Timer 5'
+            handler='#ifndef MX_ISR_T5\n#define MX_ISR_T5\nvoid TIM5_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM5));\n}\n\nvoid MX_ISR_TIM5()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_HANDLE_TIM5.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM5.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM5.Init.RepetitionCounter=0;\n__HAL_RCC_TIM5_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM5_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM5_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE_TIM5));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM5));\n'
+            disable='HAL_NVIC_DisableIRQ(TIM5_IRQn);\n'
+            global='\nTIM_HandleTypeDef MX_HANDLE_TIM5;\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='1:1' value='MX_HANDLE_TIM5.Init.Prescaler = 0;\n' />
+                    <entry name='1:4' value='MX_HANDLE_TIM5.Init.Prescaler = 3;\n' />
+                    <entry name='1:16' value='MX_HANDLE_TIM5.Init.Prescaler = 15;\n' />
+                    <entry name='1:64' value='MX_HANDLE_TIM5.Init.Prescaler = 63;\n' />
+                    <entry name='1:256' value='MX_HANDLE_TIM5.Init.Prescaler = 255;\n' />
+                    <entry name='1:1024' value='MX_HANDLE_TIM5.Init.Prescaler = 1023;\n' />
+                </prescale>
+                <rollover name='Rollover Value' >
+                    <entry name='65536' min='1' max='65536' value='MX_HANDLE_TIM5.Instance=TIM5;\nMX_HANDLE_TIM5.Init.Period=%d-1;\n' />
+                </rollover>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR7' reg='TMR7' type='timer16' name='Timer 7'
+            handler='#ifndef MX_ISR_T7\n#define MX_ISR_T7\nvoid TIM7_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM7));\n}\n\nvoid MX_ISR_TIM7()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_HANDLE_TIM7.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM7.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM7.Init.RepetitionCounter=0;\n__HAL_RCC_TIM7_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM7_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM7_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE_TIM7));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM7));\n'
+            disable='HAL_NVIC_DisableIRQ(TIM7_IRQn);\n'
+            global='\nTIM_HandleTypeDef MX_HANDLE_TIM7;\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='1:1' value='MX_HANDLE_TIM7.Init.Prescaler = 0;\n' />
+                    <entry name='1:4' value='MX_HANDLE_TIM7.Init.Prescaler = 3;\n' />
+                    <entry name='1:16' value='MX_HANDLE_TIM7.Init.Prescaler = 15;\n' />
+                    <entry name='1:64' value='MX_HANDLE_TIM7.Init.Prescaler = 63;\n' />
+                    <entry name='1:256' value='MX_HANDLE_TIM7.Init.Prescaler = 255;\n' />
+                    <entry name='1:1024' value='MX_HANDLE_TIM7.Init.Prescaler = 1023;\n' />
+                </prescale>
+                <rollover name='Rollover Value' >
+                    <entry name='65536' min='1' max='65536' value='MX_HANDLE_TIM7.Instance=TIM7;\nMX_HANDLE_TIM7.Init.Period=%d-1;\n' />
+                </rollover>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI0' type='pin' name='EXTI0' handler='#ifndef MX_IRQ_INT0\n#define MX_IRQ_INT0\nvoid EXTI0_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);\n}\n#endif\n#ifndef MX_ISR_INT0\n#define MX_ISR_INT0\nvoid MX_ISR_EXTI0()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI0_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI0_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI0_IRQn);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_0,' port='0' pin='0' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_0,' port='1' pin='0' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_0,' port='2' pin='0' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_0,' port='8' pin='0' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_0,' port='9' pin='0' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_0,' port='10' pin='0' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI1' type='pin' name='EXTI1' handler='#ifndef MX_IRQ_INT1\n#define MX_IRQ_INT1\nvoid EXTI1_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_1);\n}\n#endif\n#ifndef MX_ISR_INT1\n#define MX_ISR_INT1\nvoid MX_ISR_EXTI1()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI1_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI1_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI1_IRQn);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_1,' port='0' pin='1' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_1,' port='1' pin='1' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_1,' port='2' pin='1' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_1,' port='8' pin='1' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_1,' port='9' pin='1' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_1,' port='10' pin='1' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI2' type='pin' name='EXTI2' handler='#ifndef MX_IRQ_INT2\n#define MX_IRQ_INT2\nvoid EXTI2_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_2);\n}\n#endif\n#ifndef MX_ISR_INT2\n#define MX_ISR_INT2\nvoid MX_ISR_EXTI2()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI2_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI2_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI2_IRQn);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_2,' port='0' pin='2' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_2,' port='1' pin='2' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_2,' port='2' pin='2' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_2,' port='8' pin='2' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_2,' port='9' pin='2' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_2,' port='10' pin='2' />
+
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI3' type='pin' name='EXTI3' handler='#ifndef MX_IRQ_INT3\n#define MX_IRQ_INT3\nvoid EXTI3_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_3);\n}\n#endif\n#ifndef MX_ISR_INT3\n#define MX_ISR_INT3\nvoid MX_ISR_EXTI3()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI3_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI3_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI3_IRQn);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_3,' port='0' pin='3' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_3,' port='1' pin='3' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_3,' port='2' pin='3' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_3,' port='3' pin='3' />
+                    <entry name='GPIOE' value='MX_EXTI_PinInit(GPIOE,\n\tGPIO_PIN_3,' port='4' pin='3' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_3,' port='8' pin='3' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_3,' port='9' pin='3' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_3,' port='10' pin='3' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI4' type='pin' name='EXTI4' handler='#ifndef MX_IRQ_INT4\n#define MX_IRQ_INT4\nvoid EXTI4_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_4);\n}\n#endif\n#ifndef MX_ISR_INT4\n#define MX_ISR_INT4\nvoid MX_ISR_EXTI4()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI4_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI4_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI4_IRQn);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_4,' port='0' pin='4' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_4,' port='1' pin='4' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_4,' port='2' pin='4' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_4,' port='3' pin='4' />
+                    <entry name='GPIOE' value='MX_EXTI_PinInit(GPIOE,\n\tGPIO_PIN_4,' port='4' pin='4' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_4,' port='7' pin='4' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_4,' port='8' pin='4' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_4,' port='9' pin='4' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_4,' port='10' pin='4' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI5' type='pin' name='EXTI5' global='#define MX_EXTI5_DEFINED'
+            handler='#ifndef MX_ISR_INT5\n#define MX_ISR_INT5\nvoid MX_ISR_EXTI5()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_5);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_5,' port='0' pin='5' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_5,' port='1' pin='5' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_5,' port='2' pin='5' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_5,' port='3' pin='5' />
+                    <entry name='GPIOE' value='MX_EXTI_PinInit(GPIOE,\n\tGPIO_PIN_5,' port='4' pin='5' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_5,' port='8' pin='5' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_5,' port='9' pin='5' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_5,' port='10' pin='5' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI6' type='pin' name='EXTI6' global='#define MX_EXTI6_DEFINED'
+            handler='#ifndef MX_ISR_INT6\n#define MX_ISR_INT6\nvoid MX_ISR_EXTI6()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_6);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_6,' port='0' pin='6' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_6,' port='1' pin='6' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_6,' port='2' pin='6' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_6,' port='3' pin='6' />
+                    <entry name='GPIOE' value='MX_EXTI_PinInit(GPIOE,\n\tGPIO_PIN_6,' port='4' pin='6' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_6,' port='7' pin='6' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_6,' port='8' pin='6' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_6,' port='9' pin='6' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_6,' port='10' pin='6' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI7' type='pin' name='EXTI7' global='#define MX_EXTI7_DEFINED'
+            handler='#ifndef MX_ISR_INT7\n#define MX_ISR_INT7\nvoid MX_ISR_EXTI7()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_7);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_7,' port='0' pin='7' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_7,' port='1' pin='7' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_7,' port='2' pin='7' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_7,' port='3' pin='7' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_7,' port='6' pin='7' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_7,' port='8' pin='7' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_7,' port='9' pin='7' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_7,' port='10' pin='7' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI8' type='pin' name='EXTI8' global='#define MX_EXTI8_DEFINED'
+            handler='#ifndef MX_ISR_INT8\n#define MX_ISR_INT8\nvoid MX_ISR_EXTI8()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_8);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_8,' port='1' pin='8' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_8,' port='7' pin='8' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_8,' port='9' pin='8' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI9' type='pin' name='EXTI9' global='#define MX_EXTI9_DEFINED'
+            handler='#ifndef MX_ISR_INT9\n#define MX_ISR_INT9\nvoid MX_ISR_EXTI9()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_9);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_9,' port='0' pin='9' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_9,' port='1' pin='9' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_9,' port='6' pin='9' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_9,' port='7' pin='9' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_9,' port='8' pin='9' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_9,' port='9' pin='9' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI10' type='pin' name='EXTI10' global='#define MX_EXTI10_DEFINED'
+            handler='#ifndef MX_ISR_INT10\n#define MX_ISR_INT10\nvoid MX_ISR_EXTI10()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_10);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_10,' port='6' pin='10' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_10,' port='7' pin='10' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_10,' port='8' pin='10' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_10,' port='9' pin='10' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI11' type='pin' name='EXTI11' global='#define MX_EXTI11_DEFINED'
+            handler='#ifndef MX_ISR_INT11\n#define MX_ISR_INT11\nvoid MX_ISR_EXTI11()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_11);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_11,' port='1' pin='11' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_11,' port='6' pin='11' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_11,' port='7' pin='11' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_11,' port='8' pin='11' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_11,' port='9' pin='11' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI12' type='pin' name='EXTI12' global='#define MX_EXTI12_DEFINED'
+            handler='#ifndef MX_ISR_INT12\n#define MX_ISR_INT12\nvoid MX_ISR_EXTI12()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_12);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_12,' port='1' pin='12' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_12,' port='6' pin='12' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_12,' port='7' pin='12' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_12,' port='8' pin='12' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_12,' port='9' pin='12' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI13' type='pin' name='EXTI13' global='#define MX_EXTI13_DEFINED'
+            handler='#ifndef MX_ISR_INT13\n#define MX_ISR_INT13\nvoid MX_ISR_EXTI13()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_13);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_13,' port='1' pin='13' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_13,' port='2' pin='13' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_13,' port='3' pin='13' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_13,' port='6' pin='13' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_13,' port='7' pin='13' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_13,' port='8' pin='13' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_13,' port='9' pin='13' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI14' type='pin' name='EXTI14' global='#define MX_EXTI14_DEFINED'
+            handler='#ifndef MX_ISR_INT14\n#define MX_ISR_INT14\nvoid MX_ISR_EXTI14()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_14);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_14,' port='6' pin='14' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_14,' port='7' pin='14' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_14,' port='8' pin='14' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_14,' port='9' pin='14' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI15' type='pin' name='EXTI15' global='#define MX_EXTI15_DEFINED'
+            handler='#ifndef MX_ISR_INT15\n#define MX_ISR_INT15\nvoid MX_ISR_EXTI15()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI_D1->IMR1 &amp;= ~((uint32_t)GPIO_PIN_15);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_15,' port='7' pin='15' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_15,' port='8' pin='15' />
+                    <entry name='GPIOJ' value='MX_EXTI_PinInit(GPIOJ,\n\tGPIO_PIN_15,' port='9' pin='15' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='RXINT1' type='comms' name='UART RXINT 1'
+            handler='#ifndef MX_ISR_RX1\n#define MX_ISR_RX1\nvoid USART1_IRQHandler(void)\n{\n\tHAL_UART_IRQHandler( &amp;(MX_HANDLE_UART1));\n\tHAL_UART_Receive_IT( &amp;(MX_HANDLE_UART1), (uint8_t *) &amp;(MX_HANDLE_UART1_RX_VAL), 1);\n}\n\nvoid MX_ISR_UART1()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='HAL_NVIC_SetPriority(USART1_IRQn, 0, 1);\nHAL_NVIC_EnableIRQ(USART1_IRQn);\nMX_HANDLE_UART1_IRQ_EN = 1;\nHAL_UART_Receive_IT( &amp;(MX_HANDLE_UART1), (uint8_t *) &amp;(MX_HANDLE_UART1_RX_VAL), 1);\n'
+            disable='HAL_NVIC_DisableIRQ(USART1_IRQn);\nMX_HANDLE_UART1_IRQ_EN = 0;\n'
+            global = 'UART_HandleTypeDef MX_HANDLE_UART1;\nMX_UINT16 MX_HANDLE_UART1_RX_VAL, MX_HANDLE_UART1_IRQ_EN;\n' />
+        <interrupt ident='RXINT2' type='comms' name='UART RXINT 2'
+            handler='#ifndef MX_ISR_RX2\n#define MX_ISR_RX2\nvoid USART2_IRQHandler(void)\n{\n\tHAL_UART_IRQHandler( &amp;(MX_HANDLE_UART2));\n\tHAL_UART_Receive_IT( &amp;(MX_HANDLE_UART2), (uint8_t *) &amp;(MX_HANDLE_UART2_RX_VAL), 1);\n}\n\nvoid MX_ISR_UART2()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='HAL_NVIC_SetPriority(USART2_IRQn, 0, 1);\nHAL_NVIC_EnableIRQ(USART2_IRQn);\nMX_HANDLE_UART2_IRQ_EN = 1;\nHAL_UART_Receive_IT( &amp;(MX_HANDLE_UART2), (uint8_t *) &amp;(MX_HANDLE_UART2_RX_VAL), 1);\n'
+            disable='HAL_NVIC_DisableIRQ(USART2_IRQn);\nMX_HANDLE_UART2_IRQ_EN = 0;\n'
+            global = 'UART_HandleTypeDef MX_HANDLE_UART2;\nMX_UINT16 MX_HANDLE_UART2_RX_VAL, MX_HANDLE_UART2_IRQ_EN;\n' />
+        <interrupt ident='RXINT4' type='comms' name='UART RXINT 4'
+            handler='#ifndef MX_ISR_RX4\n#define MX_ISR_RX4\nvoid UART4_IRQHandler(void)\n{\n\tHAL_UART_IRQHandler( &amp;(MX_HANDLE_UART4));\n\tHAL_UART_Receive_IT( &amp;(MX_HANDLE_UART4), (uint8_t *) &amp;(MX_HANDLE_UART4_RX_VAL), 1);\n}\n\nvoid MX_ISR_UART4()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='HAL_NVIC_SetPriority(UART4_IRQn, 0, 1);\nHAL_NVIC_EnableIRQ(UART4_IRQn);\nMX_HANDLE_UART4_IRQ_EN = 1;\nHAL_UART_Receive_IT( &amp;(MX_HANDLE_UART4), (uint8_t *) &amp;(MX_HANDLE_UART4_RX_VAL), 1);\n'
+            disable='HAL_NVIC_DisableIRQ(UART4_IRQn);\nMX_HANDLE_UART4_IRQ_EN = 0;\n'
+            global = 'UART_HandleTypeDef MX_HANDLE_UART4;\nMX_UINT16 MX_HANDLE_UART4_RX_VAL, MX_HANDLE_UART4_IRQ_EN;\n' />
+        <interrupt ident='RXINT6' type='comms' name='UART RXINT 6'
+            handler='#ifndef MX_ISR_RX6\n#define MX_ISR_RX6\nvoid USART6_IRQHandler(void)\n{\n\tHAL_UART_IRQHandler( &amp;(MX_HANDLE_UART6));\n\tHAL_UART_Receive_IT( &amp;(MX_HANDLE_UART6), (uint8_t *) &amp;(MX_HANDLE_UART6_RX_VAL), 1);\n}\n\nvoid MX_ISR_UART6()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='HAL_NVIC_SetPriority(USART6_IRQn, 0, 1);\nHAL_NVIC_EnableIRQ(USART6_IRQn);\nMX_HANDLE_UART6_IRQ_EN = 1;\nHAL_UART_Receive_IT( &amp;(MX_HANDLE_UART6), (uint8_t *) &amp;(MX_HANDLE_UART6_RX_VAL), 1);\n'
+            disable='HAL_NVIC_DisableIRQ(USART6_IRQn);\nMX_HANDLE_UART6_IRQ_EN = 0;\n'
+            global = 'UART_HandleTypeDef MX_HANDLE_UART6;\nMX_UINT16 MX_HANDLE_UART6_RX_VAL, MX_HANDLE_UART6_IRQ_EN;\n' />
+    </interrupts>
+
+</device>
+<inline >
+    <defines code='\n#define MX_CAL_STARM\n#define MX_PWR_SUPPLY PWR_LDO_SUPPLY\n#define MX_USB_1200BPS_MAGIC 0xDF59\n' />
+    <directives code='' />
+    <main >
+        <start code='
+int main()
+{
+    SystemClocksSetup();
+    HAL_Init();
+
+    SCB_EnableICache();
+    SCB_EnableDCache();
+
+    // Enable ports ABCDEFGHIJK
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_GPIOC_CLK_ENABLE();
+    __HAL_RCC_GPIOD_CLK_ENABLE();
+    __HAL_RCC_GPIOE_CLK_ENABLE();
+    __HAL_RCC_GPIOF_CLK_ENABLE();
+    __HAL_RCC_GPIOG_CLK_ENABLE();
+    __HAL_RCC_GPIOH_CLK_ENABLE();
+    __HAL_RCC_GPIOI_CLK_ENABLE();
+    __HAL_RCC_GPIOJ_CLK_ENABLE();
+    __HAL_RCC_GPIOK_CLK_ENABLE();
+
+    // The bootloader leaves the green LED on; the RGB LED is active low
+    GPIOJ->BSRR = GPIO_PIN_13;
+' />
+        <end code='    mainendloop: goto mainendloop;\n\treturn 0;\n}\n\n' />
+        <init code='' />
+    </main>
+    <interrupt >
+        <enable code='' />
+        <start code='' />
+        <end code='
+    void EXTI9_5_IRQHandler(void)
+    {
+    #ifdef MX_EXTI5_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_5);
+    #endif
+    #ifdef MX_EXTI6_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_6);
+    #endif
+    #ifdef MX_EXTI7_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_7);
+    #endif
+    #ifdef MX_EXTI8_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_8);
+    #endif
+    #ifdef MX_EXTI9_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_9);
+    #endif
+    }
+
+    void EXTI15_10_IRQHandler(void)
+    {
+    #ifdef MX_EXTI10_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_10);
+    #endif
+    #ifdef MX_EXTI11_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_11);
+    #endif
+    #ifdef MX_EXTI12_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_12);
+    #endif
+    #ifdef MX_EXTI13_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_13);
+    #endif
+    #ifdef MX_EXTI14_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_14);
+    #endif
+    #ifdef MX_EXTI15_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_15);
+    #endif
+    }
+        ' />
+        <init code='' />
+    </interrupt>
+    <config >
+        <start code='//Configuration Start\n' />
+        <body code='#define $(address) ($(value))\n' />
+        <end code='//Configuration End\n\n' />
+    </config>
+</inline>
+</root>

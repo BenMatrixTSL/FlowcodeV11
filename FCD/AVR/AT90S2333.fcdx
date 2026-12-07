@@ -140,8 +140,8 @@
           type="timer16"
           name="Timer 1"
           handler='#ifndef MX_TIMER1OVF_HANDLER\n#define MX_TIMER1OVF_HANDLER\nISR(TIMER1_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER1 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n'
-          enable="TIMSK1 |= (1 &lt;&lt; TOIE1);\n"
-          disable="TIMSK1 &amp;= ~(1 &lt;&lt; TOIE1);\n" >
+          enable="TIMSK |= (1 &lt;&lt; TOIE1);\n"
+          disable="TIMSK &amp;= ~(1 &lt;&lt; TOIE1);\n" >
         <timer overflow="65536" extrange="0" />
         <options>
           <prescale name="Prescaler Rate">
@@ -199,9 +199,9 @@
           ident="RXINT0"
           type="comms"
           name="UART0 RX"
-          handler="#ifndef MX_UART0_RX_HANDLER\n#define MX_UART0_RX_HANDLER\nISR(USART0_RX_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART0 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
-          enable="UCSR0B |= (1 &lt;&lt; RXCIE0);\n"
-          disable="UCSR0B &amp;=  ~(1 &lt;&lt; RXCIE0);\n" >
+          handler="#ifndef MX_UART0_RX_HANDLER\n#define MX_UART0_RX_HANDLER\nISR(UART_RX_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART0 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="UCSRB |= (1 &lt;&lt; RXCIE);\n"
+          disable="UCSRB &amp;=  ~(1 &lt;&lt; RXCIE);\n" >
       </interrupt>
 
 

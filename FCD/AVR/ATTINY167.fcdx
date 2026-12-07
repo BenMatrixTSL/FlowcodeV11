@@ -178,8 +178,8 @@
         </interrupt>
         <interrupt ident='INT0' type='pin' name='INT0 Input' handler='#ifndef MX_INT0_HANDLER\n#define MX_INT0_HANDLER\nISR(INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;INT0 Input&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='EIMSK |= (1 &lt;&lt; INT0);\n' disable='EIMSK &amp;= ~(1 &lt;&lt; INT0);\n' >
             <ioc config='3' >
-                <rising port='3' mask='1' />
-                <falling port='3' mask='1' />
+                <rising port='1' mask='64' />
+                <falling port='1' mask='64' />
             </ioc>
             <options >
                 <edge name='Interrupt Edge Select' >
@@ -190,8 +190,8 @@
         </interrupt>
         <interrupt ident='INT1' type='pin' name='INT1 Input' handler='#ifndef MX_INT1_HANDLER\n#define MX_INT1_HANDLER\nISR(INT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;INT1 Input&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='EIMSK |= (1 &lt;&lt; INT1);\n' disable='EIMSK &amp;= ~(1 &lt;&lt; INT1);\n' >
             <ioc config='3' >
-                <rising port='3' mask='2' />
-                <falling port='3' mask='2' />
+                <rising port='0' mask='8' />
+                <falling port='0' mask='8' />
             </ioc>
             <options >
                 <edge name='Interrupt Edge Select' >
@@ -200,7 +200,7 @@
                 </edge>
             </options>
         </interrupt>
-        <interrupt ident='RXINT0' type='comms' name='UART0 RX' handler='#ifndef MX_UART0_RX_HANDLER\n#define MX_UART0_RX_HANDLER\nISR(USART0_RX_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART0 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='UCSR0B |= (1 &lt;&lt; RXCIE0);\n' disable='UCSR0B &amp;=  ~(1 &lt;&lt; RXCIE0);\n' />
+        <interrupt ident='RXINT0' type='comms' name='UART0 RX' handler='#ifndef MX_UART0_RX_HANDLER\n#define MX_UART0_RX_HANDLER\nISR(LIN_TC_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART0 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='LINENIR |= (1 &lt;&lt; LENRXOK);\n' disable='LINENIR &amp;=  ~(1 &lt;&lt; LENRXOK);\n' />
     </interrupts>
 </device>
 <inline >

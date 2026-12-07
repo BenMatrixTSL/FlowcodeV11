@@ -40,6 +40,8 @@
  * 260914 | LM | Changes to Slave macro API
  * 220118 | LM | Add transaction functions
  * 060219 | LM | Add hardware support
+ * 071226 | -- | I2C3/I2C4 channels; STM32H7 HSI kernel clock and real TIMINGR values
+ * 071226 | -- | Transaction_Init returned nothing when already initialised
  */
 
 
@@ -335,6 +337,27 @@ CALFUNCTION(MX_UINT8, FC_CAL_I2C_Transaction_Init_,   (MX_UINT8 SlaveAddress))
 			#elif (MX_I2C_CHANNEL_X == 2)
 				__HAL_RCC_I2C2_CLK_ENABLE();
 				MX_I2C_HANDLE_X.Instance = I2C2;
+			#elif (MX_I2C_CHANNEL_X == 3)
+				__HAL_RCC_I2C3_CLK_ENABLE();
+				MX_I2C_HANDLE_X.Instance = I2C3;
+			#elif (MX_I2C_CHANNEL_X == 4)
+				__HAL_RCC_I2C4_CLK_ENABLE();
+				MX_I2C_HANDLE_X.Instance = I2C4;
+			#endif
+
+			#if defined (STM32H7)
+			{
+				// Run the I2C from HSI (64MHz) so the timings below do not depend on the bus clocks
+				RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+				#if (MX_I2C_CHANNEL_X == 4)
+					PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2C4;
+					PeriphClkInit.I2c4ClockSelection = RCC_I2C4CLKSOURCE_HSI;
+				#else
+					PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2C123;
+					PeriphClkInit.I2c123ClockSelection = RCC_I2C123CLKSOURCE_HSI;
+				#endif
+				HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit);
+			}
 			#endif
 
 			#if defined (__STM32F0xx_HAL_I2C_H)
@@ -397,6 +420,15 @@ CALFUNCTION(MX_UINT8, FC_CAL_I2C_Transaction_Init_,   (MX_UINT8 SlaveAddress))
 				MX_I2C_HANDLE_X.Init.ClockSpeed = MX_I2C_BAUD_X;
 				MX_I2C_HANDLE_X.Init.DutyCycle = I2C_DUTYCYCLE_2;
 
+			#elif defined (STM32H7)
+				// I2C kernel clock is HSI 64MHz (set above)
+				#if (MX_I2C_BAUD_X < 300000)
+					MX_I2C_HANDLE_X.Init.Timing = 0xF0421015;		// ~98kHz: PRESC 15, SCLDEL 4, SDADEL 2, SCLH 16, SCLL 21
+				#elif (MX_I2C_BAUD_X < 700000)
+					MX_I2C_HANDLE_X.Init.Timing = 0x7031050C;		// ~380kHz: PRESC 7, SCLDEL 3, SDADEL 1, SCLH 5, SCLL 12
+				#else
+					MX_I2C_HANDLE_X.Init.Timing = 0x30200408;		// ~950kHz: PRESC 3, SCLDEL 2, SDADEL 0, SCLH 4, SCLL 8
+				#endif
 			#else
 				// This needs further work ...
 				MX_I2C_HANDLE_X.Init.Timing = 0x70777F7F;
@@ -417,6 +449,7 @@ CALFUNCTION(MX_UINT8, FC_CAL_I2C_Transaction_Init_,   (MX_UINT8 SlaveAddress))
 				return 0;	// Fail
 		#endif
 	}
+	return 1;	// Already initialised
 }
 
 CALFUNCTION(MX_UINT16, FC_CAL_I2C_Transaction_Read_,   (MX_UINT8* Buffer, MX_UINT16 Size, MX_UINT16 Length))

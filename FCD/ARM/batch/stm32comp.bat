@@ -106,6 +106,9 @@ REM DIR: FCD\ARM\batch\stm32comp.bat
 @REM STM32Cube USB Device Library - used by the USB Serial CAL which compiles the library sources in when required
 @SET MX_USBDLIB=%MX_STARM%stm32cube%MX_FAMILY%\Middlewares\ST\STM32_USB_Device_Library
 @IF EXIST "%MX_USBDLIB%\Core\Inc\usbd_core.h" SET MX_HEADERS=!MX_HEADERS! -I"%MX_USBDLIB%\Core\Inc" -I"%MX_USBDLIB%\Core\Src" -I"%MX_USBDLIB%\Class\CDC\Inc" -I"%MX_USBDLIB%\Class\CDC\Src"
+@REM Infineon Wi-Fi Host Driver (CYW4343W on SDIO, e.g. Arduino Giga R1 WiFi) - used by the STM32H7 WiFi CAL
+@SET MX_WHD=%MX_STARM%whd
+@IF /I "%MX_FAMILY%" == "H7" IF EXIST "%MX_WHD%\whd_all.c" SET MX_HEADERS=!MX_HEADERS! -I"%MX_WHD%" -I"%MX_WHD%\External\hal" -I"%MX_WHD%\External\rtos" -I"%MX_WHD%\WiFi_Host_Driver\inc" -I"%MX_WHD%\WiFi_Host_Driver\src\include" -I"%MX_WHD%\WiFi_Host_Driver\src" -I"%MX_WHD%\resources" -I"%MX_STARM%lwip" -I"%MX_STARM%lwip\port" -I"%MX_STARM%lwip\src\include"
 @SET MX_CTRL=-fmessage-length=0 -fdata-sections -ffunction-sections -std=gnu11 -w -c
 @SET MX_HALSRC=%MX_DRIVERS%\STM32%MX_FAMILY%xx_HAL_Driver\Src
 @SET MX_OBJECTS=%MX_PROJECT%_%MX_DEVICE%_%MX_HSE_VALUE%

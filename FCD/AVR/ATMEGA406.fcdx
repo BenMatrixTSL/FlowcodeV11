@@ -129,7 +129,7 @@
           ident='TMR0' regl='TMR0' regh='' 
           type="timer8"
           name="Timer 0"
-          handler='#ifndef MX_TIMER0OVF_HANDLER\n#define MX_TIMER0OVF_HANDLER\nISR(TIMER0_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER0 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n'
+          handler='#ifndef MX_TIMER0OVF_HANDLER\n#define MX_TIMER0OVF_HANDLER\nISR(TIM0_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER0 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n'
           enable="TIMSK0 |= (1 &lt;&lt; TOIE0);\n"
           disable="TIMSK0 &amp;= ~(1 &lt;&lt; TOIE0);\n" >
         <timer overflow="256" extrange="0" />
@@ -151,7 +151,7 @@
           ident='TMR1' regl='TMR1L' regh='TMR1H' 
           type="timer16"
           name="Timer 1"
-          handler='#ifndef MX_TIMER1OVF_HANDLER\n#define MX_TIMER1OVF_HANDLER\nISR(TIMER1_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER1 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n'
+          handler='#ifndef MX_TIMER1OVF_HANDLER\n#define MX_TIMER1OVF_HANDLER\nISR(TIM1_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER1 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n'
           enable="TIMSK1 |= (1 &lt;&lt; TOIE1);\n"
           disable="TIMSK1 &amp;= ~(1 &lt;&lt; TOIE1);\n" >
         <timer overflow="65536" extrange="0" />
@@ -169,16 +169,16 @@
         </options>
       </interrupt>
 
-        <interrupt ident='IOC0' type='multipin' name='IOC PORT B' handler='#ifndef MX_PCINT0_HANDLER\n#define MX_PCINT0_HANDLER\nISR(PCINT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTB Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='PCMSK0=%pB0h;\nPCICR |= (1 &lt;&lt; PCIE0);\n' disable='PCICR &amp;= ~(1 &lt;&lt; PCIE0);\n' >
+        <interrupt ident='IOC0' type='multipin' name='IOC PORT A' handler='#ifndef MX_PCINT0_HANDLER\n#define MX_PCINT0_HANDLER\nISR(PCINT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTB Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='PCMSK0=%pA0h;\nPCICR |= (1 &lt;&lt; PCIE0);\n' disable='PCICR &amp;= ~(1 &lt;&lt; PCIE0);\n' >
+            <ioc config='0x0C' >
+                <rising port='0' mask='0xFF' />
+                <falling port='0' mask='0xFF' />
+            </ioc>
+        </interrupt>
+        <interrupt ident='IOC1' type='multipin' name='IOC PORT B' handler='#ifndef MX_PCINT1_HANDLER\n#define MX_PCINT1_HANDLER\nISR(PCINT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTC Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='PCMSK1=%pB0h;\nPCICR |= (1 &lt;&lt; PCIE1);\n' disable='PCICR &amp;= ~(1 &lt;&lt; PCIE1);\n' >
             <ioc config='0x0C' >
                 <rising port='1' mask='0xFF' />
                 <falling port='1' mask='0xFF' />
-            </ioc>
-        </interrupt>
-        <interrupt ident='IOC1' type='multipin' name='IOC PORT C' handler='#ifndef MX_PCINT1_HANDLER\n#define MX_PCINT1_HANDLER\nISR(PCINT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTC Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='PCMSK1=%pC0h;\nPCICR |= (1 &lt;&lt; PCIE1);\n' disable='PCICR &amp;= ~(1 &lt;&lt; PCIE1);\n' >
-            <ioc config='0x0C' >
-                <rising port='2' mask='0x7F' />
-                <falling port='2' mask='0x7F' />
             </ioc>
         </interrupt>
 
@@ -190,8 +190,8 @@
           enable="EIMSK |= (1 &lt;&lt; INT0);\n"
           disable="EIMSK &amp;= ~(1 &lt;&lt; INT0);\n" >
         <ioc config="3">
-          <rising port="3" mask="4" />
-          <falling port="3" mask="4" />
+          <rising port="0" mask="16" />
+          <falling port="0" mask="16" />
         </ioc>
         <options>
           <edge name="Interrupt Edge Select">
@@ -209,8 +209,8 @@
           enable="EIMSK |= (1 &lt;&lt; INT1);\n"
           disable="EIMSK &amp;= ~(1 &lt;&lt; INT1);\n" >
         <ioc config="3">
-          <rising port="3" mask="8" />
-          <falling port="3" mask="8" />
+          <rising port="0" mask="32" />
+          <falling port="0" mask="32" />
         </ioc>
         <options>
           <edge name="Interrupt Edge Select">

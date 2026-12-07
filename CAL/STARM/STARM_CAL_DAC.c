@@ -35,6 +35,7 @@
  *  date  | by | description
  * -------+----+-----------------------------------------------------
  * 310516 | BR | Created
+ * 071226 | -- | STM32H7: DAC12 clock and explicit external pin connection
  */
 
 
@@ -45,6 +46,10 @@
 CALFUNCTION(void, FC_CAL_DAC_Enable_, (void));
 CALFUNCTION(void, FC_CAL_DAC_SetOutput_, (MX_UINT16 Output));
 CALFUNCTION(void, FC_CAL_DAC_Disable_, (void));
+
+#if defined(STM32H7) && !defined(__HAL_RCC_DAC1_CLK_ENABLE)
+	#define __HAL_RCC_DAC1_CLK_ENABLE()	__HAL_RCC_DAC12_CLK_ENABLE()
+#endif
 
 /* DAC handler declaration */
 DAC_HandleTypeDef		MX_DAC_HANDLE;
@@ -87,6 +92,9 @@ DAC_ChannelConfTypeDef	MX_DAC_CH_CONF;
 
 		MX_DAC_CH_CONF.DAC_Trigger = DAC_TRIGGER_NONE;
 		MX_DAC_CH_CONF.DAC_OutputBuffer = DAC_OUTPUTBUFFER_DISABLE;
+#if defined(STM32H7)
+		MX_DAC_CH_CONF.DAC_ConnectOnChipPeripheral = DAC_CHIPCONNECT_EXTERNAL;
+#endif
 		HAL_DAC_ConfigChannel(&MX_DAC_HANDLE, &MX_DAC_CH_CONF, DAC_CHANNEL_1);
 	}
 
@@ -143,6 +151,9 @@ DAC_ChannelConfTypeDef	MX_DAC_CH_CONF;
 
 		MX_DAC_CH_CONF.DAC_Trigger = DAC_TRIGGER_NONE;
 		MX_DAC_CH_CONF.DAC_OutputBuffer = DAC_OUTPUTBUFFER_DISABLE;
+#if defined(STM32H7)
+		MX_DAC_CH_CONF.DAC_ConnectOnChipPeripheral = DAC_CHIPCONNECT_EXTERNAL;
+#endif
 		HAL_DAC_ConfigChannel(&MX_DAC_HANDLE, &MX_DAC_CH_CONF, DAC_CHANNEL_2);
 	}
 
@@ -204,6 +215,9 @@ DAC_ChannelConfTypeDef	MX_DAC_CH_CONF;
 
 		MX_DAC_CH_CONF.DAC_Trigger = DAC_TRIGGER_NONE;
 		MX_DAC_CH_CONF.DAC_OutputBuffer = DAC_OUTPUTBUFFER_DISABLE;
+#if defined(STM32H7)
+		MX_DAC_CH_CONF.DAC_ConnectOnChipPeripheral = DAC_CHIPCONNECT_EXTERNAL;
+#endif
 		HAL_DAC_ConfigChannel(&MX_DAC_HANDLE, &MX_DAC_CH_CONF, DAC_CHANNEL_1);
 	}
 

@@ -42,6 +42,8 @@
  * 030713 | LM | Standard API calls
  * 240414 | LM | Additions to support Touch via ADC
  * 170914 | LM | Additions to support Touch via ADC (some types now actually work!)
+ * 071226 | -- | ADC types 14 (ATtiny1634) and 15 (ATtiny441/841)
+ * 071226 | -- | Type 6: ADLAR moved from ADMUX to ADCSRB (was selecting a differential channel)
  */
 
 
@@ -438,7 +440,8 @@ MX_UINT8 * tris_reg;					//TRIS register pointer
 
 		*tris_reg &= ~(1 << Channel);							//turn selected ADC on
 		ADCSRA = (1 << ADEN) | Conv_Speed;
-		ADMUX = (Vref << REFS0) | (1 << ADLAR) | Channel;
+		ADCSRB |= (1 << ADLAR);								//left adjust result (ADLAR is in ADCSRB on these parts)
+		ADMUX = (Vref << REFS0) | Channel;
 
 		if (T_Charge > 0)
 			delay_us(T_Charge);									//wait the acquisition time
@@ -1099,6 +1102,151 @@ MX_UINT8 * tris_reg;					//TRIS register pointer
 		//{
 		//	ADCB.CTRLA &= ~(1 << ADC_ENABLE_bp);				//turn selected ADC off
 		//}
+	}
+
+	#ifdef MX_ADC_TOUCH
+
+	#warning "ADC Touch not yet supported on this device"
+
+	CALFUNCTION(MX_UINT16, FC_CAL_ADC_Touch_, (MX_UINT8 Channel))
+	{
+		return 0;
+	}
+	#endif // MX_ADC_TOUCH
+
+#endif
+
+/* ADC Type 14 Supported Devices ***********************************************************
+// ATtiny1634: ADC0-4 = PA3-PA7, ADC5-8 = PB0-PB3, ADC9-11 = PC0-PC2, ADLAR is in ADCSRB
+*******************************************************************************************/
+
+#ifdef MX_ADC_TYPE_14
+
+	CALFUNCTION(void, FC_CAL_ADC_Enable_, (MX_UINT8 Channel, MX_UINT8 Conv_Speed, MX_UINT8 Vref, MX_UINT8 T_Charge))
+	{
+		if (Channel < 5)
+		{
+			tris_reg = (MX_UINT8*) &DDRA;
+			tris_mask = 1 << (Channel + 3);
+		}
+		else if (Channel < 9)
+		{
+			tris_reg = (MX_UINT8*) &DDRB;
+			tris_mask = 1 << (Channel - 5);
+		}
+		else
+		{
+			tris_reg = (MX_UINT8*) &DDRC;
+			tris_mask = 1 << (Channel - 9);
+		}
+
+		*tris_reg &= ~tris_mask;								//ADC pin is an input
+		ADCSRA = (1 << ADEN) | Conv_Speed;
+		ADCSRB |= (1 << ADLAR);									//left adjust result
+		ADMUX = (Vref << REFS0) | Channel;						//Vref 0 = VCC, 1 = AREF pin (PA0)
+
+		if (T_Charge > 0)
+			delay_us(T_Charge);									//wait the acquisition time
+
+		ADCSRA |= (1 << ADSC);									//begin next conversion
+	}
+
+	CALFUNCTION(MX_UINT16, FC_CAL_ADC_Sample_, (MX_UINT8 Sample_Mode))
+	{
+		MX_UINT16 iRetVal;
+
+		while(ADCSRA & (1 << ADSC));
+
+		if (Sample_Mode)
+		{
+			iRetVal = (ADCL >> 6);								//10-bit ADC
+			iRetVal |= (ADCH << 2);
+		}
+		else
+			iRetVal = ADCH;										//8-bit ADC
+
+		ADCSRA |= (1 << ADSC);									//begin next conversion
+
+		return (iRetVal);
+	}
+
+	CALFUNCTION(void, FC_CAL_ADC_Disable_, ())
+	{
+		ADCSRA &= ~(1 << ADEN);
+	}
+
+	#ifdef MX_ADC_TOUCH
+
+	#warning "ADC Touch not yet supported on this device"
+
+	CALFUNCTION(MX_UINT16, FC_CAL_ADC_Touch_, (MX_UINT8 Channel))
+	{
+		return 0;
+	}
+	#endif // MX_ADC_TOUCH
+
+#endif
+
+
+/* ADC Type 15 Supported Devices ***********************************************************
+// ATtiny441, ATtiny841: ADC0-7 = PA0-PA7, ADC8 = PB2, ADC9 = PB3, ADC10 = PB0, ADC11 = PB1
+// Channel in ADMUXA, reference in ADMUXB, ADLAR is in ADCSRB
+*******************************************************************************************/
+
+#ifdef MX_ADC_TYPE_15
+
+	CALFUNCTION(void, FC_CAL_ADC_Enable_, (MX_UINT8 Channel, MX_UINT8 Conv_Speed, MX_UINT8 Vref, MX_UINT8 T_Charge))
+	{
+		static const MX_UINT8 portb_bit[4] = {2, 3, 0, 1};		//ADC8-11
+
+		if (Channel < 8)
+		{
+			tris_reg = (MX_UINT8*) &DDRA;
+			tris_mask = 1 << Channel;
+		}
+		else
+		{
+			tris_reg = (MX_UINT8*) &DDRB;
+			tris_mask = 1 << portb_bit[(Channel - 8) & 3];
+		}
+
+		*tris_reg &= ~tris_mask;								//ADC pin is an input
+		ADCSRA = (1 << ADEN) | Conv_Speed;
+		ADCSRB |= (1 << ADLAR);									//left adjust result
+		ADMUXA = Channel;
+		if (Vref)
+			ADMUXB = (4 << REFS0);								//REFS 100: AREF pin, internal reference off
+		else
+			ADMUXB = 0;											//REFS 000: VCC
+
+		if (T_Charge > 0)
+			delay_us(T_Charge);									//wait the acquisition time
+
+		ADCSRA |= (1 << ADSC);									//begin next conversion
+	}
+
+	CALFUNCTION(MX_UINT16, FC_CAL_ADC_Sample_, (MX_UINT8 Sample_Mode))
+	{
+		MX_UINT16 iRetVal;
+
+		while(ADCSRA & (1 << ADSC));
+
+		if (Sample_Mode)
+		{
+			iRetVal = (ADCL >> 6);								//10-bit ADC
+			iRetVal |= (ADCH << 2);
+		}
+		else
+			iRetVal = ADCH;										//8-bit ADC
+
+		ADCSRA |= (1 << ADSC);									//begin next conversion
+
+		return (iRetVal);
+	}
+
+	CALFUNCTION(void, FC_CAL_ADC_Disable_, ())
+	{
+		ADCSRA &= ~(1 << ADEN);
 	}
 
 	#ifdef MX_ADC_TOUCH

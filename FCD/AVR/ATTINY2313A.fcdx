@@ -158,7 +158,7 @@
                 </prescale>
             </options>
         </interrupt>
-        <interrupt ident='IOCB0' type='multipin' name='IOC PORT B' handler='#ifndef MX_PCINT_HANDLER\n#define MX_PCINT_HANDLER\nISR(PCINT_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTB Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='PCMSK = %pB*v;\nGIMSK |= (1 &lt;&lt; PCIE);\n' disable='GIMSK &amp;= ~(1 &lt;&lt; PCIE);\n' >
+        <interrupt ident='IOCB0' type='multipin' name='IOC PORT B' handler='#ifndef MX_PCINT_HANDLER\n#define MX_PCINT_HANDLER\nISR(PCINT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTB Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='PCMSK = %pB*v;\nGIMSK |= (1 &lt;&lt; PCIE0);\n' disable='GIMSK &amp;= ~(1 &lt;&lt; PCIE0);\n' >
             <ioc config='0x0C' >
                 <rising port='1' mask='0xFF' />
                 <falling port='1' mask='0xFF' />
@@ -188,7 +188,7 @@
                 </edge>
             </options>
         </interrupt>
-        <interrupt ident='RXINT0' type='comms' name='UART0 RX' handler='#ifndef MX_UART0_RX_HANDLER\n#define MX_UART0_RX_HANDLER\nISR(USART0_RX_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART0 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='UCSR0B |= (1 &lt;&lt; RXCIE0);\n' disable='UCSR0B &amp;=  ~(1 &lt;&lt; RXCIE0);\n' />
+        <interrupt ident='RXINT0' type='comms' name='UART0 RX' handler='#ifndef MX_UART0_RX_HANDLER\n#define MX_UART0_RX_HANDLER\nISR(USART0_RX_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART0 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='UCSRB |= (1 &lt;&lt; RXCIE);\n' disable='UCSRB &amp;=  ~(1 &lt;&lt; RXCIE);\n' />
     </interrupts>
 </device>
 <inline >

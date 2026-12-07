@@ -35,6 +35,8 @@
  *  date  | by | description
  * -------+----+-----------------------------------------------------
  * 141116 | SK | Created
+ * 071226 | BR | Period/prescaler/duty now follow the PIC/AVR meaning used by the PWM component: prescaler
+ *        |    | scaled from the real timer clock, 10-bit duty = Duty/(4*(Period+1)), duty kept across period changes
  */
 
 
@@ -179,23 +181,91 @@ CALFUNCTION(void, FC_CAL_PWM_SetDuty10Bit_, (MX_UINT16 FCL_DUTY));
 TIM_HandleTypeDef	MX_TIM_HANDLE_X;
 TIM_OC_InitTypeDef	MX_CONFIG_OC_X;
 
+//Period and duty in the PIC/AVR scale used by the PWM component (duty is held in 10-bit units)
+#define MX_PWM_PR_X			CAL_APPEND(MX_PWM_PR_, MX_PWM_NUM)
+#define MX_PWM_DUTY10_X		CAL_APPEND(MX_PWM_DUTY10_, MX_PWM_NUM)
+MX_UINT16 MX_PWM_PR_X = 255;
+MX_UINT16 MX_PWM_DUTY10_X = 0;
+
+#undef MX_PWM_HAL_CHAN_X
+#if (MX_PWM_NUMBER_X == 1)
+	#define MX_PWM_HAL_CHAN_X	TIM_CHANNEL_1
+#elif (MX_PWM_NUMBER_X == 2)
+	#define MX_PWM_HAL_CHAN_X	TIM_CHANNEL_2
+#elif (MX_PWM_NUMBER_X == 3)
+	#define MX_PWM_HAL_CHAN_X	TIM_CHANNEL_3
+#else
+	#define MX_PWM_HAL_CHAN_X	TIM_CHANNEL_4
+#endif
+
+#ifndef MX_STARM_PWM_SHARED
+#define MX_STARM_PWM_SHARED
+
+//Kernel clock of a timer: its APB clock, doubled when that APB bus is divided
+static MX_UINT32 MX_STARM_PWM_TimerClock(TIM_TypeDef *tim)
+{
+	MX_UINT32 hclk = HAL_RCC_GetHCLKFreq();
+	MX_UINT32 pclk = HAL_RCC_GetPCLK1Freq();
+	#if !defined(STM32F0) && !defined(STM32G0) && !defined(STM32C0) && !defined(STM32U0)	// single APB bus families
+		if (0
+		#ifdef TIM1
+			|| tim == TIM1
+		#endif
+		#ifdef TIM8
+			|| tim == TIM8
+		#endif
+		#ifdef TIM9
+			|| tim == TIM9
+		#endif
+		#ifdef TIM10
+			|| tim == TIM10
+		#endif
+		#ifdef TIM11
+			|| tim == TIM11
+		#endif
+		#ifdef TIM15
+			|| tim == TIM15
+		#endif
+		#ifdef TIM16
+			|| tim == TIM16
+		#endif
+		#ifdef TIM17
+			|| tim == TIM17
+		#endif
+		#ifdef TIM20
+			|| tim == TIM20
+		#endif
+			)
+			pclk = HAL_RCC_GetPCLK2Freq();
+	#endif
+	if (pclk != hclk)
+		pclk = pclk * 2;
+	return pclk;
+}
+
+//Compare value for a duty held in 10-bit PIC units: duty10 / (4 * (PR + 1)) of the period
+static MX_UINT32 MX_STARM_PWM_Pulse(TIM_HandleTypeDef *htim, MX_UINT16 pr, MX_UINT16 duty10)
+{
+	MX_UINT32 arr = __HAL_TIM_GET_AUTORELOAD(htim);
+	return (MX_UINT32)(((uint64_t)duty10 * (arr + 1)) / (4UL * ((MX_UINT32)pr + 1)));
+}
+#endif
+
+static void CAL_APPEND(MX_PWM_ApplyDuty_, MX_PWM_NUM)(void)
+{
+	MX_CONFIG_OC_X.Pulse = MX_STARM_PWM_Pulse(&MX_TIM_HANDLE_X, MX_PWM_PR_X, MX_PWM_DUTY10_X);
+	__HAL_TIM_SET_COMPARE(&MX_TIM_HANDLE_X, MX_PWM_HAL_CHAN_X, MX_CONFIG_OC_X.Pulse);
+}
+
 CALFUNCTION(void, FC_CAL_PWM_Enable_, (void))
 {
 	GPIO_InitTypeDef GPIO_InitStruct;
-	MX_UINT16 pwm_chan;
 
 	MX_PWM_CLOCK_X();
 
-// Timer config
-	MX_TIM_HANDLE_X.Instance = MX_PWM_NAME_X;
-
-//	MX_TIM_HANDLE_X.Init.Prescaler = 1;
-	MX_TIM_HANDLE_X.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-	MX_TIM_HANDLE_X.Init.CounterMode = TIM_COUNTERMODE_UP;
-	MX_TIM_HANDLE_X.Init.RepetitionCounter = 0;
-
-	HAL_TIM_PWM_Init(&MX_TIM_HANDLE_X);
-	HAL_TIM_Base_Start(&MX_TIM_HANDLE_X);
+// Timer config - keeps the period from ChangePeriod (or 255, 1:1 by default)
+	if (MX_TIM_HANDLE_X.Instance != MX_PWM_NAME_X)
+		CALFUNCTION(, FC_CAL_PWM_ChangePeriod_, (MX_PWM_PR_X, 1));
 
 // GPIO initialization
 	GPIO_InitStruct.Pin = (1 << MX_PWM_PIN_X);
@@ -208,38 +278,17 @@ CALFUNCTION(void, FC_CAL_PWM_Enable_, (void))
 // PWM channel config
 	MX_CONFIG_OC_X.OCMode = TIM_OCMODE_PWM1;
 	MX_CONFIG_OC_X.OCIdleState = TIM_OCIDLESTATE_SET;
-	MX_CONFIG_OC_X.Pulse = 0;
+	MX_CONFIG_OC_X.Pulse = MX_STARM_PWM_Pulse(&MX_TIM_HANDLE_X, MX_PWM_PR_X, MX_PWM_DUTY10_X);
 	MX_CONFIG_OC_X.OCPolarity = TIM_OCPOLARITY_HIGH;
 	MX_CONFIG_OC_X.OCFastMode = TIM_OCFAST_ENABLE;
 
-#if (MX_PWM_NUMBER_X == 1)
-	pwm_chan = TIM_CHANNEL_1;
-#elif (MX_PWM_NUMBER_X == 2)
-	pwm_chan = TIM_CHANNEL_2;
-#elif (MX_PWM_NUMBER_X == 3)
-	pwm_chan = TIM_CHANNEL_3;
-#elif (MX_PWM_NUMBER_X == 4)
-	pwm_chan = TIM_CHANNEL_4;
-#endif
-
-	HAL_TIM_PWM_ConfigChannel(&MX_TIM_HANDLE_X, &MX_CONFIG_OC_X, pwm_chan);
-	HAL_TIM_PWM_Start(&MX_TIM_HANDLE_X, pwm_chan);
+	HAL_TIM_PWM_ConfigChannel(&MX_TIM_HANDLE_X, &MX_CONFIG_OC_X, MX_PWM_HAL_CHAN_X);
+	HAL_TIM_PWM_Start(&MX_TIM_HANDLE_X, MX_PWM_HAL_CHAN_X);
 }
 
 CALFUNCTION(void, FC_CAL_PWM_Disable_, (void))
 {
 	GPIO_InitTypeDef GPIO_InitStruct;
-	MX_UINT16 pwm_chan;
-
-#if (MX_PWM_NUMBER_X == 1)
-	pwm_chan = TIM_CHANNEL_1;
-#elif (MX_PWM_NUMBER_X == 2)
-	pwm_chan = TIM_CHANNEL_2;
-#elif (MX_PWM_NUMBER_X == 3)
-	pwm_chan = TIM_CHANNEL_3;
-#elif (MX_PWM_NUMBER_X == 4)
-	pwm_chan = TIM_CHANNEL_4;
-#endif
 
 	// GPIO revert to input
 	GPIO_InitStruct.Pin = (1 << MX_PWM_PIN_X);
@@ -248,56 +297,61 @@ CALFUNCTION(void, FC_CAL_PWM_Disable_, (void))
 	GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
 	HAL_GPIO_Init(MX_PWM_PORT_X, &GPIO_InitStruct);
 	//
-	HAL_TIM_PWM_Stop(&MX_TIM_HANDLE_X, pwm_chan);
+	HAL_TIM_PWM_Stop(&MX_TIM_HANDLE_X, MX_PWM_HAL_CHAN_X);
 }
 
+//Period and prescaler use the PIC/AVR meaning the PWM component calculates with:
+//  frequency = MX_CLK_SPEED / (4 * Prescaler * (Period + 1))
+//The timer prescaler is scaled from the real timer clock so the output matches that frequency.
 CALFUNCTION(void, FC_CAL_PWM_ChangePeriod_, (MX_UINT16 FCL_PERIOD, MX_UINT16 FCL_PRESCALER))
 {
-	MX_TIM_HANDLE_X.Instance = MX_PWM_NAME_X;
+	MX_UINT32 arr = (MX_UINT32)FCL_PERIOD + 1;
+	uint64_t psc;
 
-	MX_TIM_HANDLE_X.Init.Period = FCL_PERIOD;
-	MX_TIM_HANDLE_X.Init.Prescaler = FCL_PRESCALER -1;
+	if (FCL_PRESCALER == 0)
+		FCL_PRESCALER = 1;
+
+	MX_PWM_CLOCK_X();
+
+	MX_PWM_PR_X = FCL_PERIOD;
+
+	psc = ((uint64_t)MX_STARM_PWM_TimerClock(MX_PWM_NAME_X) * 4 * FCL_PRESCALER + (MX_CLK_SPEED / 2)) / MX_CLK_SPEED;
+	if (psc == 0)
+		psc = 1;
+
+	//Too slow for the 16-bit prescaler: move the excess into the period
+	while (psc > 65536 && arr < 32768)
+	{
+		psc = (psc + 1) / 2;
+		arr = arr * 2;
+	}
+	if (psc > 65536)
+		psc = 65536;
+
+	MX_TIM_HANDLE_X.Instance = MX_PWM_NAME_X;
+	MX_TIM_HANDLE_X.Init.Period = arr - 1;
+	MX_TIM_HANDLE_X.Init.Prescaler = (MX_UINT32)psc - 1;
+	MX_TIM_HANDLE_X.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+	MX_TIM_HANDLE_X.Init.CounterMode = TIM_COUNTERMODE_UP;
+	MX_TIM_HANDLE_X.Init.RepetitionCounter = 0;
+	MX_TIM_HANDLE_X.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
 	HAL_TIM_PWM_Init(&MX_TIM_HANDLE_X);
 	HAL_TIM_Base_Start(&MX_TIM_HANDLE_X);
+
+	//Keep the same duty cycle at the new period
+	CAL_APPEND(MX_PWM_ApplyDuty_, MX_PWM_NUM)();
 }
 
+//8-bit duty: Duty / (Period + 1), as on PIC/AVR
 CALFUNCTION(void, FC_CAL_PWM_SetDuty8Bit_, (MX_UINT8 FCL_DUTY))
 {
-	MX_UINT16 pwm_chan;
-
-#if (MX_PWM_NUMBER_X == 1)
-	pwm_chan = TIM_CHANNEL_1;
-#elif (MX_PWM_NUMBER_X == 2)
-	pwm_chan = TIM_CHANNEL_2;
-#elif (MX_PWM_NUMBER_X == 3)
-	pwm_chan = TIM_CHANNEL_3;
-#elif (MX_PWM_NUMBER_X == 4)
-	pwm_chan = TIM_CHANNEL_4;
-#endif
-
-	MX_CONFIG_OC_X.Pulse = FCL_DUTY;
-
-	HAL_TIM_PWM_ConfigChannel(&MX_TIM_HANDLE_X, &MX_CONFIG_OC_X, pwm_chan);
-	HAL_TIM_PWM_Start(&MX_TIM_HANDLE_X, pwm_chan);
+	MX_PWM_DUTY10_X = (MX_UINT16)FCL_DUTY << 2;
+	CAL_APPEND(MX_PWM_ApplyDuty_, MX_PWM_NUM)();
 }
 
+//10-bit duty: Duty / (4 * (Period + 1)), as on PIC/AVR
 CALFUNCTION(void, FC_CAL_PWM_SetDuty10Bit_, (MX_UINT16 FCL_DUTY))
 {
-	MX_UINT16 pwm_chan;
-
-	MX_CONFIG_OC_X.Pulse = FCL_DUTY;
-
-#if (MX_PWM_NUMBER_X == 1)
-	pwm_chan = TIM_CHANNEL_1;
-#elif (MX_PWM_NUMBER_X == 2)
-	pwm_chan = TIM_CHANNEL_2;
-#elif (MX_PWM_NUMBER_X == 3)
-	pwm_chan = TIM_CHANNEL_3;
-#elif (MX_PWM_NUMBER_X == 4)
-	pwm_chan = TIM_CHANNEL_4;
-#endif
-
-	HAL_TIM_PWM_ConfigChannel(&MX_TIM_HANDLE_X, &MX_CONFIG_OC_X, pwm_chan);
-	HAL_TIM_PWM_Start(&MX_TIM_HANDLE_X, pwm_chan);
+	MX_PWM_DUTY10_X = FCL_DUTY;
+	CAL_APPEND(MX_PWM_ApplyDuty_, MX_PWM_NUM)();
 }
-

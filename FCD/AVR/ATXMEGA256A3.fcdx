@@ -338,7 +338,7 @@
           name="IOC PORT A0"
           handler='#ifndef MX_PCAINT0_HANDLER\n#define MX_PCAINT0_HANDLER\nISR(PORTA_INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTA Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n'
           enable="PORTA.INT0MASK = %pA*v;\nPORTA.INTCTRL |=  (1 &lt;&lt; PORT_INT0LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTA.INTCTRL &amp;= ~(1 &lt;&lt; INT0LVL0);\n" >
+          disable="PORTA.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT0LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="0" mask="0xFF" />
           <falling port="0" mask="0xFF" />
@@ -351,7 +351,7 @@
           name="IOC PORT A1"
           handler='#ifndef MX_PCAINT1_HANDLER\n#define MX_PCAINT1_HANDLER\nISR(PORTA_INT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTA Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n'
           enable="PORTA.INT1MASK = %pA*v;\nPORTA.INTCTRL |=  (1 &lt;&lt; PORT_INT1LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTA.INTCTRL &amp;= ~(1 &lt;&lt; INT1LVL0);\n" >
+          disable="PORTA.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT1LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="0" mask="0xFF" />
           <falling port="0" mask="0xFF" />
@@ -364,7 +364,7 @@
           name="IOC PORT B0"
           handler="#ifndef MX_PCBINT0_HANDLER\n#define MX_PCBINT0_HANDLER\nISR(PORTB_INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTB Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTB.INT0MASK = %pA*v;\nPORTB.INTCTRL |=  (1 &lt;&lt; PORT_INT0LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTB.INTCTRL &amp;= ~(1 &lt;&lt; INT0LVL0);\n" >
+          disable="PORTB.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT0LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="1" mask="0xFF" />
           <falling port="1" mask="0xFF" />
@@ -377,7 +377,7 @@
           name="IOC PORT B1"
           handler="#ifndef MX_PCBINT1_HANDLER\n#define MX_PCBINT1_HANDLER\nISR(PORTB_INT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTB Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTB.INT1MASK = %pA*v;\nPORTB.INTCTRL |=  (1 &lt;&lt; PORT_INT1LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTB.INTCTRL &amp;= ~(1 &lt;&lt; INT1LVL0);\n" >
+          disable="PORTB.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT1LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="1" mask="0xFF" />
           <falling port="1" mask="0xFF" />
@@ -390,7 +390,7 @@
           name="IOC PORT C0"
           handler="#ifndef MX_PCCINT0_HANDLER\n#define MX_PCCINT0_HANDLER\nISR(PORTC_INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTC Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTC.INT0MASK = %pA*v;\nPORTC.INTCTRL |=  (1 &lt;&lt; PORT_INT0LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTC.INTCTRL &amp;= ~(1 &lt;&lt; INT0LVL0);\n" >
+          disable="PORTC.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT0LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="2" mask="0xFF" />
           <falling port="2" mask="0xFF" />
@@ -403,7 +403,7 @@
           name="IOC PORT C1"
           handler="#ifndef MX_PCCINT1_HANDLER\n#define MX_PCCINT1_HANDLER\nISR(PORTC_INT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTC Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTC.INT1MASK = %pA*v;\nPORTC.INTCTRL |=  (1 &lt;&lt; PORT_INT1LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTC.INTCTRL &amp;= ~(1 &lt;&lt; INT1LVL0);\n" >
+          disable="PORTC.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT1LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="2" mask="0xFF" />
           <falling port="2" mask="0xFF" />
@@ -416,7 +416,7 @@
           name="IOC PORT D0"
           handler="#ifndef MX_PCDINT0_HANDLER\n#define MX_PCDINT0_HANDLER\nISR(PORTD_INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTD Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTD.INT0MASK = %pA*v;\nPORTD.INTCTRL |=  (1 &lt;&lt; PORT_INT0LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTD.INTCTRL &amp;= ~(1 &lt;&lt; INT0LVL0);\n" >
+          disable="PORTD.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT0LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="3" mask="0xFF" />
           <falling port="3" mask="0xFF" />
@@ -429,7 +429,7 @@
           name="IOC PORT D1"
           handler="#ifndef MX_PCDINT1_HANDLER\n#define MX_PCDINT1_HANDLER\nISR(PORTD_INT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTD Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTD.INT1MASK = %pA*v;\nPORTD.INTCTRL |=  (1 &lt;&lt; PORT_INT1LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTD.INTCTRL &amp;= ~(1 &lt;&lt; INT1LVL0);\n" >
+          disable="PORTD.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT1LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="3" mask="0xFF" />
           <falling port="3" mask="0xFF" />
@@ -442,7 +442,7 @@
           name="IOC PORT E0"
           handler="#ifndef MX_PCEINT0_HANDLER\n#define MX_PCEINT0_HANDLER\nISR(PORTE_INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTE Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTE.INT0MASK = %pA*v;\nPORTE.INTCTRL |=  (1 &lt;&lt; PORT_INT0LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTE.INTCTRL &amp;= ~(1 &lt;&lt; INT0LVL0);\n" >
+          disable="PORTE.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT0LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="4" mask="0xFF" />
           <falling port="4" mask="0xFF" />
@@ -455,7 +455,7 @@
           name="IOC PORT E1"
           handler="#ifndef MX_PCEINT1_HANDLER\n#define MX_PCEINT1_HANDLER\nISR(PORTE_INT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTE Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTE.INT1MASK = %pA*v;\nPORTE.INTCTRL |=  (1 &lt;&lt; PORT_INT1LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTE.INTCTRL &amp;= ~(1 &lt;&lt; INT1LVL0);\n" >
+          disable="PORTE.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT1LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="4" mask="0xFF" />
           <falling port="4" mask="0xFF" />
@@ -468,7 +468,7 @@
           name="IOC PORT F0"
           handler="#ifndef MX_PCFINT0_HANDLER\n#define MX_PCFINT0_HANDLER\nISR(PORTF_INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTF Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTF.INT0MASK = %pA*v;\nPORTF.INTCTRL |=  (1 &lt;&lt; PORT_INT0LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTF.INTCTRL &amp;= ~(1 &lt;&lt; INT0LVL0);\n" >
+          disable="PORTF.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT0LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="5" mask="0xFF" />
           <falling port="5" mask="0xFF" />
@@ -481,7 +481,7 @@
           name="IOC PORT F1"
           handler="#ifndef MX_PCFINT1_HANDLER\n#define MX_PCFINT1_HANDLER\nISR(PORTF_INT1_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTF Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="PORTF.INT1MASK = %pA*v;\nPORTF.INTCTRL |=  (1 &lt;&lt; PORT_INT1LVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="PORTF.INTCTRL &amp;= ~(1 &lt;&lt; INT1LVL0);\n" >
+          disable="PORTF.INTCTRL &amp;= ~(1 &lt;&lt; PORT_INT1LVL0_bp);\n" >
         <ioc config="0x0C">
           <rising port="5" mask="0xFF" />
           <falling port="5" mask="0xFF" />
@@ -530,7 +530,7 @@
           name="UARTE0 RX"
           handler="#ifndef MX_UARTE0_RX_HANDLER\n#define MX_UARTE0_RX_HANDLER\nISR(USARTE0_RXC_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UARTE0 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
           enable="USARTE0.CTRLA |= (1 &lt;&lt; USART_RXCINTLVL0_bp);\nPMIC.CTRL |= PMIC_LOLVLEN_bm;\nsei();\n"
-          disable="USARTCE.CTRLA &amp;=  ~(1 &lt;&lt; USART_RXCINTLVL0_bp);\n" >
+          disable="USARTE0.CTRLA &amp;=  ~(1 &lt;&lt; USART_RXCINTLVL0_bp);\n" >
       </interrupt>
 
       <interrupt

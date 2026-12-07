@@ -98,8 +98,8 @@
     </adc>
     <eeprom type='1' bytes='256' />
     <spi >
-        <miso port='0' pin='5' />
-        <mosi port='0' pin='6' />
+        <miso port='0' pin='6' />
+        <mosi port='0' pin='5' />
         <clk port='0' pin='4' />
         <ss port='0' pin='0' />
     </spi>
@@ -171,10 +171,10 @@
                 <falling port='1' mask='0xFF' />
             </ioc>
         </interrupt>
-        <interrupt ident='INT0' type='pin' name='INT0 Input' handler='#ifndef MX_INT0_HANDLER\n#define MX_INT0_HANDLER\nISR(INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;INT0 Input&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='GIMSK |= (1 &lt;&lt; INT0);\n' disable='GIMSK &amp;= ~(1 &lt;&lt; INT0);\n' >
+        <interrupt ident='INT0' type='pin' name='INT0 Input' handler='#ifndef MX_INT0_HANDLER\n#define MX_INT0_HANDLER\nISR(EXT_INT0_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;INT0 Input&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='GIMSK |= (1 &lt;&lt; INT0);\n' disable='GIMSK &amp;= ~(1 &lt;&lt; INT0);\n' >
             <ioc config='3' >
-                <rising port='3' mask='4' />
-                <falling port='3' mask='4' />
+                <rising port='1' mask='4' />
+                <falling port='1' mask='4' />
             </ioc>
             <options >
                 <edge name='Interrupt Edge Select' >
