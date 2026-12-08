@@ -133,7 +133,6 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 				<event class='System' event='User' target='Ev_User' />
 				<event class='System' event='Timer' target='Ev_Timer' />
 				<event class='Compile' event='AddVar' target='Ev_AddVar' />
-				<event class='Components' event='Resize' target='Ev_Resize' />
 				<event class='Components' event='Property' target='Ev_Property' />
 				<event class='Components' event='Initialise' target='Ev_Initialise' />
 				<event class='Simulation' event='Start' target='Ev_Start' />
@@ -728,7 +727,6 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 							<argument exp='&quot;Padding&quot;' />
 							<argument exp='(HAlignment != 1) || (VAlignment != 1)' />
 						</command>
-						<command class_type='call' title='Position the text label' macro='Prv_PositionText' />
 					</flowline>
 				</macro>
 				<macro >
@@ -874,63 +872,6 @@ ParHandle|HANDLE|The handle of the component that was clicked' />
 				<macro >
 					<flowline name='Main' description='' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Ev_Resize' description='Sent to the mouse target when the user has altered the position of a component child' statediag='0' >
-						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Component' type='h32' description='The component that has been altered' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='PrevPos' type='h32' description='The position of the object before the start of positioning' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<param name='Final' type='b1' description='True if this is the end of a drag operation' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
-						<command class_type='call' title='Position the text label' macro='Prv_PositionText' />
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_PositionText' description='Simulation only - positions the text label inside the component area, inset by the Padding property.' statediag='0' >
-						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<local name='Pos' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
-							<array size='4' />
-						</local>
-						<local name='Pad' type='s32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
-						<command class_type='sim' title='Get Padding' macro='Component.Property.GetValue' >
-							<return exp='.Pad' />
-							<argument exp='this' />
-							<argument exp='&quot;Padding&quot;' />
-						</command>
-						<command class_type='sim' title='Get component area' macro='Panel.Position.GetActual2dPosition' >
-							<return exp='.Pos' />
-							<argument exp='this' />
-						</command>
-						<command class_type='calculation' title='Inset by the padding on all sides' >
-							<exp exp='.Pos[0] = .Pos[0] + .Pad' />
-							<exp exp='.Pos[1] = .Pos[1] + .Pad' />
-							<exp exp='.Pos[2] = .Pos[2] - (.Pad * 2)' />
-							<exp exp='.Pos[3] = .Pos[3] - (.Pad * 2)' />
-						</command>
-						<command class_type='decision' title='Keep a minimum width' exp='.Pos[2] &lt; 1' swap='0' >
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.Pos[2] = 1' />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-						<command class_type='decision' title='Keep a minimum height' exp='.Pos[3] &lt; 1' swap='0' >
-							<flowline >
-								<command class_type='calculation' title='Calculation' >
-									<exp exp='.Pos[3] = 1' />
-								</command>
-							</flowline>
-							<flowline />
-						</command>
-						<command class_type='sim' title='Position text label' macro='Panel.Position.SetActual2dPosition' >
-							<argument exp='Text1' />
-							<argument exp='.Pos[0]' />
-							<argument exp='.Pos[1]' />
-							<argument exp='.Pos[2]' />
-							<argument exp='.Pos[3]' />
-							<argument exp='1' />
-						</command>
 					</flowline>
 				</macro>
 			</macros>
