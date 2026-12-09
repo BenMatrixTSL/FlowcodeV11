@@ -22,7 +22,7 @@
   // Dynamic fonts - binary font files (displays/BinaryFonts/*.bin, as exported by the gLCD font library)
   // are linked to a font index by the embedded SetExternalFont macro, which sends a Load Font action (Type 6).
   // Font indexes without a loaded font fall back to the built in WebMirrorFont tables.
-  var dc_font_path = &quot;fonts/&quot;;   // Folder holding the .bin font files, relative to this page
+  var dc_font_path = &quot;Fonts/&quot;;   // Folder holding the .bin font files, relative to this page
   var dc_font_timeout = 5000;    // Time in ms to wait for a font file before using the built in font
   var dc_fonts = [];             // Font assigned to each font index
   var dc_font_cache = {};        // Parsed fonts by filename
@@ -169,6 +169,355 @@
   function dc_font_stat(index, stat)
   {
     return (stat == 1) ? dc_fonts[index].font.height : dc_fonts[index].spacing;
+  }
+
+  // Bitmaps for the web mirror are loaded from the EB3 Bitmap URL property (U record at the start of the scene)
+  // plus the bitmap file name, e.g. https://example.com/images/ + logo.bmp. Scenes and bitmap changes are held
+  // back until their images have loaded (shares the font hold back) so everything is drawn in the right order.
+  var dc_bitmap_files = [];      // Bitmap file of each item, by 0-indexed item ID
+  var dc_images = {};            // Loaded images by URL, null while loading or if the image failed
+
+  function dc_bitmap_url(file)
+  {
+    return FCV_BITMAPURL ? FCV_BITMAPURL.replace(/\/?$/, &quot;/&quot;) + file : &quot;&quot;;
+  }
+
+  function dc_bitmap_need(file)
+  {
+    const url = dc_bitmap_url(file);
+    if (!url || (url in dc_images))
+      return;
+    dc_images[url] = null;
+    dc_font_pending++;
+    let settled = false;
+    const done = (img) =&gt; {
+      if (settled) return;
+      settled = true;
+      dc_images[url] = img;
+      dc_font_pending--;
+      dc_font_release();
+    };
+    const load = (cors) =&gt; {
+      const img = new Image();
+      if (cors) img.crossOrigin = &quot;anonymous&quot;;    // Lets transparency read the pixels if the server allows it
+      img.onload = () =&gt; { img.dc_cors = cors; done(img); };
+      img.onerror = () =&gt; { if (cors) load(false); else { console.log(&quot;Bitmap &quot; + url + &quot; could not be loaded&quot;); done(null); } };
+      img.src = url;
+    };
+    setTimeout(() =&gt; { if (!settled) console.log(&quot;Bitmap &quot; + url + &quot; timed out&quot;); done(null); }, dc_font_timeout);
+    load(true);
+  }
+
+  // Copy of the image with the transparent colour made see through, cached per colour
+  function dc_bitmap_keyed(img, r, g, b)
+  {
+    const key = r + &quot;,&quot; + g + &quot;,&quot; + b;
+    img.dc_keyed = img.dc_keyed || {};
+    if (!img.dc_keyed[key])
+    {
+      let out = img;
+      if (img.dc_cors)
+      {
+        try
+        {
+          const c = document.createElement(&quot;canvas&quot;);
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          const x = c.getContext(&quot;2d&quot;);
+          x.drawImage(img, 0, 0);
+          const d = x.getImageData(0, 0, c.width, c.height);
+          for (let i = 0; i &lt; d.data.length; i += 4)
+            if ((d.data[i] == r) &amp;&amp; (d.data[i + 1] == g) &amp;&amp; (d.data[i + 2] == b))
+              d.data[i + 3] = 0;
+          x.putImageData(d, 0, 0);
+          out = c;
+        }
+        catch (e) { console.log(&quot;Bitmap transparency: &quot; + e); }
+      }
+      else
+        console.log(&quot;Bitmap transparency needs the image server to allow cross origin requests (CORS): &quot; + img.src);
+      img.dc_keyed[key] = out;
+    }
+    return img.dc_keyed[key];
+  }
+
+  // Draws the bitmap of a 0-indexed item: colour slot 0 = scaled, transparency on; slot 1 = transparent colour
+  function dc_bitmap_draw(id)
+  {
+    const file = dc_bitmap_files[id];
+    const img = file ? dc_images[dc_bitmap_url(file)] : null;
+    if (!img)
+      return;
+    const col = (id &lt; FCV_MAXOBJECTS) ? FCV_OBJECTCOLOUR[id] : FCV_WIDGETCOLOUR[id - FCV_MAXOBJECTS];
+    const src = col[0][1] ? dc_bitmap_keyed(img, col[1][0], col[1][1], col[1][2]) : img;
+    const ctx = dc_graph_ctx();
+    ctx.imageSmoothingEnabled = false;
+    if (col[0][0])
+      ctx.drawImage(src, FCV_X[id], FCV_Y[id], FCV_W[id], FCV_H[id]);
+    else
+      ctx.drawImage(src, FCV_X[id], FCV_Y[id]);
+  }
+
+  // Walks the scene records the same way DrawScene does and starts loading every bitmap it uses
+  function dc_bitmap_scene(data, count)
+  {
+    let i = 0;
+    const str = () =&gt; { let s = &quot;&quot;; while ((i &lt; count) &amp;&amp; data[i]) s += String.fromCharCode(data[i++]); i++; return s; };
+    while (i &lt; count)
+    {
+      const h = data[i++];
+      if (h == 70) { i += 3; str(); }
+      else if (h == 85) str();
+      else if (h == 77) i += 10;
+      else if (h == 67) i += 3;
+      else if (h == 79) i += 19;
+      else if (h == 87) i += 25;
+      else if (h == 66) { i += 19; const f = str(); if (f) dc_bitmap_need(f); }
+      else if (h == 83) { i += 3; str(); }
+    }
+  }
+
+  // Font records at the start of a scene, added by the E-Blocks 3 component: &apos;F&apos;, font index, character spacing,
+  // space width, file name, 0. Starts loading any font the page does not have yet so text matches the display.
+  function dc_font_scene(data, count)
+  {
+    let i = 0;
+    while ((i + 1 &lt; count) &amp;&amp; ((data[i] == 70) || (data[i] == 85)))
+    {
+      if (data[i] == 85)
+      {
+        let url = &quot;&quot;;
+        i++;
+        while ((i &lt; count) &amp;&amp; data[i])
+          url += String.fromCharCode(data[i++]);
+        i++;
+        if (url)
+          FCV_BITMAPURL = url;
+        continue;
+      }
+      const index = data[i + 1], spacing = data[i + 2], spacewidth = data[i + 3];
+      let file = &quot;&quot;;
+      i += 4;
+      while ((i &lt; count) &amp;&amp; data[i])
+        file += String.fromCharCode(data[i++]);
+      i++;
+      if (file &amp;&amp; (!dc_fonts[index] || (dc_fonts[index].file != file)))
+        dc_font_load(index, file, spacing, spacewidth, FCV_BITMAPURL);
+    }
+    return i;
+  }
+
+  // Full window mirror: the canvas is scaled to fit the browser window keeping its shape, everything else is hidden.
+  // FCM_OnClick maps clicks back to display pixels from the canvas position and scale.
+  document.head.insertAdjacentHTML(&quot;beforeend&quot;, &quot;&lt;style&gt;&quot; +
+    &quot;html, body { margin: 0 !important; height: 100%; overflow: hidden; background-color: #202020 !important; }&quot; +
+    &quot;.container &gt; div:not(#id_079f1_WebCanvas1) { display: none !important; }&quot; +
+    &quot;#id_079f1_WebCanvas1 &gt; div { position: fixed !important; left: 0 !important; top: 0 !important;&quot; +
+    &quot; width: 100vw !important; height: 100vh !important; line-height: normal !important; }&quot; +
+    &quot;#id_079f1_WebCanvas1 canvas { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }&quot; +
+    &quot;&lt;/style&gt;&quot;);
+
+  // Reconnect automatically when the MQTT connection drops or fails to open (the Reconnect button is hidden).
+  // The subscriptions are made again by OnMqttConnected.
+  var dc_mqtt_timer = 0;
+  function dc_mqtt_retry()
+  {
+    if (dc_mqtt_timer) return;
+    console.log(&quot;mqtt: reconnecting in 3 seconds&quot;);
+    dc_mqtt_timer = setTimeout(() =&gt; { dc_mqtt_timer = 0; FCM_OnClickConnect(); }, 3000);
+  }
+
+
+  // Graphs drawn by the cap touch display firmware (3.1 or later, DC_Graph on E-Blocks 3).
+  // The firmware publishes each graph command it receives as a JSON action and this code draws it
+  // the same way the firmware does, so the mirror matches the display.
+  //   Type 7 create: g = graph 0-3, k = 0 scrolling / 1 XY, x, y, w, h, x0, x1, y0, y1 = X and Y ranges,
+  //                  n = number of points, d = [X divisions, X minor, Y divisions, Y minor],
+  //                  c = RGB x 4: border, background, grid, minor grid
+  //   Type 8 data:   g = graph, t = trace 0-5, x, y = data value (x only used by XY graphs)
+  var dc_graphs = [];
+  var dc_graph_frame = 0;         // requestAnimationFrame handle while a redraw is waiting
+  const dc_graph_trace = [&quot;#ff0000&quot;, &quot;#00ff00&quot;, &quot;#0000ff&quot;, &quot;#8000ff&quot;, &quot;#ff0080&quot;, &quot;#80ff00&quot;];
+
+  function dc_graph_ctx()
+  {
+    const canvas = document.getElementById(&quot;079f1_WebCanvas1&quot;) || document.querySelector(&quot;canvas&quot;);
+    return canvas.getContext(&quot;2d&quot;);
+  }
+
+  function dc_graph_rgb(c, slot)
+  {
+    return &quot;rgb(&quot; + c[slot * 3] + &quot;,&quot; + c[slot * 3 + 1] + &quot;,&quot; + c[slot * 3 + 2] + &quot;)&quot;;
+  }
+
+  // MapFunction MapInt with clamping, integer maths as on the display
+  function dc_graph_map(v, inmin, inmax, outmax)
+  {
+    if (v &lt; inmin) v = inmin;
+    if (v &gt; inmax) v = inmax;
+    return Math.trunc((v - inmin) * outmax / (inmax - inmin));
+  }
+
+  // Adds a 1 pixel line to the current path, end points included, so lines look like the display&apos;s
+  function dc_graph_line(ctx, x0, y0, x1, y1)
+  {
+    const dx = Math.abs(x1 - x0), sx = (x0 &lt; x1) ? 1 : -1;
+    const dy = -Math.abs(y1 - y0), sy = (y0 &lt; y1) ? 1 : -1;
+    let err = dx + dy;
+    for (;;)
+    {
+      ctx.rect(x0, y0, 1, 1);
+      if ((x0 == x1) &amp;&amp; (y0 == y1)) break;
+      const e2 = 2 * err;
+      if (e2 &gt;= dy) { err += dy; x0 += sx; }
+      if (e2 &lt;= dx) { err += dx; y0 += sy; }
+    }
+  }
+
+  function dc_graph_lines(ctx, colour, lines)
+  {
+    if (!lines.length) return;
+    ctx.beginPath();
+    for (const l of lines)
+      dc_graph_line(ctx, l[0], l[1], l[2], l[3]);
+    ctx.fillStyle = colour;
+    ctx.fill();
+  }
+
+  // Border, background and grid, as GraphDrawArea / GraphDrawGrid
+  function dc_graph_area(ctx, gr)
+  {
+    const x = gr.x, y = gr.y, w = gr.w, h = gr.h, d = gr.d;
+    dc_graph_lines(ctx, dc_graph_rgb(gr.c, 0), [[x, y, x + w, y], [x + w, y, x + w, y + h], [x + w, y + h, x, y + h], [x, y + h, x, y]]);
+    ctx.fillStyle = dc_graph_rgb(gr.c, 1);
+    ctx.fillRect(x + 1, y + 1, w - 1, h - 1);
+
+    const major = [], minor = [];
+    const xs = d[0] ? Math.trunc(w / d[0]) : 0, ys = d[2] ? Math.trunc(h / d[2]) : 0;
+    if (d[0] &gt; 1)
+      for (let i = 1; i &lt; d[0]; i++) major.push([i * xs + x, y + 1, i * xs + x, y + h - 1]);
+    if (d[2] &gt; 1)
+      for (let i = 1; i &lt; d[2]; i++) major.push([x + 1, i * ys + y, x + w - 1, i * ys + y]);
+    if (d[1] &gt; 1)
+      for (let i = 0; i &lt; d[0]; i++)
+        for (let s = 1; s &lt; d[1]; s++)
+        {
+          const px = i * xs + s * Math.trunc(xs / d[1]) + x;
+          minor.push([px, y + 1, px, y + h - 1]);
+        }
+    if (d[3] &gt; 1)
+      for (let i = 0; i &lt; d[2]; i++)
+        for (let s = 1; s &lt; d[3]; s++)
+        {
+          const py = i * ys + s * Math.trunc(ys / d[3]) + y;
+          minor.push([x + 1, py, x + w - 1, py]);
+        }
+    dc_graph_lines(ctx, dc_graph_rgb(gr.c, 2), major);
+    dc_graph_lines(ctx, dc_graph_rgb(gr.c, 3), minor);
+  }
+
+  // Scrolling graph: redraws the whole graph after it scrolls. The display erases and redraws each
+  // segment, the end result is the same. Coalesced to one redraw per frame so bursts of data stay fast.
+  function dc_graph_redraw(ctx, gr)
+  {
+    gr.dirty = false;
+    dc_graph_area(ctx, gr);
+    for (let t = 0; t &lt;= gr.maxch; t++)
+    {
+      const lines = [];
+      for (let s = 0; s &lt; gr.n - 1; s++)
+        lines.push([gr.px[t][s + 1] + gr.x, gr.py[t][s + 1] + gr.y, gr.px[t][s] + gr.x, gr.py[t][s] + gr.y]);
+      dc_graph_lines(ctx, dc_graph_trace[t], lines);
+    }
+  }
+
+  // Draws any waiting redraws now, called before a new scene is drawn so the order matches the display
+  function dc_graph_flush()
+  {
+    if (dc_graph_frame) { cancelAnimationFrame(dc_graph_frame); dc_graph_frame = 0; }
+    let ctx = null;
+    for (const gr of dc_graphs)
+      if (gr &amp;&amp; gr.dirty)
+        dc_graph_redraw(ctx || (ctx = dc_graph_ctx()), gr);
+  }
+
+  function dc_graph_create(m)
+  {
+    const gr = {
+      x: m.x, y: m.y, w: m.w, h: m.h, x0: m.x0, x1: m.x1, y0: m.y0, y1: m.y1,
+      xy: m.k != 0, n: m.n, d: m.d, c: m.c, maxch: 0, dirty: false,
+      xp: [0, 0, 0, 0, 0, 0], queued: [0, 0, 0, 0, 0, 0], px: [], py: []
+    };
+    for (let t = 0; t &lt; 6; t++)
+    {
+      gr.px.push(new Array(Math.max(gr.n, 2)).fill(0));
+      gr.py.push(new Array(Math.max(gr.n, 2)).fill(0));
+    }
+    dc_graphs[m.g] = gr;
+    dc_graph_area(dc_graph_ctx(), gr);
+  }
+
+  // As GraphDrawData in the display firmware
+  function dc_graph_data(m)
+  {
+    const gr = dc_graphs[m.g], t = m.t;
+    if (!gr || !(t &lt; 6) || !(gr.n &gt; 1) || !(gr.n &lt;= 180) || (gr.y0 == gr.y1) || (gr.xy &amp;&amp; (gr.x0 == gr.x1)))
+      return;
+    const px = gr.px[t], py = gr.py[t];
+
+    if (gr.xy)
+    {
+      px[1] = px[0]; py[1] = py[0];
+      px[0] = dc_graph_map(m.x, gr.x0, gr.x1, gr.w);
+      py[0] = gr.h - dc_graph_map(m.y, gr.y0, gr.y1, gr.h);
+      if (gr.xp[t] &gt; 0)
+        dc_graph_lines(dc_graph_ctx(), dc_graph_trace[t], [[px[0] + gr.x, py[0] + gr.y, px[1] + gr.x, py[1] + gr.y]]);
+      else
+        gr.xp[t] = 1;
+      return;
+    }
+
+    if (gr.xp[t] &lt; gr.n)
+    {
+      // Filling from left to right
+      if (t &gt; gr.maxch) gr.maxch = t;
+      for (let i = gr.xp[t]; i &gt; 0; i--) { px[i] = px[i - 1]; py[i] = py[i - 1]; }
+      px[0] = dc_graph_map(gr.xp[t], 0, gr.n - 1, gr.w);
+      py[0] = gr.h - dc_graph_map(m.y, gr.y0, gr.y1, gr.h);
+      if (gr.xp[t] &gt; 0)
+      {
+        if (gr.dirty) dc_graph_flush();
+        dc_graph_lines(dc_graph_ctx(), dc_graph_trace[t], [[px[1] + gr.x, py[1] + gr.y, px[0] + gr.x, py[0] + gr.y]]);
+      }
+      gr.xp[t]++;
+      return;
+    }
+
+    // Full: scroll once every trace up to the highest one has a new sample
+    gr.queued[t] = m.y;
+    if (t != gr.maxch)
+      return;
+    for (let c = 0; c &lt;= gr.maxch; c++)
+    {
+      const ys = gr.py[c];
+      for (let i = gr.n - 1; i &gt; 0; i--) ys[i] = ys[i - 1];
+      ys[0] = gr.h - dc_graph_map(gr.queued[c], gr.y0, gr.y1, gr.h);
+    }
+    gr.dirty = true;
+    if (!dc_graph_frame)
+      dc_graph_frame = requestAnimationFrame(() =&gt; { dc_graph_frame = 0; dc_graph_flush(); });
+  }
+
+  function dc_graph_action(message)
+  {
+    try
+    {
+      const m = JSON.parse(message);
+      if (!(m.g &gt;= 0) || !(m.g &lt; 4)) return;
+      if (m.Type == 7) dc_graph_create(m);
+      else if (m.Type == 8) dc_graph_data(m);
+    }
+    catch (e) { console.log(&quot;graph action: &quot; + e); }
   }
 
   // Page title and unique ID. The page is opened as  page.html?uid=94A9900F40A4  where the uid is the
@@ -513,7 +862,7 @@
 					<def class_type='variable' name='Object_Ellipse' type='u8' description='' isconst='1' isHidden='0' isinit='1' usrinit='3' setinit='3' />
 				</variable>
 				<variable public='0' >
-					<def class_type='variable' name='Object_Bitmap' type='s32' description='' isconst='1' isHidden='0' isinit='1' usrinit='5' setinit='5' />
+					<def class_type='variable' name='Object_Bitmap' type='s32' description='' isconst='1' isHidden='0' isinit='1' usrinit='8' setinit='8' />
 				</variable>
 				<variable public='0' >
 					<def class_type='variable' name='Widget_CircularSlider' type='u8' description='Widget type: touchable circular slider, 270 degree arc with a round thumb' isconst='1' isHidden='0' isinit='1' usrinit='9' setinit='9' />
@@ -583,6 +932,8 @@
 								</command>
 							</flowline>
 						</command>
+						<command class_type='native' title='Space and missing characters: the built in font tables start at 33' ccode='if (!(FCR_RETVAL &gt; 0))
+  FCR_RETVAL = (FCL_CHARACTER == 32) ? Math.max(2, Math.round(FCM_ReadFontStat(FCL_FONT, 1) / 4)) : 0;' language='C' />
 					</flowline>
 				</macro>
 				<macro >
@@ -606,6 +957,7 @@
 						<local name='colours' type='s32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' >
 							<array size='12' />
 						</local>
+						<local name='RecType' type='u8' description='Record header byte, kept so that record data read later cannot be mistaken for a header' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='loop' title='Loop' type='0' exp='.Idx &lt; mqttcount' >
 							<flowline >
 								<command class_type='call' title='User Macro' macro='Prv_GetDCArray' >
@@ -614,10 +966,36 @@
 									<argument exp='1' />
 									<argument exp='.SceneIndex' />
 								</command>
-								<command class_type='calculation' title='Calculation' >
+								<command class_type='calculation' title='Keep the record header' >
+									<exp exp='.RecType = .Data[0]' />
 									<exp exp='.idx = .idx + 1' />
 								</command>
-								<command class_type='decision' title='Background Colour' exp='.Data[0] == 67' swap='0' >
+								<command class_type='decision' title='Bitmap URL record (U), already read by dc_font_scene' exp='.RecType == 85' swap='0' >
+									<flowline >
+										<command class_type='native' title='Skip the URL' ccode='while ((FCL_IDX &lt; FCV_MQTTCOUNT) &amp;&amp; FCV_MQTTDATA[FCL_IDX]) FCL_IDX++;
+FCL_IDX++;' language='C' />
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='decision' title='Font record (F), already loaded by dc_font_scene' exp='.RecType == 70' swap='0' >
+									<flowline >
+										<command class_type='native' title='Skip index, spacing, space width and the file name' ccode='FCL_IDX = FCL_IDX + 3;
+while ((FCL_IDX &lt; FCV_MQTTCOUNT) &amp;&amp; FCV_MQTTDATA[FCL_IDX]) FCL_IDX++;
+FCL_IDX++;' language='C' />
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='decision' title='Max objects and widgets (M record), so widget IDs match the display' exp='.RecType == 77' swap='0' >
+									<flowline >
+										<command class_type='native' title='5 ASCII digits each' ccode='FCV_MAXOBJECTS = 0;
+FCV_MAXWIDGETS = 0;
+for (let i = 0; i &lt; 5; i++) FCV_MAXOBJECTS = (FCV_MAXOBJECTS * 10) + (FCV_MQTTDATA[FCL_IDX + i] - 48);
+for (let i = 5; i &lt; 10; i++) FCV_MAXWIDGETS = (FCV_MAXWIDGETS * 10) + (FCV_MQTTDATA[FCL_IDX + i] - 48);
+FCL_IDX = FCL_IDX + 10;' language='C' />
+									</flowline>
+									<flowline />
+								</command>
+								<command class_type='decision' title='Background Colour' exp='.RecType == 67' swap='0' >
 									<flowline >
 										<command class_type='native' title='JavaScript' ccode='console.log(&quot;BgColour&quot;);' language='C' />
 										<command class_type='call' title='User Macro' macro='Prv_GetDCArray' >
@@ -638,7 +1016,7 @@
 									</flowline>
 									<flowline />
 								</command>
-								<command class_type='decision' title='Object Header' exp='.Data[0] == 79' swap='0' >
+								<command class_type='decision' title='Object Header' exp='.RecType == 79' swap='0' >
 									<flowline >
 										<command class_type='native' title='JavaScript' ccode='console.log(&quot;Object&quot;);' language='C' />
 										<command class_type='call' title='User Macro' macro='Prv_GetDCArray' >
@@ -675,7 +1053,7 @@
 									</flowline>
 									<flowline />
 								</command>
-								<command class_type='decision' title='Widget Header' exp='.Data[0] == 87' swap='0' >
+								<command class_type='decision' title='Widget Header' exp='.RecType == 87' swap='0' >
 									<flowline >
 										<command class_type='native' title='JavaScript' ccode='console.log(&quot;Widget&quot;);' language='C' />
 										<command class_type='call' title='User Macro' macro='Prv_GetDCArray' >
@@ -724,7 +1102,7 @@
 									</flowline>
 									<flowline />
 								</command>
-								<command class_type='decision' title='Bitmap Header' exp='.Data[0] == 66' swap='0' >
+								<command class_type='decision' title='Bitmap Header' exp='.RecType == 66' swap='0' >
 									<flowline >
 										<command class_type='native' title='JavaScript' ccode='console.log(&quot;Bitmap&quot;);' language='C' />
 										<command class_type='call' title='User Macro' macro='Prv_GetDCArray' >
@@ -786,7 +1164,7 @@
 												</command>
 												<command class_type='call' title='User Macro' macro='CreateWidget' >
 													<return exp='.LastID' />
-													<argument exp='.Data[0]' />
+													<argument exp='8' />
 													<argument exp='.Data[2] + (.Data[3] &lt;&lt; 8)' />
 													<argument exp='.Data[4] + (.Data[5] &lt;&lt; 8)' />
 													<argument exp='.Data[6] + (.Data[7] &lt;&lt; 8)' />
@@ -811,10 +1189,12 @@
 												</command>
 											</flowline>
 										</command>
+										<command class_type='native' title='Remember the bitmap file of the item and draw it' ccode='dc_bitmap_files[FCL_LASTID - 1] = FCL_STR;
+dc_bitmap_draw(FCL_LASTID - 1);' language='C' />
 									</flowline>
 									<flowline />
 								</command>
-								<command class_type='decision' title='String Header' exp='.Data[0] == 83' swap='0' >
+								<command class_type='decision' title='String Header' exp='.RecType == 83' swap='0' >
 									<flowline >
 										<command class_type='native' title='JavaScript' ccode='console.log(&quot;Text&quot;);' language='C' />
 										<command class_type='call' title='User Macro' macro='Prv_GetDCArray' >
@@ -1040,6 +1420,7 @@ Returns the Widget ID.' statediag='0' >
 						<command class_type='call' title='Component Macro' component='WebTextBlock1' macro='SetText' >
 							<argument exp='.msg' />
 						</command>
+						<command class_type='native' title='Try again in 3 seconds' ccode='if (FCL_CODE != 0) dc_mqtt_retry();' language='C' />
 					</flowline>
 				</macro>
 				<macro >
@@ -1574,7 +1955,9 @@ Doesn&apos;t draw text, this is done using the SetText macros.' statediag='0' >
 									<flowline />
 								</command>
 								<command class_type='decision' title='Decision' exp='Type[.ID] = Object_Bitmap' swap='0' >
-									<flowline />
+									<flowline >
+										<command class_type='native' title='Draw the bitmap image' ccode='dc_bitmap_draw(FCL_ID);' language='C' />
+									</flowline>
 									<flowline />
 								</command>
 							</flowline>
@@ -2686,7 +3069,9 @@ Doesn&apos;t draw text, this is done using the SetText macros.' statediag='0' >
 									<flowline />
 								</command>
 								<command class_type='decision' title='Decision' exp='Type[.ID] = Widget_Bitmap' swap='0' >
-									<flowline />
+									<flowline >
+										<command class_type='native' title='Draw the bitmap image' ccode='dc_bitmap_draw(FCL_ID);' language='C' />
+									</flowline>
 									<flowline />
 								</command>
 								<command class_type='decision' title='Circular Slider or Gauge' exp='(Type[.ID] = Widget_CircularSlider) || (Type[.ID] = Widget_Gauge)' swap='0' >
@@ -2711,10 +3096,13 @@ Doesn&apos;t draw text, this is done using the SetText macros.' statediag='0' >
 						<local name='X' type='s32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
 						<local name='Y' type='s32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
 						<command class_type='call' title='Component Macro' component='JSONEncoder1' macro='ClearAll' />
-						<command class_type='native' title='JavaScript' ccode='FCL_STR = &quot;X: &quot; + (event.clientX - 20) + &quot;  /  Y: &quot; + (event.clientY - 90);
-
-FCL_X = (event.clientX - 20);
-FCL_Y = (event.clientY - 90);' language='C' />
+						<command class_type='native' title='JavaScript' ccode='const cv = document.getElementById(&quot;079f1_WebCanvas1&quot;);
+const r = cv.getBoundingClientRect();
+const sc = Math.min(r.width / cv.width, r.height / cv.height);
+FCL_X = Math.floor((event.clientX - r.left - ((r.width - (cv.width * sc)) / 2)) / sc);
+FCL_Y = Math.floor((event.clientY - r.top - ((r.height - (cv.height * sc)) / 2)) / sc);
+if ((FCL_X &lt; 0) || (FCL_Y &lt; 0) || (FCL_X &gt;= cv.width) || (FCL_Y &gt;= cv.height)) return;
+FCL_STR = &quot;X: &quot; + FCL_X + &quot;  /  Y: &quot; + FCL_Y;' language='C' />
 						<command class_type='call' title='Component Macro' component='JSONEncoder1' macro='AssignDataAsNumber' >
 							<argument exp='&quot;X&quot;' />
 							<argument exp='.X' />
@@ -2980,6 +3368,16 @@ Drawn using the object themes.' statediag='0' >
 								<command class_type='call' title='Component Macro' component='WebTextBlock1' macro='SetText' >
 									<argument exp='.msg' />
 								</command>
+								<command class_type='native' title='Drop invalid JSON - an exception here would disconnect MQTT' ccode='if (FCL_TOPIC != FCV_TOPIC_SCENE)
+{
+  try { JSON.parse(FCL_MESSAGE); }
+  catch (e) { console.log(&quot;Ignored invalid JSON on &quot; + FCL_TOPIC + &quot;: &quot; + FCL_MESSAGE); FCL_MESSAGE = &quot;&quot;; }
+}' language='C' />
+								<command class_type='native' title='Load a changed bitmap first, the change is replayed once it has loaded' ccode='if (FCL_TOPIC == FCV_TOPIC_ACTION)
+{
+  try { const m = JSON.parse(FCL_MESSAGE); if ((m.Type == 5) &amp;&amp; m.f) dc_bitmap_need(m.f); } catch (e) { }
+  if (dc_font_defer(FCL_TOPIC, FCL_MESSAGE, FCL_MSGBUFFER, FCL_QOS, FCL_RETAINED, FCL_DUPLICATE)) return;
+}' language='C' />
 								<command class_type='decision' title='Decision' exp='Length$(.Message)' swap='0' >
 									<flowline >
 										<command class_type='decision' title='Decision' exp='.Topic = Topic_Setup' swap='0' >
@@ -3052,6 +3450,10 @@ else FCV_MQTTCOUNT = 0;' language='C' />
 														<command class_type='call' title='Component Macro' component='WebTextBlock2' macro='SetText' >
 															<argument exp='.msg' />
 														</command>
+														<command class_type='native' title='Load the scene fonts first, the scene is replayed once they have loaded' ccode='dc_font_scene(FCV_MQTTDATA, FCV_MQTTCOUNT);
+dc_bitmap_scene(FCV_MQTTDATA, FCV_MQTTCOUNT);
+if (dc_font_defer(FCL_TOPIC, FCL_MESSAGE, FCL_MSGBUFFER, FCL_QOS, FCL_RETAINED, FCL_DUPLICATE)) return;' language='C' />
+														<command class_type='native' title='Draw any waiting graph scroll before the new scene, as on the display' ccode='dc_graph_flush();' language='C' />
 														<command class_type='call' title='User Macro' macro='DrawScene' >
 															<argument exp='0' />
 														</command>
@@ -3087,6 +3489,12 @@ else FCV_MQTTCOUNT = 0;' language='C' />
 																<command class_type='call' title='Component Macro' component='JSONDecoder1' macro='ReadDataAsNumber' >
 																	<return exp='.Type' />
 																	<argument exp='.Index' />
+																</command>
+																<command class_type='decision' title='Graph drawn by the display firmware' exp='(.Type = 7) || (.Type = 8)' swap='0' >
+																	<flowline >
+																		<command class_type='native' title='Create graph (Type 7) or graph data (Type 8), drawn by dc_graph_action' ccode='dc_graph_action(FCL_MESSAGE);' language='C' />
+																	</flowline>
+																	<flowline />
 																</command>
 																<command class_type='decision' title='String Label' exp='.Type = 0' swap='0' >
 																	<flowline >
@@ -4561,6 +4969,7 @@ Returns the ID of the first object, the following objects have incremental IDs g
 						<param name='Scaling' type='b1' description='0=Native, 1=Stretch' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Transparancy' type='b1' description='0=Disabled, 1=Enabled' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Redraw' type='b1' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
+						<command class_type='native' title='Remember the bitmap file of the item' ccode='dc_bitmap_files[FCL_ID - 1] = FCL_FILENAME;' language='C' />
 						<command class_type='calculation' title='Calculation' >
 							<exp exp='BitmapFilename = .Filename' />
 						</command>
@@ -4797,6 +5206,7 @@ FCL_CHARCOUNT = font_charcount[FCL_FONT];' language='C' />
 						<command class_type='call' title='Component Macro' component='WebTextBlock1' macro='SetText' >
 							<argument exp='.msg' />
 						</command>
+						<command class_type='native' title='Try again in 3 seconds' ccode='if (FCL_TYPE == 0) dc_mqtt_retry();' language='C' />
 					</flowline>
 				</macro>
 				<macro >
@@ -5581,7 +5991,7 @@ The file is fetched from the fonts folder next to this page, then from the Bitma
 				<variables />
 				<macros />
 			</component>
-			<component class_type='ref' guid='4fc7c04c-c105-4a2b-ba78-27f11d8b2320' vmin='1' vmaj='0' codename='WebCanvas1' panelId='0' x='260' y='-249.5' z='6' xsz='100' ysz='66.875' zsz='25' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='2' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' >
+			<component class_type='ref' guid='4fc7c04c-c105-4a2b-ba78-27f11d8b2320' vmin='1' vmaj='0' codename='WebCanvas1' panelId='0' x='260' y='-249.5' z='6' xsz='100' ysz='66.666667' zsz='25' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='2' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' >
 				<resources />
 				<properties />
 				<values >

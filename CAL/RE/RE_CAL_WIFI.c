@@ -3,10 +3,6 @@
 // GUID: 1F36F96D-794E-42A8-832A-F5BBBA2B139E
 // DATE: 01\12\2026
 // DIR: CAL\RE\RE_CAL_WIFI.c
-// REVISION: 1.0
-// GUID: 1F36F96D-794E-42A8-832A-F5BBBA2B139E
-// DATE: 30\11\2026
-// DIR: CAL\RE\RE_CAL_WIFI.c
 /*********************************************************************
  *                  Flowcode CAL WiFi File
  *
@@ -785,4 +781,5 @@ static MX_UINT8 wifi_time_sync(MX_UINT16 retries)
 }
 
 #endif	/* RE_CAL_WIFI_C */
+
 

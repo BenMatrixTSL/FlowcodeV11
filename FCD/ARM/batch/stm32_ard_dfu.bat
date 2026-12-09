@@ -3,10 +3,6 @@ REM REVISION: 3.0
 REM GUID: 3C169DEF-40CA-48F9-AE63-F452E2196D45
 REM DATE: 07\12\2026
 REM DIR: FCD\ARM\batch\stm32_ard_dfu.bat
-REM REVISION: 3.0
-REM GUID: 3C169DEF-40CA-48F9-AE63-F452E2196D45
-REM DATE: 07\12\2026
-REM DIR: FCD\ARM\batch\stm32_ard_dfu.bat
 
 @REM Arduino STM32 boards with the Arduino (mbed) DFU bootloader, e.g. Giga R1 WiFi -
 @REM program over USB.
@@ -117,3 +113,4 @@ REM DIR: FCD\ARM\batch\stm32_ard_dfu.bat
 @findstr /I /L /C:"Cannot open DFU device 2341:%MX_PID_DFU:0x=%" /C:"Cannot open DFU device 2341:%MX_PID_RUN:0x=%" "%MX_DFU_LIST%" >nul
 @IF %ERRORLEVEL% EQU 0 EXIT /B 2
 @EXIT /B 1
+

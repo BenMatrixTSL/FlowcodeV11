@@ -3,10 +3,6 @@ REM REVISION: 4.0
 REM GUID: 3E0C5B8A-6F2D-4C71-9A54-1D7E2B90C4F6
 REM DATE: 01\12\2026
 REM DIR: FCD\RE\batch\ra_dfu_prog.bat
-REM REVISION: 1.0
-REM GUID: 3E0C5B8A-6F2D-4C71-9A54-1D7E2B90C4F6
-REM DATE: 30\11\2026
-REM DIR: FCD\RE\batch\ra_dfu_prog.bat
 
 @REM Arduino RA4M1 boards with native USB (Uno R4 Minima, Nano R4) - program over
 @REM USB using the Arduino DFU bootloader.
@@ -62,5 +58,6 @@ REM DIR: FCD\RE\batch\ra_dfu_prog.bat
 :Error
 @ECHO Error(s) in programming!
 @EXIT 1
+
 
 

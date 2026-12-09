@@ -3,10 +3,6 @@ REM REVISION: 4.0
 REM GUID: 9B4D2E71-0C8F-4A35-B6E2-7F15A3D8C902
 REM DATE: 01\12\2026
 REM DIR: FCD\RE\batch\ra_bossac_prog.bat
-REM REVISION: 1.0
-REM GUID: 9B4D2E71-0C8F-4A35-B6E2-7F15A3D8C902
-REM DATE: 30\11\2026
-REM DIR: FCD\RE\batch\ra_bossac_prog.bat
 
 @REM Arduino Uno R4 WiFi - program the RA4M1 through the on-board ESP32-S3 USB bridge.
 @REM Calling parameters:
@@ -130,5 +126,6 @@ REM DIR: FCD\RE\batch\ra_bossac_prog.bat
 @SET MX_UNPACK_DST=%~1
 @powershell -NoProfile -NonInteractive -Command "try { $l = [IO.File]::ReadAllLines($env:MX_BOSSAC_DIR + '\bossac_exe.txt'); $on = $false; $s = New-Object Text.StringBuilder; foreach ($x in $l) { $x = $x.Trim(); if ($x -eq '-----BEGIN BOSSAC.EXE-----') { $on = $true } elseif ($x -eq '-----END BOSSAC.EXE-----') { break } elseif ($on) { [void]$s.Append($x) } }; $d = [Convert]::FromBase64String($s.ToString()); $h = [BitConverter]::ToString((New-Object Security.Cryptography.SHA256Managed).ComputeHash($d)).Replace('-','').ToLower(); if ($h -ne $env:MX_BOSSAC_SHA) { exit 2 } } catch { exit 2 }; try { [void][IO.Directory]::CreateDirectory($env:MX_UNPACK_DST); $f = $env:MX_UNPACK_DST + '\bossac.exe'; [IO.File]::WriteAllBytes($f + '.tmp', $d); Move-Item -LiteralPath ($f + '.tmp') -Destination $f -Force; exit 0 } catch { exit 1 }"
 @EXIT /B %ERRORLEVEL%
+
 
 

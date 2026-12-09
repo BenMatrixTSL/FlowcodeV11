@@ -3,10 +3,6 @@
 // GUID: 6C2B9E14-3D7A-4F05-9B81-52E0A7C4D193
 // DATE: 01\12\2026
 // DIR: CAL\RE\RE_CAL_TIME.c
-// REVISION: 1.0
-// GUID: 6C2B9E14-3D7A-4F05-9B81-52E0A7C4D193
-// DATE: 30\11\2026
-// DIR: CAL\RE\RE_CAL_TIME.c
 /*********************************************************************
  *                  Flowcode CAL Time File
  *
@@ -128,4 +124,5 @@ int settimeofday(const struct timeval *tv, const struct timezone *tz)
 }
 
 #endif	/* RE_CAL_TIME_C */
+
 
