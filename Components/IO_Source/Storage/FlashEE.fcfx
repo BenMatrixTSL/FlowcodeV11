@@ -893,8 +893,32 @@ Storing data using adouble Flash page removes the need for the RAM buffer.' filt
 								</command>
 								<command class_type='decision' title='Decision' cmdcolor='4767473' cmdcolor_sec='11337727' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' exp='Compare$ (DeviceFamily,&quot;PIC&quot;,0) == 0' swap='0' >
 									<flowline >
-										<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
-											<exp exp='.HeadCode = .HeadCode + &quot;const MX_UINT16 Placeholder [&quot; + STRING PageSizeInst + &quot;] @ &quot; + STRING FlashAddress + &quot; = {&quot; + Initaliser + &quot;};\n&quot;' />
+										<command class_type='decision' title='Decision' cmdcolor='4767473' cmdcolor_sec='11337727' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' exp='BitsPerInst = 14' swap='0' >
+											<flowline >
+												<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
+													<exp exp='.HeadCode = .HeadCode + &quot;// 14-bit core: raw words in an absolute psect (const data would be stored as RETLW)\n&quot;' />
+												</command>
+												<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
+													<exp exp='.HeadCode = .HeadCode + &quot;asm(\&quot; psect FlashEE&quot; + STRING FlashAddress + &quot;,global,abs,ovrld,class=CODE,delta=2\&quot;);\n&quot;' />
+												</command>
+												<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
+													<exp exp='.HeadCode = .HeadCode + &quot;asm(\&quot; org &quot; + STRING FlashAddress + &quot;\&quot;);\n&quot;' />
+												</command>
+												<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
+													<exp exp='.HeadCode = .HeadCode + &quot;asm(\&quot; dw &quot; + Initaliser + &quot;\&quot;);\n&quot;' />
+												</command>
+												<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
+													<exp exp='.HeadCode = .HeadCode + &quot;asm(\&quot; org &quot; + STRING (FlashAddress + PageSizeInst - 1) + &quot;\&quot;);\n&quot;' />
+												</command>
+												<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
+													<exp exp='.HeadCode = .HeadCode + &quot;asm(\&quot; dw 0x3FFF\&quot;);\n&quot;' />
+												</command>
+											</flowline>
+											<flowline >
+												<command class_type='calculation' title='Calculation' cmdcolor='4206456' cmdcolor_sec='10785756' cmdcolor_txt='16777215' cmdgradient='4' cmdopacity='0.64' >
+													<exp exp='.HeadCode = .HeadCode + &quot;const MX_UINT16 Placeholder [&quot; + STRING PageSizeInst + &quot;] @ &quot; + STRING FlashAddress + &quot; = {&quot; + Initaliser + &quot;};\n&quot;' />
+												</command>
+											</flowline>
 										</command>
 									</flowline>
 									<flowline />
