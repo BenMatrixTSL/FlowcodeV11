@@ -1,0 +1,327 @@
+<!-- CRC: EA277D0C7EF9B4E537B79187D0BE7A25F7E73DC006C56DF70F74E6BBA62FECEEDA6948CA0B003ABE78A3F5693C99057516B7C00C5C2A7C42ED1C6AE80F0EBC612BBB7B1CC80F12CBA9B11F738DF98E151D78ABDC53DC490FE14955D77B086547352DE7CE5CD152017D57FE2D602936DAE08716711C697AB53BD7A26C88255B9ECBB59B9C58538DA628428BC5FB3933651A1C0C8C6F991476DA320DF9924701DD18D4D76A9F0E6F8C086944AE325796A696F3A1807984ADFD5BE6BF3C19517623B1F923DB6BA83BD761112B2378F6127E5D3A7ED706D09BBA -->
+<!-- REVISION: 1.0 -->
+<!-- GUID: 5CA920E2-66BB-45BA-A7BA-79DCA2A6FC14 -->
+<!-- DATE: 11\12\2026 -->
+<!-- DIR: FCD\AVR\ATMEGA4808.fcdx -->
+<root>
+
+  <build>
+    <compiler exe="$(fcddir)AVR\batchfiles\avra.bat" params="&quot;$(compileravr)&quot; $(chip:l) &quot;$(outdir)$(target).elf&quot; &quot;$(outdir)$(target).c&quot; &quot;$(outdir)$(target).lst&quot;" />
+    <linker exe="$(fcddir)AVR\batchfiles\avrb.bat" params="&quot;$(compileravr)&quot; &quot;$(outdir)$(target).elf&quot; &quot;$(outdir)$(target).hex&quot; &quot;$(outdir)$(target).cof&quot;" />
+    <programmer exe="$(fcddir)AVR\batchfiles\avrc_updi.bat" params="&quot;$(compileravr)&quot; $(chipalt) serialupdi $(comport) 115200 &quot;$(outdir)$(target).hex&quot;" UsesComm="1" />
+  </build>
+
+  <device name="ATMEGA4808"
+          namealt="m4808"
+          product='AVR' compiler='AVR' cal='AVR'
+          family="ATMEGA"
+          bits="8" >
+
+    <!-- megaAVR 0-series (MX_AVR_MEGA0), 32-pin TQFP/QFN. Clock = internal 16/20 MHz oscillator (fuse OSCCFG) and the
+         main clock prescaler, set in main() from the clock speed: 20/16 MHz, /2, /4, /8 or /16 of those.
+         Programmed over UPDI with a USB-serial adapter (avrdude serialupdi) on the selected COM port.
+         Three USARTs, one SPI, one TWI, TCA0 + TCB0-2. Ports B and E are not bonded out. -->
+
+    <clock max_speed="20000000"
+           master_divider="1"
+           default="16000000" />
+
+    <memory>
+      <flash bytes="49152" />
+      <ram bytes="6144" />
+    </memory>
+
+    <configuration address="0x0000"
+                   mult="1"
+                   progonly="1" >
+      <format>
+      </format>
+
+      <setting>
+      </setting>
+
+    </configuration>
+
+    <pins sides="4" smd="1" >
+        <pin name='PA3 (SCL / TCB1)' port='0' bit='3' />
+        <pin name='PA4 (MOSI)' port='0' bit='4' />
+        <pin name='PA5 (MISO)' port='0' bit='5' />
+        <pin name='PA6 (SCK)' port='0' bit='6' />
+        <pin name='PA7 (SS)' port='0' bit='7' />
+        <pin name='PC0 (TXD1 / TCB2)' port='2' bit='0' />
+        <pin name='PC1 (RXD1)' port='2' bit='1' />
+        <pin name='PC2' port='2' bit='2' />
+        <pin name='PC3' port='2' bit='3' />
+        <pin name='PD0 (AIN0 / WO0)' port='3' bit='0' adc='0' />
+        <pin name='PD1 (AIN1 / WO1)' port='3' bit='1' adc='1' />
+        <pin name='PD2 (AIN2 / WO2)' port='3' bit='2' adc='2' />
+        <pin name='PD3 (AIN3 / WO3)' port='3' bit='3' adc='3' />
+        <pin name='PD4 (AIN4 / WO4)' port='3' bit='4' adc='4' />
+        <pin name='PD5 (AIN5 / WO5)' port='3' bit='5' adc='5' />
+        <pin name='PD6 (AIN6)' port='3' bit='6' adc='6' />
+        <pin name='PD7 (AIN7)' port='3' bit='7' adc='7' />
+        <pin name='AVDD' />
+        <pin name='GND' />
+        <pin name='PF0 (TXD2 / TOSC1)' port='5' bit='0' />
+        <pin name='PF1 (RXD2 / TOSC2)' port='5' bit='1' />
+        <pin name='PF2 (AIN12)' port='5' bit='2' adc='12' />
+        <pin name='PF3 (AIN13)' port='5' bit='3' adc='13' />
+        <pin name='PF4 (AIN14)' port='5' bit='4' adc='14' />
+        <pin name='PF5 (AIN15)' port='5' bit='5' adc='15' />
+        <pin name='PF6 (RESET)' port='5' bit='6' />
+        <pin name='UPDI' />
+        <pin name='VDD' />
+        <pin name='GND' />
+        <pin name='PA0 (TXD0 / EXTCLK)' port='0' bit='0' />
+        <pin name='PA1 (RXD0)' port='0' bit='1' />
+        <pin name='PA2 (SDA / TCB0)' port='0' bit='2' />
+    </pins>
+
+    <adc type="16" bits="10" >
+      <speed>
+        <option name="Fosc / 2" value="0" />
+        <option name="Fosc / 4" value="1" />
+        <option name="Fosc / 8" value="2" />
+        <option name="Fosc / 16" value="3" />
+        <option name="Fosc / 32" value="4" />
+        <option name="Fosc / 64" value="5" />
+        <option name="Fosc / 128" value="6" />
+        <option name="Fosc / 256" value="7" />
+      </speed>
+      <vref>
+        <option name='VDD' value='1' />
+        <option name='VREFA pin' value='2' />
+        <option name='Internal 0.55V' value='8' />
+        <option name='Internal 1.1V' value='9' />
+        <option name='Internal 1.5V' value='12' />
+        <option name='Internal 2.5V' value='10' />
+        <option name='Internal 4.3V' value='11' />
+      </vref>
+    </adc>
+
+    <eeprom type="1" bytes="256" />
+
+    <spi>
+      <miso port="0" pin="5" />
+      <mosi port="0" pin="4" />
+      <clk port="0" pin="6" />
+      <ss port="0" pin="7" />
+    </spi>
+
+    <!-- UART1 = USART0 (PA0/PA1, alternate PA4/PA5) -->
+    <uart>
+      <tx port="0" pin="0" />
+      <rx port="0" pin="1" />
+    </uart>
+
+    <!-- UART2 = USART1 (PC0/PC1) -->
+    <uart>
+      <tx port="2" pin="0" />
+      <rx port="2" pin="1" />
+    </uart>
+
+    <!-- UART3 = USART2 (PF0/PF1, alternate PF4/PF5) -->
+    <uart>
+      <tx port="5" pin="0" />
+      <rx port="5" pin="1" />
+    </uart>
+
+    <i2c master="1" >
+      <sda port="0" pin="2" />
+      <scl port="0" pin="3" />
+    </i2c>
+
+    <!-- PWM: PD0-PD5 = TCA0 WO0-5 (split mode, 8-bit, TCA0 routed to PORTD by MX_PWM_M0_TCAPORT), PA2 = TCB0, PA3 = TCB1, PC0 = TCB2 -->
+    <pwm type="1" >
+      <timer>
+        <option name="timer0" count="6" />
+        <option name="timer1" count="3" />
+        <option name="timer2" count="0" />
+        <option name="timer3" count="0" />
+        <option name="timer4" count="0" />
+        <option name="timer5" count="0" />
+      </timer>
+      <prescaler>
+        <option name="1" value="1" />
+        <option name="2" value="2" />
+        <option name="4" value="4" />
+        <option name="8" value="8" />
+        <option name="16" value="16" />
+        <option name="64" value="64" />
+        <option name="256" value="256" />
+        <option name="1024" value="1024" />
+      </prescaler>
+      <out port="3" pin="0" />
+      <out port="3" pin="1" />
+      <out port="3" pin="2" />
+      <out port="3" pin="3" />
+      <out port="3" pin="4" />
+      <out port="3" pin="5" />
+      <out port="0" pin="2" />
+      <out port="0" pin="3" />
+      <out port="2" pin="0" />
+    </pwm>
+
+    <interrupts>
+
+      <!-- TCA0 is shared with PWM on WO0-5: using both changes the PWM timing -->
+      <interrupt
+          ident="TMR0" regl='TCA0_SINGLE_CNTL' regh='TCA0_SINGLE_CNTH'
+          type="timer16"
+          name="Timer 0 (TCA0)"
+          handler="#ifndef MX_TIMER0OVF_HANDLER\n#define MX_TIMER0OVF_HANDLER\nISR(TCA0_OVF_vect)\n{\n\tTCA0.SINGLE.INTFLAGS = TCA_SINGLE_OVF_bm;\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER0 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="TCA0.SINGLE.INTFLAGS = TCA_SINGLE_OVF_bm;\nTCA0.SINGLE.INTCTRL |= TCA_SINGLE_OVF_bm;\nsei();\n"
+          disable="TCA0.SINGLE.INTCTRL &amp;= ~TCA_SINGLE_OVF_bm;\n" >
+        <timer overflow="65536" extrange="0" />
+        <options>
+          <prescale name="Prescaler Rate">
+            <entry name="no clock" value="TCA0.SINGLE.CTRLA = 0;\n" />
+            <entry name="1:1" value="TCA0.SINGLE.CTRLA = 0;\nTCA0.SINGLE.CTRLD = 0;\nTCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV1_gc | TCA_SINGLE_ENABLE_bm;\n" />
+            <entry name="1:2" value="TCA0.SINGLE.CTRLA = 0;\nTCA0.SINGLE.CTRLD = 0;\nTCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV2_gc | TCA_SINGLE_ENABLE_bm;\n" />
+            <entry name="1:4" value="TCA0.SINGLE.CTRLA = 0;\nTCA0.SINGLE.CTRLD = 0;\nTCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV4_gc | TCA_SINGLE_ENABLE_bm;\n" />
+            <entry name="1:8" value="TCA0.SINGLE.CTRLA = 0;\nTCA0.SINGLE.CTRLD = 0;\nTCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV8_gc | TCA_SINGLE_ENABLE_bm;\n" />
+            <entry name="1:16" value="TCA0.SINGLE.CTRLA = 0;\nTCA0.SINGLE.CTRLD = 0;\nTCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV16_gc | TCA_SINGLE_ENABLE_bm;\n" />
+            <entry name="1:64" value="TCA0.SINGLE.CTRLA = 0;\nTCA0.SINGLE.CTRLD = 0;\nTCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV64_gc | TCA_SINGLE_ENABLE_bm;\n" />
+            <entry name="1:256" value="TCA0.SINGLE.CTRLA = 0;\nTCA0.SINGLE.CTRLD = 0;\nTCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV256_gc | TCA_SINGLE_ENABLE_bm;\n" />
+            <entry name="1:1024" value="TCA0.SINGLE.CTRLA = 0;\nTCA0.SINGLE.CTRLD = 0;\nTCA0.SINGLE.CTRLA = TCA_SINGLE_CLKSEL_DIV1024_gc | TCA_SINGLE_ENABLE_bm;\n" />
+          </prescale>
+          <rollover name='Rollover Value' >
+            <entry name='65536' min='2' max='65536' value='TCA0.SINGLE.PER = (MX_UINT16) (%d - 1);\n' />
+          </rollover>
+        </options>
+      </interrupt>
+
+      <interrupt
+          ident="TMR2" regl='TCB2_CNTL' regh='TCB2_CNTH'
+          type="timer16"
+          name="Timer 2 (TCB2)"
+          handler="#ifndef MX_TIMER2OVF_HANDLER\n#define MX_TIMER2OVF_HANDLER\nISR(TCB2_INT_vect)\n{\n\tTCB2.INTFLAGS = TCB_CAPT_bm;\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER2&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="if (TCB2.CCMP == 0)\n\tTCB2.CCMP = 0xFFFF;\nTCB2.INTFLAGS = TCB_CAPT_bm;\nTCB2.INTCTRL = TCB_CAPT_bm;\nsei();\n"
+          disable="TCB2.INTCTRL = 0;\n" >
+        <timer overflow="65536" extrange="0" />
+        <options>
+          <prescale name="Prescaler Rate">
+            <entry name="no clock" value="TCB2.CTRLA = 0;\n" />
+            <entry name="1:1" value="TCB2.CTRLA = 0;\nTCB2.CTRLB = TCB_CNTMODE_INT_gc;\nTCB2.CTRLA = TCB_CLKSEL_CLKDIV1_gc | TCB_ENABLE_bm;\n" />
+            <entry name="1:2" value="TCB2.CTRLA = 0;\nTCB2.CTRLB = TCB_CNTMODE_INT_gc;\nTCB2.CTRLA = TCB_CLKSEL_CLKDIV2_gc | TCB_ENABLE_bm;\n" />
+          </prescale>
+          <rollover name='Rollover Value' >
+            <entry name='65536' min='2' max='65536' value='TCB2.CCMP = (MX_UINT16) (%d - 1);\n' />
+          </rollover>
+        </options>
+      </interrupt>
+
+      <interrupt
+          ident="IOCA"
+          type="multipin"
+          name="IOC PORT A"
+          handler="#ifndef MX_PORTA_INT_HANDLER\n#define MX_PORTA_INT_HANDLER\nISR(PORTA_PORT_vect)\n{\n\tPORTA.INTFLAGS = PORTA.INTFLAGS;\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTA Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="{\n\tMX_UINT8 m0mask = %pA*v, m0pin;\n\tfor (m0pin = 0; m0pin &lt; 8; m0pin++)\n\t\tif (m0mask &amp; (1 &lt;&lt; m0pin))\n\t\t\t(&amp;PORTA.PIN0CTRL)[m0pin] = ((&amp;PORTA.PIN0CTRL)[m0pin] &amp; ~PORT_ISC_gm) | PORT_ISC_BOTHEDGES_gc;\n}\nPORTA.INTFLAGS = 0xFF;\nsei();\n"
+          disable="{\n\tMX_UINT8 m0pin;\n\tfor (m0pin = 0; m0pin &lt; 8; m0pin++)\n\t\tif (((&amp;PORTA.PIN0CTRL)[m0pin] &amp; PORT_ISC_gm) &lt;= PORT_ISC_FALLING_gc)\n\t\t\t(&amp;PORTA.PIN0CTRL)[m0pin] &amp;= ~PORT_ISC_gm;\n}\n" >
+        <ioc config="0x0C">
+          <rising port="0" mask="0xFF" />
+          <falling port="0" mask="0xFF" />
+        </ioc>
+      </interrupt>
+
+      <interrupt
+          ident="IOCC"
+          type="multipin"
+          name="IOC PORT C"
+          handler="#ifndef MX_PORTC_INT_HANDLER\n#define MX_PORTC_INT_HANDLER\nISR(PORTC_PORT_vect)\n{\n\tPORTC.INTFLAGS = PORTC.INTFLAGS;\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTC Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="{\n\tMX_UINT8 m0mask = %pC*v, m0pin;\n\tfor (m0pin = 0; m0pin &lt; 8; m0pin++)\n\t\tif (m0mask &amp; (1 &lt;&lt; m0pin))\n\t\t\t(&amp;PORTC.PIN0CTRL)[m0pin] = ((&amp;PORTC.PIN0CTRL)[m0pin] &amp; ~PORT_ISC_gm) | PORT_ISC_BOTHEDGES_gc;\n}\nPORTC.INTFLAGS = 0xFF;\nsei();\n"
+          disable="{\n\tMX_UINT8 m0pin;\n\tfor (m0pin = 0; m0pin &lt; 8; m0pin++)\n\t\tif (((&amp;PORTC.PIN0CTRL)[m0pin] &amp; PORT_ISC_gm) &lt;= PORT_ISC_FALLING_gc)\n\t\t\t(&amp;PORTC.PIN0CTRL)[m0pin] &amp;= ~PORT_ISC_gm;\n}\n" >
+        <ioc config="0x0C">
+          <rising port="2" mask="0x0F" />
+          <falling port="2" mask="0x0F" />
+        </ioc>
+      </interrupt>
+
+      <interrupt
+          ident="IOCD"
+          type="multipin"
+          name="IOC PORT D"
+          handler="#ifndef MX_PORTD_INT_HANDLER\n#define MX_PORTD_INT_HANDLER\nISR(PORTD_PORT_vect)\n{\n\tPORTD.INTFLAGS = PORTD.INTFLAGS;\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTD Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="{\n\tMX_UINT8 m0mask = %pD*v, m0pin;\n\tfor (m0pin = 0; m0pin &lt; 8; m0pin++)\n\t\tif (m0mask &amp; (1 &lt;&lt; m0pin))\n\t\t\t(&amp;PORTD.PIN0CTRL)[m0pin] = ((&amp;PORTD.PIN0CTRL)[m0pin] &amp; ~PORT_ISC_gm) | PORT_ISC_BOTHEDGES_gc;\n}\nPORTD.INTFLAGS = 0xFF;\nsei();\n"
+          disable="{\n\tMX_UINT8 m0pin;\n\tfor (m0pin = 0; m0pin &lt; 8; m0pin++)\n\t\tif (((&amp;PORTD.PIN0CTRL)[m0pin] &amp; PORT_ISC_gm) &lt;= PORT_ISC_FALLING_gc)\n\t\t\t(&amp;PORTD.PIN0CTRL)[m0pin] &amp;= ~PORT_ISC_gm;\n}\n" >
+        <ioc config="0x0C">
+          <rising port="3" mask="0xFF" />
+          <falling port="3" mask="0xFF" />
+        </ioc>
+      </interrupt>
+
+      <interrupt
+          ident="IOCF"
+          type="multipin"
+          name="IOC PORT F"
+          handler="#ifndef MX_PORTF_INT_HANDLER\n#define MX_PORTF_INT_HANDLER\nISR(PORTF_PORT_vect)\n{\n\tPORTF.INTFLAGS = PORTF.INTFLAGS;\n\tFCM_%n();\n}\n#else\n#warning The &lt;PORTF Change&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="{\n\tMX_UINT8 m0mask = %pF*v, m0pin;\n\tfor (m0pin = 0; m0pin &lt; 8; m0pin++)\n\t\tif (m0mask &amp; (1 &lt;&lt; m0pin))\n\t\t\t(&amp;PORTF.PIN0CTRL)[m0pin] = ((&amp;PORTF.PIN0CTRL)[m0pin] &amp; ~PORT_ISC_gm) | PORT_ISC_BOTHEDGES_gc;\n}\nPORTF.INTFLAGS = 0xFF;\nsei();\n"
+          disable="{\n\tMX_UINT8 m0pin;\n\tfor (m0pin = 0; m0pin &lt; 8; m0pin++)\n\t\tif (((&amp;PORTF.PIN0CTRL)[m0pin] &amp; PORT_ISC_gm) &lt;= PORT_ISC_FALLING_gc)\n\t\t\t(&amp;PORTF.PIN0CTRL)[m0pin] &amp;= ~PORT_ISC_gm;\n}\n" >
+        <ioc config="0x0C">
+          <rising port="5" mask="0x7F" />
+          <falling port="5" mask="0x7F" />
+        </ioc>
+      </interrupt>
+
+      <!-- UART channel 1 = USART0 -->
+      <interrupt
+          ident="RXINT0"
+          type="comms"
+          name="UART1 RX (USART0)"
+          handler="#ifndef MX_UART0_RX_HANDLER\n#define MX_UART0_RX_HANDLER\nISR(USART0_RXC_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART1 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="USART0.CTRLA |= USART_RXCIE_bm;\nsei();\n"
+          disable="USART0.CTRLA &amp;= ~USART_RXCIE_bm;\n" >
+      </interrupt>
+
+      <!-- UART channel 2 = USART1 -->
+      <interrupt
+          ident="RXINT1"
+          type="comms"
+          name="UART2 RX (USART1)"
+          handler="#ifndef MX_UART1_RX_HANDLER\n#define MX_UART1_RX_HANDLER\nISR(USART1_RXC_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART2 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="USART1.CTRLA |= USART_RXCIE_bm;\nsei();\n"
+          disable="USART1.CTRLA &amp;= ~USART_RXCIE_bm;\n" >
+      </interrupt>
+
+      <!-- UART channel 3 = USART2 -->
+      <interrupt
+          ident="RXINT2"
+          type="comms"
+          name="UART3 RX (USART2)"
+          handler="#ifndef MX_UART2_RX_HANDLER\n#define MX_UART2_RX_HANDLER\nISR(USART2_RXC_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;UART3 RX&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n"
+          enable="USART2.CTRLA |= USART_RXCIE_bm;\nsei();\n"
+          disable="USART2.CTRLA &amp;= ~USART_RXCIE_bm;\n" >
+      </interrupt>
+
+
+
+    </interrupts>
+
+  </device>
+
+  <inline>
+
+    <defines code="#define MX_AVR_MEGA0\n#define MX_PWM_M0_TCAPORT 3\n\n#include &lt;stdlib.h&gt;\n#include &lt;stdio.h&gt;\n#include &lt;math.h&gt;\n#include &lt;avr\io.h&gt;\n#include &lt;avr\interrupt.h&gt;\n#include &lt;avr\eeprom.h&gt;\n#include &lt;avr\wdt.h&gt;\n\n" />
+
+    <directives code="" />
+
+    <main>
+      <start code="int main()\n{\n" />
+      <end code="\tmainendloop: goto mainendloop;\n}\n\n" />
+      <init code="#if (MX_CLK_SPEED == 20000000) || (MX_CLK_SPEED == 16000000)\n\t_PROTECTED_WRITE(CLKCTRL.MCLKCTRLB, 0);\n#elif (MX_CLK_SPEED == 10000000) || (MX_CLK_SPEED == 8000000)\n\t_PROTECTED_WRITE(CLKCTRL.MCLKCTRLB, CLKCTRL_PDIV_2X_gc | CLKCTRL_PEN_bm);\n#elif (MX_CLK_SPEED == 5000000) || (MX_CLK_SPEED == 4000000)\n\t_PROTECTED_WRITE(CLKCTRL.MCLKCTRLB, CLKCTRL_PDIV_4X_gc | CLKCTRL_PEN_bm);\n#elif (MX_CLK_SPEED == 2500000) || (MX_CLK_SPEED == 2000000)\n\t_PROTECTED_WRITE(CLKCTRL.MCLKCTRLB, CLKCTRL_PDIV_8X_gc | CLKCTRL_PEN_bm);\n#elif (MX_CLK_SPEED == 1250000) || (MX_CLK_SPEED == 1000000)\n\t_PROTECTED_WRITE(CLKCTRL.MCLKCTRLB, CLKCTRL_PDIV_16X_gc | CLKCTRL_PEN_bm);\n#endif\n\twdt_disable();\n" />
+    </main>
+
+    <interrupt>
+      <enable code="sei();\n" />
+      <start code="" />
+      <end code="" />
+      <init code="" />
+    </interrupt>
+
+    <config>
+      <start code='//Configuration Start\n' /> <body code='' /> <end code='//Configuration End\n\n' />
+    </config>
+
+  </inline>
+
+</root>

@@ -1,7 +1,7 @@
-// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F3780D0B864F5D1F680368647E196A8AAC959E45E6CA30B9E43CF693D0E7996D2F40F95D75065804C8A9B11F738DF98E15F2CDD1588D10F84C7E964335588759B61AE65B7489FBA412C10B7462A9E4317969B69B54612A1DB87D304D81521A8F4A2203ED1071DE40DE3BE89FFFBB274E58019EC102BBD8B2CFF5362E8EEF546271E5AD4A7DE3D9775C549D34A0D5AD11F3C764011644D8F74B07D2727696E33969FFBF74ACB24EEDD8D2EF1051E39F543AFA58BCB22F86270C
-// REVISION: 4.0
+// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F3780D0B864F5D1F680368647E196A8AAC16B7C00C5C2A7C42ED1C6AE80F0EBC612BBB7B1CC80F12CBA9B11F738DF98E15F2CDD1588D10F84C7E964335588759B61AE65B7489FBA412C10B7462A9E4317969B69B54612A1DB87D304D81521A8F4A2203ED1071DE40DE3BE89FFFBB274E58019EC102BBD8B2CFF5362E8EEF546271E5AD4A7DE3D9775C549D34A0D5AD11F3C9CF3E7DCFA3CADFA9D50DB708B692AF9EC20B0471B6D119B828D9FAEE7A88865484BB54CD7ADC26
+// REVISION: 5.0
 // GUID: 1836954B-9943-4026-B850-E149BA2F53F5
-// DATE: 08\12\2026
+// DATE: 11\12\2026
 // DIR: CAL\AVR\AVR_CAL_I2C.c
 /*********************************************************************
  *                  Flowcode CAL I2C File
@@ -44,11 +44,13 @@
  * 260416 | LM | Added use of TWI Prescaler for bit rate
  * 220118 | LM | Addition of transaction functions
  * 041226 | -- | Map TWBR/TWCR/TWSR/TWDR/TWAR/TWAMR to TWI0 when only numbered registers exist (ATmega328PB/324PB)
+ * 111226 | -- | megaAVR 0-series (MX_AVR_MEGA0) TWI0 master, PORTMUX route picked from the SDA pin (PA2/PA3 or PC2/PC3)
+ * 111226 | -- | AVR DA/DB (MX_AVR_DX): TWI0 or TWI1 picked from the SDA port, routed with TWIROUTEA
  *
  */
 
 //ATmega328PB/324PB and other parts with two TWI units only name the registers with an instance number,
-//so map the unnumbered names used below onto TWI0.
+//so map the unnumbered names used below onto MX_I2C_M0_DEV_X.
 #if !defined(TWBR) && defined(TWBR0)
 	#define TWBR	TWBR0
 	#define TWCR	TWCR0
@@ -61,7 +63,13 @@
 
 
 
-#define MX_I2C_CHANNEL_X		CAL_APPEND(MX_I2C_CHANNEL_, MX_I2C_NUM)
+#ifdef MX_AVR_MEGA0
+	//megaAVR 0-series: hardware channel becomes 99 so only the MX_AVR_MEGA0 sections below are used
+	#define MX_I2C_CHANNEL_M0_X		CAL_APPEND(MX_I2C_CHANNEL_, MX_I2C_NUM)
+	#define MX_I2C_CHANNEL_X		((MX_I2C_CHANNEL_M0_X == 0) ? 0 : 99)
+#else
+	#define MX_I2C_CHANNEL_X		CAL_APPEND(MX_I2C_CHANNEL_, MX_I2C_NUM)
+#endif
 #define MX_I2C_SDA_PIN_X		CAL_APPEND(MX_I2C_SDA_PIN_, MX_I2C_NUM)
 #define MX_I2C_SDA_PORT_X		CAL_APPEND(MX_I2C_SDA_PORT_, MX_I2C_NUM)
 #define MX_I2C_SDA_TRIS_X		CAL_APPEND(MX_I2C_SDA_TRIS_, MX_I2C_NUM)
@@ -111,6 +119,48 @@ MX_UINT16 MX_I2C_TIMEOUT_X;
   #endif
 #endif
 
+#ifdef MX_AVR_MEGA0
+
+	#define MX_I2C_M0_PORT_X		(((MX_UINT16) &MX_I2C_SDA_PORT_X - (MX_UINT16) &PORTA.OUT) / sizeof(PORT_t))	//SDA port, 0 = PORTA
+	#ifdef MX_AVR_DX
+		//AVR DA/DB: SDA on PORTA (PA2/PA3) = TWI0 default, PORTC (PC2/PC3) = TWI0 ALT2, PORTF (PF2/PF3) = TWI1 default, PORTB (PB2/PB3) = TWI1 ALT2
+		#define MX_I2C_M0_TWI1_X	((MX_I2C_M0_PORT_X == 5) || (MX_I2C_M0_PORT_X == 1))
+		#define MX_I2C_M0_DEV_X		(*(MX_I2C_M0_TWI1_X ? &TWI1 : &TWI0))
+		#define MX_I2C_M0_RREG		PORTMUX.TWIROUTEA
+		#define MX_I2C_M0_RMASK_X	(MX_I2C_M0_TWI1_X ? PORTMUX_TWI1_gm : PORTMUX_TWI0_gm)
+		#define MX_I2C_M0_ROUTE_X	((MX_I2C_M0_PORT_X == 1) ? PORTMUX_TWI1_ALT2_gc : (MX_I2C_M0_PORT_X == 2) ? PORTMUX_TWI0_ALT2_gc : (MX_I2C_M0_PORT_X == 5) ? PORTMUX_TWI1_DEFAULT_gc : PORTMUX_TWI0_DEFAULT_gc)
+	#else
+		//TWI0 route from the SDA port: PORTA = default (PA2 SDA / PA3 SCL), PORTC = ALT2 (PC2 SDA / PC3 SCL)
+		#define MX_I2C_M0_DEV_X		TWI0
+		#define MX_I2C_M0_RREG		PORTMUX.TWISPIROUTEA
+		#define MX_I2C_M0_RMASK_X	PORTMUX_TWI0_gm
+		#define MX_I2C_M0_ROUTE_X	((MX_I2C_M0_PORT_X == 2) ? PORTMUX_TWI0_ALT2_gc : PORTMUX_TWI0_DEFAULT_gc)
+	#endif
+
+	//MBAUD = (Fclk / Fscl - 10) / 2, rise time ignored
+	#define MX_I2C_M0_BAUDCALC_X	((((MX_CLK_SPEED) / (MX_I2C_BAUD_X)) > 10) ? ((((MX_CLK_SPEED) / (MX_I2C_BAUD_X)) - 10) / 2) : 0)
+	#define MX_I2C_M0_BAUD_X		((MX_I2C_M0_BAUDCALC_X > 255) ? 255 : MX_I2C_M0_BAUDCALC_X)
+
+	#define MX_I2C_M0START_X		CAL_APPEND(MX_I2C_M0START_, MX_I2C_NUM)
+	MX_UINT8 MX_I2C_M0START_X = 0;				//1 = the next TxByte is an address (start / repeated start)
+
+	#ifndef MX_I2C_M0_DEFS
+	#define MX_I2C_M0_DEFS
+		//Wait for a master flag, returns 0 if it timed out
+		static MX_UINT8 FC_CAL_I2C_M0_Wait(TWI_t *twi, MX_UINT8 flags)
+		{
+			MX_UINT16 timeout = 0xFFFF;
+			while ((twi->MSTATUS & flags) == 0)
+			{
+				if (--timeout == 0)
+					return 0;
+			}
+			return 1;
+		}
+	#endif
+
+#endif
+
 //If XMEGA then work out the peripheral order
 #ifdef MX_XMEGA
 	#ifdef TWIC
@@ -148,6 +198,16 @@ CALFUNCTION(void, FC_CAL_I2C_Master_Init_, (void))
 		#ifndef MX_MI2C
 			#error "This chip does not have Master I2C capability"
 		#endif
+	#endif
+
+	#if (MX_I2C_CHANNEL_X == 99)												//megaAVR 0-series / AVR Dx TWI master
+		MX_I2C_M0_RREG = (MX_I2C_M0_RREG & ~MX_I2C_M0_RMASK_X) | MX_I2C_M0_ROUTE_X;
+		MX_I2C_M0_DEV_X.MCTRLA = 0;
+		MX_I2C_M0_DEV_X.MBAUD = MX_I2C_M0_BAUD_X;
+		MX_I2C_M0_DEV_X.MCTRLB = TWI_FLUSH_bm;
+		MX_I2C_M0_DEV_X.MCTRLA = TWI_ENABLE_bm;
+		MX_I2C_M0_DEV_X.MSTATUS = TWI_RIF_bm | TWI_WIF_bm | TWI_ARBLOST_bm | TWI_BUSERR_bm | TWI_BUSSTATE_IDLE_gc;	//force the bus state to idle
+		MX_I2C_M0START_X = 0;
 	#endif
 
 	#if (MX_I2C_CHANNEL_X == 1)													//Use Master I2C Hardware 1
@@ -238,6 +298,10 @@ CALFUNCTION(void, FC_CAL_I2C_Master_Uninit_, (void))
 		FC_CAL_Bit_In_DDR(MX_I2C_SCL_PORT_X, MX_I2C_SCL_TRIS_X, MX_I2C_SCL_PIN_X);			//Configure SCL as Input
 	#endif
 
+	#if (MX_I2C_CHANNEL_X == 99)												//megaAVR 0-series / AVR Dx TWI master
+		MX_I2C_M0_DEV_X.MCTRLA = 0;
+	#endif
+
 	#if (MX_I2C_CHANNEL_X == 1)												//Use Master I2C Hardware 1
 		#ifndef MX_XMEGA
 		  #ifdef MX_USI
@@ -282,6 +346,11 @@ CALFUNCTION(void, FC_CAL_I2C_Master_Start_, (void))
 		MX_I2C_DELAY;																	//Small Delay
 		FC_CAL_Bit_Low_DDR(MX_I2C_SCL_PORT_X, MX_I2C_SCL_TRIS_X, MX_I2C_SCL_PIN_X);		//Clear SCL
 		//MX_I2C_DELAY;																	//Small Delay //Removed 050613 - BR
+	#endif
+
+	#if (MX_I2C_CHANNEL_X == 99)												//megaAVR 0-series / AVR Dx TWI master
+		MX_I2C_M0_DEV_X.MCTRLB = 0;														//ACK received bytes by default
+		MX_I2C_M0START_X = 1;													//start is sent with the address byte
 	#endif
 
 	#if (MX_I2C_CHANNEL_X == 1)												//Use Master I2C Hardware 1
@@ -332,6 +401,10 @@ CALFUNCTION(void, FC_CAL_I2C_Master_Restart_, (void))
 		//MX_I2C_DELAY;																	//Small Delay //Removed 050613 - BR
 	#endif
 
+	#if (MX_I2C_CHANNEL_X == 99)												//megaAVR 0-series / AVR Dx TWI master
+		MX_I2C_M0START_X = 1;													//repeated start is sent with the address byte
+	#endif
+
 	#if (MX_I2C_CHANNEL_X == 1)												//Use Master I2C Hardware 1
 		#ifndef MX_XMEGA
 		  #ifdef MX_USI
@@ -376,6 +449,15 @@ CALFUNCTION(void, FC_CAL_I2C_Master_Stop_, (void))
 		FC_CAL_Bit_In_DDR(MX_I2C_SCL_PORT_X, MX_I2C_SCL_TRIS_X, MX_I2C_SCL_PIN_X);		//Set SCL High
 		MX_I2C_DELAY;
 		FC_CAL_Bit_In_DDR(MX_I2C_SDA_PORT_X, MX_I2C_SDA_TRIS_X, MX_I2C_SDA_PIN_X);		//Set SDA High
+	#endif
+
+	#if (MX_I2C_CHANNEL_X == 99)												//megaAVR 0-series / AVR Dx TWI master
+		{
+			MX_UINT16 timeout = 0xFFFF;
+			MX_I2C_M0_DEV_X.MCTRLB = (MX_I2C_M0_DEV_X.MCTRLB & TWI_ACKACT_bm) | TWI_MCMD_STOP_gc;		//NACK (if reading) then stop
+			while (((MX_I2C_M0_DEV_X.MSTATUS & TWI_BUSSTATE_gm) != TWI_BUSSTATE_IDLE_gc) && --timeout);
+			MX_I2C_M0START_X = 0;
+		}
 	#endif
 
 	#if (MX_I2C_CHANNEL_X == 1)												//Use Master I2C Hardware 1
@@ -445,6 +527,27 @@ CALFUNCTION(MX_UINT8, FC_CAL_I2C_Master_TxByte_, (MX_UINT8 Data))
 		FC_CAL_Bit_Low_DDR(MX_I2C_SCL_PORT_X, MX_I2C_SCL_TRIS_X, MX_I2C_SCL_PIN_X);			//Set SCL Low
 		//MX_I2C_DELAY;																	//Small Delay //Removed 050613 - BR
 		return (local_ack);													//0 = Ack received : 1 = Ack not received
+	#endif
+
+	#if (MX_I2C_CHANNEL_X == 99)												//megaAVR 0-series / AVR Dx TWI master
+		if (MX_I2C_M0START_X)
+		{
+			MX_I2C_M0START_X = 0;
+			MX_I2C_M0_DEV_X.MADDR = Data;													//start / repeated start + address
+			if (FC_CAL_I2C_M0_Wait(&MX_I2C_M0_DEV_X, TWI_WIF_bm | TWI_RIF_bm) == 0)
+				return 1;
+			if (MX_I2C_M0_DEV_X.MSTATUS & TWI_RIF_bm)										//read address ACKed, first byte is already arriving
+				return 0;
+		}
+		else
+		{
+			MX_I2C_M0_DEV_X.MDATA = Data;
+			if (FC_CAL_I2C_M0_Wait(&MX_I2C_M0_DEV_X, TWI_WIF_bm) == 0)
+				return 1;
+		}
+		if (MX_I2C_M0_DEV_X.MSTATUS & (TWI_RXACK_bm | TWI_ARBLOST_bm | TWI_BUSERR_bm))
+			return 1;															//NACK or bus problem
+		return 0;																//0 = Ack received : 1 = Ack not received
 	#endif
 
 	#if (MX_I2C_CHANNEL_X == 1)												//Use Master I2C Hardware 1
@@ -577,6 +680,19 @@ CALFUNCTION(MX_UINT8, FC_CAL_I2C_Master_RxByte_, (MX_UINT8 Last))
 		return (Data);
 	#endif
 
+	#if (MX_I2C_CHANNEL_X == 99)												//megaAVR 0-series / AVR Dx TWI master
+		{
+			MX_UINT8 data;
+			FC_CAL_I2C_M0_Wait(&MX_I2C_M0_DEV_X, TWI_RIF_bm);										//byte received (clock held)
+			data = MX_I2C_M0_DEV_X.MDATA;
+			if (Last)
+				MX_I2C_M0_DEV_X.MCTRLB = TWI_ACKACT_bm;									//NACK, sent by the following stop or restart
+			else
+				MX_I2C_M0_DEV_X.MCTRLB = TWI_MCMD_RECVTRANS_gc;							//ACK and read the next byte
+			return (data);
+		}
+	#endif
+
 	#if (MX_I2C_CHANNEL_X == 1)						//Use Master I2C Hardware 1
 		#ifndef MX_XMEGA
 		  #ifdef MX_USI
@@ -707,6 +823,10 @@ Control registers for info:
 *********************************************/
 CALFUNCTION(void, FC_CAL_I2C_Slave_Init_, (MX_UINT8 Address, MX_UINT8 Mask))
 {
+	#if (MX_I2C_CHANNEL_X == 99)
+		#warning "Slave I2C not yet supported on megaAVR 0-series devices"
+	#endif
+
 	#if (MX_I2C_CHANNEL_X == 1)
 		#ifndef MX_I2C_1
 			#error "This chip does not have hardware I2C capability"

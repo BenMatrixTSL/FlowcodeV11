@@ -23,9 +23,9 @@
         <format >
             <word address='FEXTOSC' value='4' />
             <word address='RSTOSC' value='0' />
-            <word address='CLKOUTEN' value='0' />
+            <word address='CLKOUTEN' value='1' />
             <word address='PR1WAY' value='1' />
-            <word address='CSWEN' value='0' />
+            <word address='CSWEN' value='1' />
             <word address='FCMEN' value='0' />
             <word address='MCLRE' value='1' />
             <word address='PWRTS' value='3' />
@@ -349,9 +349,9 @@
         <clk rpreg='SPI2SCKPPS' rpnum='0x34' rpbank='b' arpreg='SPI2SCKPPS' arpnum='0x34' arpbank='d' />
         <ss rpreg='SPI2SSPPS' rpbank='a' arpreg='SPI2SSPPS' arpbank='d' />
     </spi>
-    <uart remappable='1' >
-        <tx rpnum='0x20' rpbank='c' arpnum='0x20' arpbank='f' />
-        <rx rpreg='U1RXPPS' rpbank='c' arpreg='U1RXPPS' arpbank='f' />
+    <uart baud='115200' info='USB' >
+        <tx port='5' pin='0' />
+        <rx port='5' pin='1' />
     </uart>
     <uart remappable='1' >
         <tx rpnum='0x23' rpbank='b' arpnum='0x23' arpbank='d' />
@@ -363,11 +363,11 @@
     </uart>
    <uart remappable='1' >
         <tx rpnum='0x29' rpbank='a' arpnum='0x29' arpbank='d' />
-        <rx rpreg='U4RXPPS' rpbank='a' arpreg='U4RXPPS' arpbank='d' />
+        <rx rpreg='U4RXPPS' rpbank='b' arpreg='U4RXPPS' arpbank='d' />
     </uart>
    <uart remappable='1' >
         <tx rpnum='0x2C' rpbank='c' arpnum='0x2C' arpbank='f' />
-        <rx rpreg='U5RXPPS' rpbank='c' arpreg='U5RXPPS' arpbank='f' />
+        <rx rpreg='U5RXPPS' rpbank='a' arpreg='U5RXPPS' arpbank='f' />
     </uart>	
   <i2c master='1' remappable='1' >
         <sda rpreg='I2C1SDAPPS' rpnum='0x38' rpbank='b' arpreg='I2C1SDAPPS' arpnum='0x38' arpbank='c' />
@@ -719,7 +719,7 @@
     <main >
         <start code='\nvoid main()\n{\n\t#ifdef INTOSCHELPER\n\t\tINTOSCHELPERCODE\n\t#endif\n\n' />
         <end code='\tmainendloop: goto mainendloop;\n}\n\n' />
-        <init code='ANSELA = 0x00;\nANSELB = 0x00;\nANSELC = 0x00;\n' />
+        <init code='ANSELA = 0x00;\nANSELB = 0x00;\nANSELC = 0x00;\n\t//Setup UART Remapping UART1=USB\n\tU1RXPPS = 41;\n\tRF0PPS = 32;\n\t//RF1 (UART RX) is analog at reset\n\tANSELF = 0x00;\n\t//SW0 on RB4 needs the weak pull-up\n\tWPUB |= 0x10;\n' />
     </main>
     <interrupt >
         <enable code='st_bit(INTCON0, GIE);\n' />
@@ -738,6 +738,6 @@
         <clock port='1' pin='6' />
         <data port='1' pin='7' />
     </icd>
-    <icd3 type='com' channel='2' baud='9600' dtr='1' rxport='3' rxpin='1' txport='3' txpin='0' autodetect='0' />
+    <icd3 type='com' channel='1' baud='9600' dtr='1' rxport='5' rxpin='1' txport='5' txpin='0' autodetect='0' />
 </test>
 </root>

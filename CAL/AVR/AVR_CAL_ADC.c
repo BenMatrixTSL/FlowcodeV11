@@ -1,7 +1,7 @@
-// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F3298EE8C9FC6B4135A3C7E653C47A3E7E959E45E6CA30B9E43CF693D0E7996D2F40F95D75065804C8A9B11F738DF98E15F732E8EAEA28441AF01F0A31D20B2A7754D8476EEF1E941535842394C699BFACD7A42172D765B716C5FB79DED7823D2E44E4E6CD7F8AA23C6DE271F57E38FB63FDF6879B53B14789EB076C513D4B3BDBDFACD1B6308AD93E549D34A0D5AD11F3DE059CFC216A6C0F223E8F146C808B5ACDD745D800EF66861EDE0E6E8CE8F293FC3F53D5103A0873
-// REVISION: 4.0
+// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F3298EE8C9FC6B4135A3C7E653C47A3E7E16B7C00C5C2A7C42ED1C6AE80F0EBC612BBB7B1CC80F12CBA9B11F738DF98E15F732E8EAEA28441AF01F0A31D20B2A7754D8476EEF1E941535842394C699BFACD7A42172D765B716C5FB79DED7823D2E44E4E6CD7F8AA23C6DE271F57E38FB63FDF6879B53B14789EB076C513D4B3BDBDFACD1B6308AD93E549D34A0D5AD11F30A35FF3A5B71F0A763EB41F4E7635459EDE983239E3601A9B0330AA6FB05B88105A68DA3CE9026E5
+// REVISION: 5.0
 // GUID: 4CD67F85-EA8E-4195-99F2-69003AC7F93E
-// DATE: 08\12\2026
+// DATE: 11\12\2026
 // DIR: CAL\AVR\AVR_CAL_ADC.c
 /*********************************************************************
  *                  Flowcode CAL ADC File
@@ -44,6 +44,9 @@
  * 170914 | LM | Additions to support Touch via ADC (some types now actually work!)
  * 071226 | -- | ADC types 14 (ATtiny1634) and 15 (ATtiny441/841)
  * 071226 | -- | Type 6: ADLAR moved from ADMUX to ADCSRB (was selecting a differential channel)
+ * 111226 | -- | Type 3: ATmega16U4/32U4 channels 8-13 (MUX5), e.g. Leonardo A6-A11, Esplora accelerometer
+ * 111226 | -- | ADC type 16 (megaAVR 0-series ADC0, ATmega4809)
+ * 111226 | -- | ADC type 17 (AVR DA/DB ADC0, 12-bit, VREF.ADC0REF)
  */
 
 
@@ -211,10 +214,35 @@ MX_UINT8 * tris_reg;					//TRIS register pointer
 
 	CALFUNCTION(void, FC_CAL_ADC_Enable_, (MX_UINT8 Channel, MX_UINT8 Conv_Speed, MX_UINT8 Vref, MX_UINT8 T_Charge))
 	{
+	#if defined(__AVR_ATmega32U4__) || defined(__AVR_ATmega16U4__)
+		// ADC0-7 are on port F; ADC8-13 are PD4, PD6, PD7, PB4, PB5, PB6, selected with MUX5 in ADCSRB
+		if (Channel >= 8)
+		{
+			ADCSRB |= (1 << MUX5);
+			if (Channel < 11)
+			{
+				tris_reg = (MX_UINT8*) &DDRD;
+				*tris_reg &= ~(1 << ((Channel == 8) ? 4 : (Channel - 3)));	// ADC8 PD4, ADC9 PD6, ADC10 PD7
+			}
+			else
+			{
+				tris_reg = (MX_UINT8*) &DDRB;
+				*tris_reg &= ~(1 << (Channel - 7));					// ADC11 PB4, ADC12 PB5, ADC13 PB6
+			}
+			Channel -= 8;
+		}
+		else
+		{
+			ADCSRB &= ~(1 << MUX5);
+			tris_reg = (MX_UINT8*) &DDRF;
+			*tris_reg &= ~(1 << Channel);						//turn selected ADC on
+		}
+	#else
 		tris_reg = (MX_UINT8*) &DDRF;
 		//old_tris = *tris_reg;
 
 		*tris_reg &= ~(1 << Channel);							//turn selected ADC on
+	#endif
 		ADCSRA = (1 << ADEN) | Conv_Speed;
 		ADMUX = (Vref << REFS0) | (1 << ADLAR) | Channel;
 
@@ -1247,6 +1275,173 @@ MX_UINT8 * tris_reg;					//TRIS register pointer
 	CALFUNCTION(void, FC_CAL_ADC_Disable_, ())
 	{
 		ADCSRA &= ~(1 << ADEN);
+	}
+
+	#ifdef MX_ADC_TOUCH
+
+	#warning "ADC Touch not yet supported on this device"
+
+	CALFUNCTION(MX_UINT16, FC_CAL_ADC_Touch_, (MX_UINT8 Channel))
+	{
+		return 0;
+	}
+	#endif // MX_ADC_TOUCH
+
+#endif
+
+
+/* ADC Type 16 Supported Devices ***********************************************************
+// megaAVR 0-series ADC0 (ATmega4808/4809/3208/3209): AIN0-7 = PD0-PD7, AIN8-11 = PE0-PE3,
+// AIN12-15 = PF2-PF5. Vref: 1 = VDD, 2 = VREFA pin, 8-12 = internal 0.55V/1.1V/2.5V/4.34V/1.5V.
+// Conv_Speed is the CTRLC prescaler (0 = /2 .. 7 = /256)
+*******************************************************************************************/
+
+#ifdef MX_ADC_TYPE_16
+
+	CALFUNCTION(void, FC_CAL_ADC_Enable_, (MX_UINT8 Channel, MX_UINT8 Conv_Speed, MX_UINT8 Vref, MX_UINT8 T_Charge))
+	{
+		Channel &= 0x0F;
+		if (Channel < 8)
+		{
+			tris_reg = (MX_UINT8*) &PORTD.DIR;
+			tris_mask = 1 << Channel;
+		}
+		else if (Channel < 12)
+		{
+			tris_reg = (MX_UINT8*) &PORTE.DIR;
+			tris_mask = 1 << (Channel - 8);
+		}
+		else
+		{
+			tris_reg = (MX_UINT8*) &PORTF.DIR;
+			tris_mask = 1 << (Channel - 10);					//AIN12-15 = PF2-PF5
+		}
+		*tris_reg &= ~tris_mask;								//ADC pin is an input
+
+		if (Vref >= 8)
+		{
+			VREF.CTRLA = (VREF.CTRLA & ~VREF_ADC0REFSEL_gm) | (((Vref - 8) << VREF_ADC0REFSEL_gp) & VREF_ADC0REFSEL_gm);
+			ADC0.CTRLC = ADC_SAMPCAP_bm | ADC_REFSEL_INTREF_gc | (Conv_Speed & 0x07);
+		}
+		else if (Vref == 2)
+			ADC0.CTRLC = ADC_SAMPCAP_bm | ADC_REFSEL_VREFA_gc | (Conv_Speed & 0x07);
+		else
+			ADC0.CTRLC = ADC_SAMPCAP_bm | ADC_REFSEL_VDDREF_gc | (Conv_Speed & 0x07);
+
+		ADC0.CTRLB = ADC_SAMPNUM_ACC1_gc;						//one sample per result
+		ADC0.CTRLD = ADC_INITDLY_DLY16_gc;						//reference settling delay after enable
+		ADC0.MUXPOS = Channel;
+		ADC0.CTRLA = ADC_ENABLE_bm | ADC_RESSEL_10BIT_gc;
+
+		if (T_Charge > 0)
+			delay_us(T_Charge);									//wait the acquisition time
+
+		ADC0.INTFLAGS = ADC_RESRDY_bm;							//clear any old result
+		ADC0.COMMAND = ADC_STCONV_bm;							//begin next conversion
+	}
+
+	CALFUNCTION(MX_UINT16, FC_CAL_ADC_Sample_, (MX_UINT8 Sample_Mode))
+	{
+		MX_UINT16 iRetVal;
+
+		while ((ADC0.INTFLAGS & ADC_RESRDY_bm) == 0);			//wait for the conversion to finish
+
+		iRetVal = ADC0.RES;										//10-bit result, also clears RESRDY
+		if (Sample_Mode == 0)
+			iRetVal >>= 2;										//8-bit ADC
+
+		ADC0.COMMAND = ADC_STCONV_bm;							//begin next conversion
+
+		return (iRetVal);
+	}
+
+	CALFUNCTION(void, FC_CAL_ADC_Disable_, ())
+	{
+		while (ADC0.COMMAND & ADC_STCONV_bm);					//let a running conversion finish
+		ADC0.CTRLA = 0;
+	}
+
+	#ifdef MX_ADC_TOUCH
+
+	#warning "ADC Touch not yet supported on this device"
+
+	CALFUNCTION(MX_UINT16, FC_CAL_ADC_Touch_, (MX_UINT8 Channel))
+	{
+		return 0;
+	}
+	#endif // MX_ADC_TOUCH
+
+#endif
+
+
+/*******************************************************************************************
+// ADC Type 17 - AVR DA/DB ADC0 (12-bit)
+// Channel is the AINn number: AIN0-7 = PD0-PD7, AIN8-11 = PE0-PE3, AIN16-21 = PF0-PF5
+// Vref 1 = VDD, 2 = VREFA pin, 8 = 1.024V, 9 = 2.048V, 10 = 4.096V, 11 = 2.5V (VREF.ADC0REF)
+// Conv_Speed is the CTRLC prescaler (0 = /2 .. 13 = /256)
+*******************************************************************************************/
+
+#ifdef MX_ADC_TYPE_17
+
+	CALFUNCTION(void, FC_CAL_ADC_Enable_, (MX_UINT8 Channel, MX_UINT8 Conv_Speed, MX_UINT8 Vref, MX_UINT8 T_Charge))
+	{
+		Channel &= 0x1F;
+		if (Channel < 8)
+		{
+			tris_reg = (MX_UINT8*) &PORTD.DIR;
+			tris_mask = 1 << Channel;
+		}
+		else if (Channel < 16)
+		{
+			tris_reg = (MX_UINT8*) &PORTE.DIR;
+			tris_mask = 1 << (Channel - 8);
+		}
+		else
+		{
+			tris_reg = (MX_UINT8*) &PORTF.DIR;
+			tris_mask = 1 << (Channel - 16);
+		}
+		*tris_reg &= ~tris_mask;								//ADC pin is an input
+
+		if (Vref >= 8)
+			VREF.ADC0REF = (Vref - 8) & VREF_REFSEL_gm;			//internal 1.024 / 2.048 / 4.096 / 2.5V
+		else if (Vref == 2)
+			VREF.ADC0REF = VREF_REFSEL_VREFA_gc;
+		else
+			VREF.ADC0REF = VREF_REFSEL_VDD_gc;
+
+		ADC0.CTRLB = ADC_SAMPNUM_NONE_gc;						//one sample per result
+		ADC0.CTRLC = Conv_Speed & ADC_PRESC_gm;
+		ADC0.CTRLD = ADC_INITDLY_DLY16_gc;						//reference settling delay after enable
+		ADC0.MUXPOS = Channel;
+		ADC0.CTRLA = ADC_ENABLE_bm | ADC_RESSEL_12BIT_gc;
+
+		if (T_Charge > 0)
+			delay_us(T_Charge);									//wait the acquisition time
+
+		ADC0.INTFLAGS = ADC_RESRDY_bm;							//clear any old result
+		ADC0.COMMAND = ADC_STCONV_bm;							//begin next conversion
+	}
+
+	CALFUNCTION(MX_UINT16, FC_CAL_ADC_Sample_, (MX_UINT8 Sample_Mode))
+	{
+		MX_UINT16 iRetVal;
+
+		while ((ADC0.INTFLAGS & ADC_RESRDY_bm) == 0);			//wait for the conversion to finish
+
+		iRetVal = ADC0.RES;										//12-bit result, also clears RESRDY
+		if (Sample_Mode == 0)
+			iRetVal >>= 4;										//8-bit ADC
+
+		ADC0.COMMAND = ADC_STCONV_bm;							//begin next conversion
+
+		return (iRetVal);
+	}
+
+	CALFUNCTION(void, FC_CAL_ADC_Disable_, ())
+	{
+		while (ADC0.COMMAND & ADC_STCONV_bm);					//let a running conversion finish
+		ADC0.CTRLA = 0;
 	}
 
 	#ifdef MX_ADC_TOUCH

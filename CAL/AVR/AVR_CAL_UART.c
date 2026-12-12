@@ -1,7 +1,7 @@
-// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F3478F634975A712457CCBE7D4DA9E6C83959E45E6CA30B9E43CF693D0E7996D2F40F95D75065804C8A9B11F738DF98E15522FC423BBD0DAF66FEE2B48E2A9CA81E0ECA4C2E97DE98C5A633A7EF8FD5B34FEF60AD2CB37B11C4A9C1F912F3274F849C80DDFF8B2FB80D711571F2B669B2CF2C7E65AF3AF87227458D5D21E5D13915B0B55DECB477F28549D34A0D5AD11F3C6912389D48702397F5F47C53EA22880EC939025BAF4D0AC7E0891B16C3AB1D1B75B7955E2A3F925
-// REVISION: 3.0
+// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F3478F634975A712457CCBE7D4DA9E6C8316B7C00C5C2A7C42ED1C6AE80F0EBC612BBB7B1CC80F12CBA9B11F738DF98E15522FC423BBD0DAF66FEE2B48E2A9CA81E0ECA4C2E97DE98C5A633A7EF8FD5B34FEF60AD2CB37B11C4A9C1F912F3274F849C80DDFF8B2FB80D711571F2B669B2CF2C7E65AF3AF87227458D5D21E5D13915B0B55DECB477F28549D34A0D5AD11F34543B377531BFE663E7D4F4DF41F1FEB14A53677D898D268B54CBE7FC75FC27ACB6057F59853FD1A
+// REVISION: 4.0
 // GUID: B55E85B8-763A-47FF-B106-68D352CDFF5A
-// DATE: 08\12\2026
+// DATE: 11\12\2026
 // DIR: CAL\AVR\AVR_CAL_UART.c
  /*********************************************************************
  *                  Flowcode CAL UART File
@@ -45,6 +45,8 @@
  * 300914 | BR | Tried to make the baud calculation a bit more reliable for higher speed bauds at odd crystal frequencies
  * 121114 | LM | Added use of delay for receive timeout, as register loop was being compiled out
  * 041226 | -- | Numbered USART bit names for headers that only define un-numbered ones (ATmega324PB)
+ * 111226 | -- | megaAVR 0-series (MX_AVR_MEGA0, ATmega4809): hardware channels 1-4 use USART0-3 (PORTMUX from TX/RX pin)
+ * 111226 | -- | AVR DA/DB (MX_AVR_DX): channels can also map to USART4-5 (routed with USARTROUTEB)
  */
 
 //Some device headers (e.g. ATmega324PB) only name the USART bits without an instance number,
@@ -259,7 +261,14 @@
 
 
 //Dynamic function naming based on defines and index number
-#define MX_UART_CHANNEL_X	CAL_APPEND(MX_UART_CHANNEL_, MX_UART_NUM)
+#ifdef MX_AVR_MEGA0
+	//megaAVR 0-series: the hardware channel is kept in MX_UART_CHANNEL_M0_X and MX_UART_CHANNEL_X becomes 99
+	//so the classic/XMEGA register code below compiles out and only the MX_AVR_MEGA0 sections are used
+	#define MX_UART_CHANNEL_M0_X	CAL_APPEND(MX_UART_CHANNEL_, MX_UART_NUM)
+	#define MX_UART_CHANNEL_X		((MX_UART_CHANNEL_M0_X == 0) ? 0 : 99)
+#else
+	#define MX_UART_CHANNEL_X	CAL_APPEND(MX_UART_CHANNEL_, MX_UART_NUM)
+#endif
 #define MX_UART_TX_EN_X		CAL_APPEND(MX_UART_UseTX_, MX_UART_NUM)
 #define MX_UART_TX_PIN_X	CAL_APPEND(MX_UART_TX_PIN_, MX_UART_NUM)
 #define MX_UART_TX_PORT_X	CAL_APPEND(MX_UART_TX_PORT_, MX_UART_NUM)
@@ -320,6 +329,65 @@
 #endif
 
 
+
+
+#ifdef MX_AVR_MEGA0
+
+	//Hardware channels 1-4 map to USART0-3 unless the device file maps them differently
+	#ifndef MX_UART_M0_MAP1
+		#define MX_UART_M0_MAP1		0
+	#endif
+	#ifndef MX_UART_M0_MAP2
+		#define MX_UART_M0_MAP2		1
+	#endif
+	#ifndef MX_UART_M0_MAP3
+		#define MX_UART_M0_MAP3		2
+	#endif
+	#ifndef MX_UART_M0_MAP4
+		#define MX_UART_M0_MAP4		3
+	#endif
+
+	#ifndef MX_UART_M0_CAT2
+		#define MX_UART_M0_CAT2_(a, b)		a##b
+		#define MX_UART_M0_CAT2(a, b)		MX_UART_M0_CAT2_(a, b)
+		#define MX_UART_M0_CAT3_(a, b, c)	a##b##c
+		#define MX_UART_M0_CAT3(a, b, c)	MX_UART_M0_CAT3_(a, b, c)
+		#define MX_UART_M0_DEV(n)			MX_UART_M0_CAT2(USART, n)			//USARTn peripheral
+		#define MX_UART_M0_VEC(n)			MX_UART_M0_CAT3(USART, n, _RXC_vect)	//USARTn receive vector
+	#endif
+
+	#ifndef MX_UART_M0_U3
+		#ifdef USART2
+			#define MX_UART_M0_U2	&USART2
+		#else
+			#define MX_UART_M0_U2	&USART0
+		#endif
+		#ifdef USART3
+			#define MX_UART_M0_U3	&USART3
+		#else
+			#define MX_UART_M0_U3	&USART0
+		#endif
+		#ifdef USART4
+			#define MX_UART_M0_U4	&USART4
+		#else
+			#define MX_UART_M0_U4	&USART0
+		#endif
+		#ifdef USART5
+			#define MX_UART_M0_U5	&USART5
+		#else
+			#define MX_UART_M0_U5	&USART0
+		#endif
+	#endif
+
+	//Channel numbers arrive as (n) so they are selected with constant expressions rather than token pasting
+	#define MX_UART_M0_MAP_X	((MX_UART_CHANNEL_M0_X == 1) ? MX_UART_M0_MAP1 : (MX_UART_CHANNEL_M0_X == 2) ? MX_UART_M0_MAP2 : (MX_UART_CHANNEL_M0_X == 3) ? MX_UART_M0_MAP3 : MX_UART_M0_MAP4)
+	#define MX_UART_M0_DEV_X	(*((MX_UART_M0_MAP_X == 0) ? &USART0 : (MX_UART_M0_MAP_X == 1) ? &USART1 : (MX_UART_M0_MAP_X == 2) ? MX_UART_M0_U2 : (MX_UART_M0_MAP_X == 3) ? MX_UART_M0_U3 : (MX_UART_M0_MAP_X == 4) ? MX_UART_M0_U4 : MX_UART_M0_U5))
+
+	//BAUD = 64 * Fclk / (16 * baud), normal speed mode
+	#define MX_UART_M0_DIV_X	(((4UL * MX_CLK_SPEED) + (MX_UART_BAUD_X / 2)) / MX_UART_BAUD_X)
+	#define MX_UART_M0_BAUD_X	((MX_UART_M0_DIV_X > 65535UL) ? 65535U : (MX_UART_M0_DIV_X < 64UL) ? 64U : (MX_UINT16) MX_UART_M0_DIV_X)
+
+#endif
 
 
 //AVR Register Definitions
@@ -586,6 +654,31 @@
 #ifndef MX_UART_INT_DEFS
 #define MX_UART_INT_DEFS
 
+  #ifdef MX_AVR_MEGA0
+
+	#define MX_UART_INT_CH1_FUNC	ISR(MX_UART_M0_VEC(MX_UART_M0_MAP1))	{
+	#define MX_UART_INT_CH2_FUNC	ISR(MX_UART_M0_VEC(MX_UART_M0_MAP2))	{
+	#define MX_UART_INT_CH3_FUNC	ISR(MX_UART_M0_VEC(MX_UART_M0_MAP3))	{
+	#define MX_UART_INT_CH4_FUNC	ISR(MX_UART_M0_VEC(MX_UART_M0_MAP4))	{
+	#define MX_UART_INT_FUNC_END	}
+
+	#define MX_UART_INT_CH1_DET		(MX_UART_M0_DEV(MX_UART_M0_MAP1).STATUS & USART_RXCIF_bm) && (MX_UART_M0_DEV(MX_UART_M0_MAP1).CTRLA & USART_RXCIE_bm)
+	#define MX_UART_INT_CH2_DET		(MX_UART_M0_DEV(MX_UART_M0_MAP2).STATUS & USART_RXCIF_bm) && (MX_UART_M0_DEV(MX_UART_M0_MAP2).CTRLA & USART_RXCIE_bm)
+	#define MX_UART_INT_CH3_DET		(MX_UART_M0_DEV(MX_UART_M0_MAP3).STATUS & USART_RXCIF_bm) && (MX_UART_M0_DEV(MX_UART_M0_MAP3).CTRLA & USART_RXCIE_bm)
+	#define MX_UART_INT_CH4_DET		(MX_UART_M0_DEV(MX_UART_M0_MAP4).STATUS & USART_RXCIF_bm) && (MX_UART_M0_DEV(MX_UART_M0_MAP4).CTRLA & USART_RXCIE_bm)
+
+	#define MX_UART_INT_CH1_EN		{MX_UART_M0_DEV(MX_UART_M0_MAP1).CTRLA |= USART_RXCIE_bm; sei();}
+	#define MX_UART_INT_CH2_EN		{MX_UART_M0_DEV(MX_UART_M0_MAP2).CTRLA |= USART_RXCIE_bm; sei();}
+	#define MX_UART_INT_CH3_EN		{MX_UART_M0_DEV(MX_UART_M0_MAP3).CTRLA |= USART_RXCIE_bm; sei();}
+	#define MX_UART_INT_CH4_EN		{MX_UART_M0_DEV(MX_UART_M0_MAP4).CTRLA |= USART_RXCIE_bm; sei();}
+
+	#define MX_UART_INT_CH1_DIS		MX_UART_M0_DEV(MX_UART_M0_MAP1).CTRLA &= ~USART_RXCIE_bm
+	#define MX_UART_INT_CH2_DIS		MX_UART_M0_DEV(MX_UART_M0_MAP2).CTRLA &= ~USART_RXCIE_bm
+	#define MX_UART_INT_CH3_DIS		MX_UART_M0_DEV(MX_UART_M0_MAP3).CTRLA &= ~USART_RXCIE_bm
+	#define MX_UART_INT_CH4_DIS		MX_UART_M0_DEV(MX_UART_M0_MAP4).CTRLA &= ~USART_RXCIE_bm
+
+  #else
+
 	#ifndef MX_XMEGA
 
 		#ifdef LINCR							//LIN/UART hardware channel
@@ -708,6 +801,8 @@
 
 	#endif
 
+  #endif
+
 	#define MX_UART_INT_CH1_CLR
 	#define MX_UART_INT_CH2_CLR
 	#define MX_UART_INT_CH3_CLR
@@ -739,6 +834,47 @@ CALFUNCTION(void, FC_CAL_UART_Init_, (void))
 		#if (MX_UART_TX_EN_X == 1)
 			FC_CAL_Bit_High_DDR (MX_UART_TX_PORT_X, MX_UART_TX_TRIS_X, MX_UART_TX_PIN_X);		// Transmit pin is default high
 		#endif
+	#endif
+
+	#if (MX_UART_CHANNEL_X == 99)								//megaAVR 0-series USART
+	{
+		MX_UINT8 m0alt = 0;										//Default pins are TX Px0 / RX Px1, ALT1 pins are TX Px4 / RX Px5
+		#if (MX_UART_TX_EN_X == 1)
+			if (MX_UART_TX_PIN_X >= 4)
+				m0alt = 1;
+		#elif (MX_UART_RX_EN_X == 1)
+			if (MX_UART_RX_PIN_X >= 4)
+				m0alt = 1;
+		#endif
+		#ifdef MX_AVR_DX
+		if (MX_UART_M0_MAP_X >= 4)								//USART4-5 are routed in USARTROUTEB
+			PORTMUX.USARTROUTEB = (PORTMUX.USARTROUTEB & ~(0x03 << ((MX_UART_M0_MAP_X & 0x03) * 2))) | (m0alt << ((MX_UART_M0_MAP_X & 0x03) * 2));
+		else
+		#endif
+		PORTMUX.USARTROUTEA = (PORTMUX.USARTROUTEA & ~(0x03 << ((MX_UART_M0_MAP_X & 0x03) * 2))) | (m0alt << ((MX_UART_M0_MAP_X & 0x03) * 2));
+
+		MX_UART_M0_DEV_X.CTRLB = 0x00;
+		MX_UART_M0_DEV_X.CTRLA = 0x00;
+		#if (MX_UART_DBITS_X == 9)
+			MX_UART_M0_DEV_X.CTRLC = USART_CHSIZE_9BITH_gc;		//Async, no parity, 1 stop bit, 9 data bits (high byte first)
+		#else
+			MX_UART_M0_DEV_X.CTRLC = USART_CHSIZE_8BIT_gc;		//Async, no parity, 1 stop bit, 8 data bits
+		#endif
+		MX_UART_M0_DEV_X.BAUD = MX_UART_M0_BAUD_X;
+
+		#if (MX_UART_TX_EN_X == 1)
+			set_bit(MX_UART_TX_TRIS_X, MX_UART_TX_PIN_X);		//TX pin must be an output
+			MX_UART_M0_DEV_X.CTRLB |= USART_TXEN_bm;
+		#endif
+		#if (MX_UART_RX_EN_X == 1)
+			MX_UART_M0_DEV_X.CTRLB |= USART_RXEN_bm;
+		#endif
+
+		#if (MX_UART_INT_X == 1)
+			MX_UART_M0_DEV_X.CTRLA |= USART_RXCIE_bm;
+			sei();
+		#endif
+	}
 	#endif
 
 	#if (MX_UART_CHANNEL_X == 1)
@@ -1216,6 +1352,11 @@ CALFUNCTION(void, FC_CAL_UART_Uninit_, (void))
 		#endif
 	#endif
 
+	#if (MX_UART_CHANNEL_X == 99)								//megaAVR 0-series USART
+		MX_UART_M0_DEV_X.CTRLA = 0x00;
+		MX_UART_M0_DEV_X.CTRLB = 0x00;
+	#endif
+
 	#if (MX_UART_CHANNEL_X == 1)
 		#ifndef MX_XMEGA
 			#ifdef LINCR							//LIN/UART hardware channel
@@ -1326,6 +1467,14 @@ CALFUNCTION(void, FC_CAL_UART_Send_, (MX_UINT16 nChar))
 			}
 			FC_CAL_Bit_High(MX_UART_TX_PORT_X, MX_UART_TX_PIN_X);					// Send Stop bit
 			UART_Delay_CAL();
+		#endif
+
+		#if (MX_UART_CHANNEL_X == 99)							//megaAVR 0-series USART
+			while ((MX_UART_M0_DEV_X.STATUS & USART_DREIF_bm) == 0);	//wait for tx ready
+			#if (MX_UART_DBITS_X == 9)
+				MX_UART_M0_DEV_X.TXDATAH = (nChar >> 8) & 0x01;	//9th bit, written before the low byte
+			#endif
+			MX_UART_M0_DEV_X.TXDATAL = nChar;
 		#endif
 
 		#if (MX_UART_CHANNEL_X == 1)
@@ -1549,6 +1698,12 @@ CALFUNCTION(MX_SINT16, FC_CAL_UART_Receive_, (MX_UINT8 nTimeout))
 					rxStatus = UART_STATUS_RXBYTE;
 			#endif
 
+			#if (MX_UART_CHANNEL_X == 99)						//megaAVR 0-series USART
+				regcheck = (MX_UART_M0_DEV_X.STATUS & USART_RXCIF_bm);
+				if (regcheck != 0)
+					rxStatus = UART_STATUS_RXBYTE;
+			#endif
+
 			#if (MX_UART_CHANNEL_X == 1)
 				#ifndef MX_XMEGA
 					#ifdef LINCR							//LIN/UART hardware channel
@@ -1646,6 +1801,31 @@ CALFUNCTION(MX_SINT16, FC_CAL_UART_Receive_, (MX_UINT8 nTimeout))
 					UART_Delay_CAL();
 				}
 
+			#endif
+
+			#if (MX_UART_CHANNEL_X == 99)						//megaAVR 0-series USART
+				regcheck = MX_UART_M0_DEV_X.RXDATAH;			//error flags and 9th bit, read before RXDATAL
+				dummy = MX_UART_M0_DEV_X.RXDATAL;				//reading RXDATAL takes the byte out of the buffer
+				if (regcheck & USART_FERR_bm)
+				{
+					#if (MX_UART_RETURN_X == 1)
+						retVal = 0x400;							//Framing Error Flag
+					#endif
+				}
+				else if (regcheck & USART_BUFOVF_bm)
+				{
+					#if (MX_UART_RETURN_X == 1)
+						retVal = 0x800;							//Overrun Error Flag
+					#endif
+				}
+				else
+				{
+					retVal = dummy;								//no error, so rx byte is valid
+					#if (MX_UART_DBITS_X == 9)
+						if (regcheck & USART_DATA8_bm)
+							retVal |= 0x100;
+					#endif
+				}
 			#endif
 
 			#if (MX_UART_CHANNEL_X == 1)
@@ -2202,6 +2382,43 @@ CALFUNCTION(void, FC_CAL_UART_UpdateBaud_, (MX_UINT8 new_baud))
 	}
 
 	UART_Uninit();
+
+	#if (MX_UART_CHANNEL_X == 99)								//megaAVR 0-series USART
+	{
+		MX_UINT32 m0rate, m0div;
+
+		(void) baudratel;										//classic register values are not used here
+		(void) baudrateh;
+
+		if (new_baud == 0)			m0rate = 1200;
+		else if (new_baud == 1)		m0rate = 2400;
+		else if (new_baud == 2)		m0rate = 4800;
+		else if (new_baud == 3)		m0rate = 9600;
+		else if (new_baud == 4)		m0rate = 19200;
+		else if (new_baud == 5)		m0rate = 38400;
+		else if (new_baud == 6)		m0rate = 57600;
+		else if (new_baud == 7)		m0rate = 115200;
+		else						m0rate = 250000;
+
+		m0div = ((4UL * MX_CLK_SPEED) + (m0rate >> 1)) / m0rate;
+		if (m0div > 65535UL)
+			m0div = 65535UL;
+		if (m0div < 64UL)
+			m0div = 64UL;
+		MX_UART_M0_DEV_X.BAUD = (MX_UINT16) m0div;
+
+		#if (MX_UART_TX_EN_X == 1)
+			MX_UART_M0_DEV_X.CTRLB |= USART_TXEN_bm;
+		#endif
+		#if (MX_UART_RX_EN_X == 1)
+			MX_UART_M0_DEV_X.CTRLB |= USART_RXEN_bm;
+		#endif
+		#if (MX_UART_INT_X == 1)
+			MX_UART_M0_DEV_X.CTRLA |= USART_RXCIE_bm;
+			sei();
+		#endif
+	}
+	#endif
 
 	#if (MX_UART_CHANNEL_X == 1)
 		#ifndef MX_XMEGA

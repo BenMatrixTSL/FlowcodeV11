@@ -1,7 +1,7 @@
-// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F306F4274FDFAD3D87C5F8E545EDBF5F88959E45E6CA30B9E43CF693D0E7996D2F40F95D75065804C8A9B11F738DF98E1557F398417DE48DB1431FE094D47B11FCA5C8E90C8E4F4BC57E8FA24A798451DAF6DAFCBA8F5A3F8CE4FE8FE3C3EEBBC5AEEDE3059C350C84F48AEAE122E5A4A4831CB35BEE6E539427068CF31B49094311DA6271DD1D7342549D34A0D5AD11F3571AD211229EF0CD7A0815B4BE907F20E11E9CC78ED7D32BFC0E9FB60DFEAB887A64FF5F89231504
-// REVISION: 3.0
+// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F306F4274FDFAD3D87C5F8E545EDBF5F8816B7C00C5C2A7C42ED1C6AE80F0EBC612BBB7B1CC80F12CBA9B11F738DF98E1557F398417DE48DB1431FE094D47B11FCA5C8E90C8E4F4BC57E8FA24A798451DAF6DAFCBA8F5A3F8CE4FE8FE3C3EEBBC5AEEDE3059C350C84F48AEAE122E5A4A4831CB35BEE6E539427068CF31B49094311DA6271DD1D7342549D34A0D5AD11F34B26300248D090064757DFC27BFE2EDBFC809B252DFB4E10E4565E63FDA312627DD474674123A97D
+// REVISION: 4.0
 // GUID: 770FCE29-94DA-4DCF-8091-DFDADF564FBB
-// DATE: 08\12\2026
+// DATE: 11\12\2026
 // DIR: CAL\AVR\AVR_CAL_SPI.c
 /*********************************************************************
  *                  Flowcode CAL SPI File
@@ -45,11 +45,15 @@
  * 030713 | LM | Standard API calls
  * 220118 | LM | Add transaction functions
  * 041226 | -- | Map SPCR/SPSR/SPDR to SPI0 when only numbered registers exist (ATmega328PB/324PB)
+ * 111226 | -- | Classic AVR: double speed (/2, /8, /32) now sets SPI2X in SPSR; it was setting CPHA in SPCR, and
+ *        |    | SetPrescaler cleared CPHA on every call
+ * 111226 | -- | megaAVR 0-series (MX_AVR_MEGA0) SPI0, PORTMUX route picked from the SCK pin, SS disabled in master mode
+ * 111226 | -- | AVR DA/DB (MX_AVR_DX): SPI0 or SPI1 picked from the SCK port, routed with SPIROUTEA
  *
  */
 
 //ATmega328PB/324PB and other parts with two SPI units only name the registers with an instance number,
-//so map the unnumbered names used below onto SPI0.
+//so map the unnumbered names used below onto MX_SPI_M0_DEV_X.
 #if !defined(SPCR) && defined(SPCR0)
 	#define SPCR	SPCR0
 	#define SPSR	SPSR0
@@ -63,7 +67,29 @@
 //Also sort out postscale and prescale options for hardware channels
 
 #define MX_SPI_REF_X			CAL_APPEND(MX_SPI_REF, MX_SPI_NUM)
-#define MX_SPI_CHANNEL_X		CAL_APPEND(MX_SPI_CHANNEL_, MX_SPI_NUM)
+#ifdef MX_AVR_MEGA0
+	//megaAVR 0-series: hardware channel becomes 99 so only the MX_AVR_MEGA0 sections below are used
+	#define MX_SPI_CHANNEL_M0_X		CAL_APPEND(MX_SPI_CHANNEL_, MX_SPI_NUM)
+	#define MX_SPI_CHANNEL_X		((MX_SPI_CHANNEL_M0_X == 0) ? 0 : 99)
+
+	#define MX_SPI_M0_PORT_X		(((MX_UINT16) &MX_SPI_SCK_PORT_X - (MX_UINT16) &PORTA.OUT) / sizeof(PORT_t))	//SCK port, 0 = PORTA
+	#ifdef MX_AVR_DX
+		//AVR DA/DB: SCK on PORTA (PA4-7) = SPI0 default, PORTE (PE0-3) = SPI0 ALT1, PORTC = SPI1 default (PC0-3) or ALT1 (PC4-7)
+		#define MX_SPI_M0_DEV_X		(*((MX_SPI_M0_PORT_X == 2) ? &SPI1 : &SPI0))
+		#define MX_SPI_M0_RREG		PORTMUX.SPIROUTEA
+		#define MX_SPI_M0_RMASK_X	((MX_SPI_M0_PORT_X == 2) ? PORTMUX_SPI1_gm : PORTMUX_SPI0_gm)
+		#define MX_SPI_M0_ROUTE_X	((MX_SPI_M0_PORT_X == 2) ? ((MX_SPI_SCK_PIN_X >= 4) ? PORTMUX_SPI1_ALT1_gc : PORTMUX_SPI1_DEFAULT_gc) : ((MX_SPI_M0_PORT_X == 4) ? PORTMUX_SPI0_ALT1_gc : PORTMUX_SPI0_DEFAULT_gc))
+	#else
+		//SPI0 route from the SCK port: PORTA = default (PA4-7), PORTC = ALT1 (PC0-3), PORTE = ALT2 (PE0-3)
+		#define MX_SPI_M0_DEV_X		SPI0
+		#define MX_SPI_M0_RREG		PORTMUX.TWISPIROUTEA
+		#define MX_SPI_M0_RMASK_X	PORTMUX_SPI0_gm
+		#define MX_SPI_M0_ROUTE_X	(MX_SPI_M0_PORT_X >> 1)
+	#endif
+	#define MX_SPI_M0_MODE_X		((((MX_SPI_BMODE_X) & 0x01) ? 0x02 : 0x00) | (((MX_SPI_BMODE_X) & 0x02) ? 0x00 : 0x01))	//MODE = CPOL:CPHA
+#else
+	#define MX_SPI_CHANNEL_X		CAL_APPEND(MX_SPI_CHANNEL_, MX_SPI_NUM)
+#endif
 #define MX_SPI_MOSI_PIN_X		CAL_APPEND(MX_SPI_MOSI_PIN_, MX_SPI_NUM)
 #define MX_SPI_MOSI_PORT_X		CAL_APPEND(MX_SPI_MOSI_PORT_, MX_SPI_NUM)
 #define MX_SPI_MOSI_TRIS_X		CAL_APPEND(MX_SPI_MOSI_TRIS_, MX_SPI_NUM)
@@ -179,6 +205,13 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 			FC_CAL_Bit_Low_DDR  (MX_SPI_SCK_PORT_X, MX_SPI_SCK_TRIS_X, MX_SPI_SCK_PIN_X);		// Clock pin is default low
 		#endif
 
+		#if (MX_SPI_CHANNEL_X == 99)							//megaAVR 0-series / AVR Dx SPI
+			MX_SPI_M0_RREG = (MX_SPI_M0_RREG & ~MX_SPI_M0_RMASK_X) | (MX_SPI_M0_ROUTE_X & MX_SPI_M0_RMASK_X);
+			MX_SPI_M0_DEV_X.CTRLA = 0;
+			MX_SPI_M0_DEV_X.CTRLB = SPI_SSD_bm | MX_SPI_M0_MODE_X;			//SS pin not used, so it cannot drop the SPI into slave mode
+			MX_SPI_M0_DEV_X.CTRLA = SPI_MASTER_bm | ((MX_SPI_PR_SCALE_HW & 0x03) << SPI_PRESC_gp) | ((MX_SPI_PR_SCALE_HW & 0x04) ? SPI_CLK2X_bm : 0) | SPI_ENABLE_bm;
+		#endif
+
 		#if (MX_SPI_CHANNEL_X == 1)
 		 //#ifndef MX_SPI_1
 		 //	#error "SPI channel 1 not available on this device"
@@ -191,7 +224,7 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 
 				SPIConfig  = (1 << SPE);
 				SPIConfig |= (1 << MSTR);
-				SPIConfig |= (MX_SPI_PR_SCALE_HW & 0x07);
+				SPIConfig |= (MX_SPI_PR_SCALE_HW & 0x03);			//SPR1:0
 				#if (MX_SPI_BMODE_X & 0x01)							//Assign Clock Polarity
 					SPIConfig |= (1 << CPOL);
 				#endif
@@ -199,6 +232,12 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 					SPIConfig |= (1 << CPHA);
 				#endif
 				SPCR = SPIConfig;									//Pass config settings to SPI register
+				#ifdef SPI2X
+					if (MX_SPI_PR_SCALE_HW & 0x04)					//Double speed bit is in SPSR
+						SPSR |= (1 << SPI2X);
+					else
+						SPSR &= ~(1 << SPI2X);
+				#endif
 			  #endif
 			#else
 				MX_UINT8 SPIConfig = 0;
@@ -288,6 +327,10 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 
 	CALFUNCTION(void, FC_CAL_SPI_Master_Uninit_, (void))
 	{
+		#if (MX_SPI_CHANNEL_X == 99)							//megaAVR 0-series / AVR Dx SPI
+			MX_SPI_M0_DEV_X.CTRLA &= ~SPI_ENABLE_bm;
+		#endif
+
 		#if (MX_SPI_CHANNEL_X == 1)
 			#ifndef MX_XMEGA
 			  #ifdef MX_USI
@@ -406,6 +449,12 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 			}
 		#endif
 
+		#if (MX_SPI_CHANNEL_X == 99)							//megaAVR 0-series / AVR Dx SPI
+			MX_SPI_M0_DEV_X.DATA = DataOut;								//send data byte
+			while ((MX_SPI_M0_DEV_X.INTFLAGS & SPI_IF_bm) == 0);			//wait for the transfer to finish
+			retVal = MX_SPI_M0_DEV_X.DATA;									//receive the Char
+		#endif
+
 		#if (MX_SPI_CHANNEL_X == 1)
 			#ifndef MX_XMEGA
 			  #ifdef MX_USI
@@ -488,13 +537,27 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 				MX_PRESCALE_VAR_X =	3;
 		#endif
 
+		#if (MX_SPI_CHANNEL_X == 99)							//megaAVR 0-series / AVR Dx SPI
+			SPIConfig = MX_SPI_M0_DEV_X.CTRLA & ~(SPI_PRESC_gm | SPI_CLK2X_bm);
+			SPIConfig |= (MX_PRESCALE_VAR_X & 0x03) << SPI_PRESC_gp;
+			if (MX_PRESCALE_VAR_X & 0x04)
+				SPIConfig |= SPI_CLK2X_bm;
+			MX_SPI_M0_DEV_X.CTRLA = SPIConfig;
+		#endif
+
 		#if (MX_SPI_CHANNEL_X == 1)
 			#ifndef MX_XMEGA
 			  #ifndef MX_USI
 				SPIConfig = SPCR;
-				SPIConfig &= 0xF8;
-				SPIConfig |= (MX_PRESCALE_VAR_X & 0x07);
+				SPIConfig &= 0xFC;									//Keep CPHA (bit 2), change SPR1:0 only
+				SPIConfig |= (MX_PRESCALE_VAR_X & 0x03);
 				SPCR = SPIConfig;
+				#ifdef SPI2X
+					if (MX_PRESCALE_VAR_X & 0x04)					//Double speed bit is in SPSR
+						SPSR |= (1 << SPI2X);
+					else
+						SPSR &= ~(1 << SPI2X);
+				#endif
 			  #endif
 			#else
 				SPIConfig = SPIC.CTRL;
@@ -582,6 +645,13 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 			FC_CAL_Bit_In_DDR   (MX_SPI_SS_PORT_X, MX_SPI_SS_TRIS_X, MX_SPI_SS_PIN_X);			// SS pin is a input
 		#endif
 
+		#if (MX_SPI_CHANNEL_X == 99)							//megaAVR 0-series / AVR Dx SPI
+			MX_SPI_M0_RREG = (MX_SPI_M0_RREG & ~MX_SPI_M0_RMASK_X) | (MX_SPI_M0_ROUTE_X & MX_SPI_M0_RMASK_X);
+			MX_SPI_M0_DEV_X.CTRLA = 0;
+			MX_SPI_M0_DEV_X.CTRLB = MX_SPI_M0_MODE_X;
+			MX_SPI_M0_DEV_X.CTRLA = SPI_ENABLE_bm;
+		#endif
+
 		#if (MX_SPI_CHANNEL_X == 1)
 			#ifndef MX_XMEGA
 			  #ifdef MX_USI
@@ -659,6 +729,10 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 
 	CALFUNCTION(void, FC_CAL_SPI_Slave_Uninit_, (void))
 	{
+		#if (MX_SPI_CHANNEL_X == 99)							//megaAVR 0-series / AVR Dx SPI
+			MX_SPI_M0_DEV_X.CTRLA &= ~SPI_ENABLE_bm;
+		#endif
+
 		#if (MX_SPI_CHANNEL_X == 1)
 			#ifndef MX_XMEGA
 			  #ifdef MX_USI
@@ -700,6 +774,10 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 
 	CALFUNCTION(void, FC_CAL_SPI_Slave_TxByte_, (MX_UINT8 Data))
 	{
+		#if (MX_SPI_CHANNEL_X == 99)							//megaAVR 0-series / AVR Dx SPI
+			MX_SPI_M0_DEV_X.DATA = Data;									//send data byte
+		#endif
+
 		#if (MX_SPI_CHANNEL_X == 1)
 			#ifndef MX_XMEGA
 			  #ifdef MX_USI
@@ -737,6 +815,10 @@ CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void));
 	CALFUNCTION(MX_UINT8, FC_CAL_SPI_Slave_RxByte_, (void))
 	{
 		MX_UINT8 retVal;
+
+		#if (MX_SPI_CHANNEL_X == 99)							//megaAVR 0-series / AVR Dx SPI
+			retVal = MX_SPI_M0_DEV_X.DATA;									//receive the Char
+		#endif
 
 		#if (MX_SPI_CHANNEL_X == 1)
 			#ifndef MX_XMEGA

@@ -1,7 +1,7 @@
-// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F30A7638C619EA04AA769141413688B2AC959E45E6CA30B9E43CF693D0E7996D2F40F95D75065804C8A9B11F738DF98E1510637FD85ED932AB578D38B0FD7FA9D239656F85CD0F7BA617220D16E12EB6C8309A69E008B0A1100BB09D5F5A9813D12CAE19D41C58D433BCCFA3ACDFBC56AD448B7AD6EDD4FBBC985AF1B5FAAEC3B1E78EEC369734AFBC549D34A0D5AD11F39B68DFED9613913A092C7298B4369E372007CBD7C6CD2E9E76AD1A7DB9B9D5F43F565616D7803A54
-// REVISION: 3.0
+// CRC: 77485F5F6A861F9125D47827B4DE492656C5431E478E8046055FD2257F64F1F30A7638C619EA04AA769141413688B2AC16B7C00C5C2A7C42ED1C6AE80F0EBC612BBB7B1CC80F12CBA9B11F738DF98E1510637FD85ED932AB578D38B0FD7FA9D239656F85CD0F7BA617220D16E12EB6C8309A69E008B0A1100BB09D5F5A9813D12CAE19D41C58D433BCCFA3ACDFBC56AD448B7AD6EDD4FBBC985AF1B5FAAEC3B1E78EEC369734AFBC549D34A0D5AD11F37C7B2097F4C6B1F37DDBD8D70DEEECE5C780CAC1561FDA5304789BB7D1BE12C9008FFBF4203128CD
+// REVISION: 4.0
 // GUID: 59F0DEE2-5D33-4509-A27A-4F629CFFE4B9
-// DATE: 08\12\2026
+// DATE: 11\12\2026
 // DIR: CAL\AVR\AVR_CAL_PWM.c
 /*********************************************************************
  *                  Flowcode CAL PWM File
@@ -42,6 +42,8 @@
  * 280612 | BR | Added some addition PWM channels 14-16
  * 030713 | LM | Standard API calls
  * 071226 | -- | Route PWM through the TOCPM pin mux (ATtiny441/841)
+ * 111226 | -- | megaAVR 0-series (MX_AVR_MEGA0): TCA0 split mode WO0-5 and TCB0-3 8-bit PWM, resource picked from the pin
+ * 111226 | -- | AVR DA/DB (MX_AVR_DX): TCB clock from TCA0 uses the DA name TCB_CLKSEL_TCA0_gc
  */
 
 
@@ -57,6 +59,191 @@ CALFUNCTION(void, FC_CAL_PWM_Disable_, (void));
 CALFUNCTION(void, FC_CAL_PWM_SetDuty8Bit_, (MX_UINT8 duty));
 CALFUNCTION(void, FC_CAL_PWM_ChangePeriod_, (MX_UINT16 period, MX_UINT16 prescaler));
 CALFUNCTION(void, FC_CAL_PWM_SetDuty10Bit_, (MX_UINT16 duty));
+
+
+#ifdef MX_AVR_MEGA0
+
+/* megaAVR 0-series ***********************************************************************
+// TCA0 runs in split mode (two 8-bit timers) and drives WO0-5 on the port selected by
+// MX_PWM_M0_TCAPORT (0 = PORTA .. 5 = PORTF, default PORTB), WO0-2 = LCMP0-2, WO3-5 = HCMP0-2.
+// TCB0-3 run in 8-bit PWM mode, one output each: TCB0 PA2/PF4, TCB1 PA3/PF5, TCB2 PC0/PB4,
+// TCB3 PB5/PC1 (default/alternate). Pins 0-5 of the TCA port use TCA0, other pins use the TCB
+// with that pin. TCBs are clocked from TCA0, so the prescaler is shared by every channel.
+*******************************************************************************************/
+
+#ifndef MX_PWM
+	#error "No PWM channels currently available on this device"
+#endif
+
+#ifdef MX_AVR_DX
+	#define MX_PWM_M0_TCBCLK	TCB_CLKSEL_TCA0_gc		//AVR DA/DB name
+#else
+	#define MX_PWM_M0_TCBCLK	TCB_CLKSEL_CLKTCA_gc
+#endif
+
+#ifndef MX_PWM_M0_TCAPORT
+	#define MX_PWM_M0_TCAPORT	1
+#endif
+
+#ifndef MX_PWM_M0_DEFS
+#define MX_PWM_M0_DEFS
+
+	static void FC_CAL_PWM_M0_StartTCA(void)
+	{
+		if ((TCA0.SPLIT.CTRLA & TCA_SPLIT_ENABLE_bm) && (TCA0.SPLIT.CTRLD & TCA_SPLIT_SPLITM_bm))
+			return;														//already running in split mode
+
+		TCA0.SINGLE.CTRLA = 0;											//timer must be off to change mode
+		if (TCA0.SPLIT.CTRLD & TCA_SPLIT_SPLITM_bm)
+			TCA0.SPLIT.CTRLESET = TCA_SPLIT_CMD_RESET_gc;				//hard reset (both halves)
+		else
+			TCA0.SINGLE.CTRLESET = TCA_SINGLE_CMD_RESET_gc;				//hard reset (timer is off)
+		TCA0.SPLIT.CTRLD = TCA_SPLIT_SPLITM_bm;
+		TCA0.SPLIT.LPER = 0xFF;
+		TCA0.SPLIT.HPER = 0xFF;
+		TCA0.SPLIT.CTRLA = TCA_SPLIT_CLKSEL_DIV64_gc | TCA_SPLIT_ENABLE_bm;
+	}
+
+	//Resource for a pin: 0-5 = TCA0 WOn, 0x10-0x13 = TCB0-3 (+0x08 = alternate pin), 0xFF = none
+	static MX_UINT8 FC_CAL_PWM_M0_Resource(MX_UINT8 port, MX_UINT8 pin)
+	{
+		MX_UINT8 id = (port << 3) | pin;
+
+		if ((port == MX_PWM_M0_TCAPORT) && (pin <= 5))
+			return pin;
+		if (id == 0x02) return 0x10;									//PA2 TCB0
+		if (id == 0x2C) return 0x18;									//PF4 TCB0 alt
+		if (id == 0x03) return 0x11;									//PA3 TCB1
+		if (id == 0x2D) return 0x19;									//PF5 TCB1 alt
+		if (id == 0x10) return 0x12;									//PC0 TCB2
+		if (id == 0x0C) return 0x1A;									//PB4 TCB2 alt
+		if (id == 0x0D) return 0x13;									//PB5 TCB3
+		if (id == 0x11) return 0x1B;									//PC1 TCB3 alt
+		return 0xFF;
+	}
+
+	#define MX_PWM_M0_TCB(res)		((TCB_t *) (&TCB0) + ((res) & 0x03))
+	#define MX_PWM_M0_TCACMP(res)	((&TCA0.SPLIT.LCMP0) + (((res) < 3) ? ((res) * 2) : ((((res) - 3) * 2) + 1)))
+
+	static void FC_CAL_PWM_M0_SetDuty(MX_UINT8 res, MX_UINT8 duty)
+	{
+		if (res < 6)
+			*MX_PWM_M0_TCACMP(res) = duty;
+		else if (res != 0xFF)
+		{
+			TCB_t * tcb = MX_PWM_M0_TCB(res);
+			MX_UINT16 ccmp = tcb->CCMP;									//CCMPL = period, CCMPH = duty, written as one 16-bit value
+			tcb->CCMP = (ccmp & 0x00FF) | ((MX_UINT16) duty << 8);
+		}
+	}
+
+#endif
+
+//Port index from the PORT_t address (PORTA = 0 .. PORTF = 5)
+#define MX_PWM_M0_PORTIDX_X		((MX_UINT8) ((((MX_UINT16) &MX_PWM_PORT_X) - ((MX_UINT16) &PORTA)) / sizeof(PORT_t)))
+#define MX_PWM_M0_RES_X			FC_CAL_PWM_M0_Resource(MX_PWM_M0_PORTIDX_X, MX_PWM_PIN_X)
+
+
+CALFUNCTION(void, FC_CAL_PWM_Enable_, (void))
+{
+	MX_UINT8 res = MX_PWM_M0_RES_X;
+
+	MX_PWM_PORT_X.OUTCLR = 1 << MX_PWM_PIN_X;							//PWM pin is an output
+	MX_PWM_PORT_X.DIRSET = 1 << MX_PWM_PIN_X;
+
+	FC_CAL_PWM_M0_StartTCA();											//TCA0 also clocks the TCBs
+
+	if (res < 6)
+	{
+		PORTMUX.TCAROUTEA = (PORTMUX.TCAROUTEA & ~PORTMUX_TCA0_gm) | (MX_PWM_M0_TCAPORT & PORTMUX_TCA0_gm);
+		TCA0.SPLIT.CTRLB |= 1 << ((res < 3) ? res : (res + 1));		//LCMPnEN / HCMPnEN
+	}
+	else if (res != 0xFF)
+	{
+		TCB_t * tcb = MX_PWM_M0_TCB(res);
+
+		if (res & 0x08)
+			PORTMUX.TCBROUTEA |= (1 << (res & 0x03));					//alternate pin
+		else
+			PORTMUX.TCBROUTEA &= ~(1 << (res & 0x03));
+
+		tcb->CTRLA = 0;
+		if (tcb->CCMPL == 0)
+			tcb->CCMP = 0x00FF;											//default period 255, duty 0
+		tcb->CTRLB = TCB_CCMPEN_bm | TCB_CNTMODE_PWM8_gc;
+		tcb->CTRLA = MX_PWM_M0_TCBCLK | TCB_ENABLE_bm;
+	}
+}
+
+
+CALFUNCTION(void, FC_CAL_PWM_Disable_, (void))
+{
+	MX_UINT8 res = MX_PWM_M0_RES_X;
+
+	if (res < 6)
+		TCA0.SPLIT.CTRLB &= ~(1 << ((res < 3) ? res : (res + 1)));
+	else if (res != 0xFF)
+	{
+		TCB_t * tcb = MX_PWM_M0_TCB(res);
+		tcb->CTRLB &= ~TCB_CCMPEN_bm;
+		tcb->CTRLA = 0;
+	}
+
+	MX_PWM_PORT_X.DIRCLR = 1 << MX_PWM_PIN_X;							//PWM pin back to an input
+}
+
+
+CALFUNCTION(void, FC_CAL_PWM_SetDuty8Bit_, (MX_UINT8 duty))
+{
+	FC_CAL_PWM_M0_SetDuty(MX_PWM_M0_RES_X, duty);
+}
+
+
+CALFUNCTION(void, FC_CAL_PWM_SetDuty10Bit_, (MX_UINT16 duty))
+{
+	FC_CAL_PWM_M0_SetDuty(MX_PWM_M0_RES_X, duty >> 2);
+}
+
+
+CALFUNCTION(void, FC_CAL_PWM_ChangePeriod_, (MX_UINT16 period, MX_UINT16 prescaler))
+{
+	MX_UINT8 res = MX_PWM_M0_RES_X;
+	MX_UINT8 clksel;
+
+	if (period > 255)
+		period = 255;
+
+	FC_CAL_PWM_M0_StartTCA();
+
+	if (res < 3)
+		TCA0.SPLIT.LPER = period;
+	else if (res < 6)
+		TCA0.SPLIT.HPER = period;
+	else if (res != 0xFF)
+	{
+		TCB_t * tcb = MX_PWM_M0_TCB(res);
+		MX_UINT16 ccmp = tcb->CCMP;
+		tcb->CCMP = (ccmp & 0xFF00) | period;
+	}
+
+	switch (prescaler)													//shared TCA0 prescaler
+	{
+		case 1:		clksel = TCA_SPLIT_CLKSEL_DIV1_gc;		break;
+		case 2:		clksel = TCA_SPLIT_CLKSEL_DIV2_gc;		break;
+		case 4:		clksel = TCA_SPLIT_CLKSEL_DIV4_gc;		break;
+		case 8:		clksel = TCA_SPLIT_CLKSEL_DIV8_gc;		break;
+		case 16:	clksel = TCA_SPLIT_CLKSEL_DIV16_gc;		break;
+		case 256:	clksel = TCA_SPLIT_CLKSEL_DIV256_gc;	break;
+		case 1024:	clksel = TCA_SPLIT_CLKSEL_DIV1024_gc;	break;
+		default:	clksel = TCA_SPLIT_CLKSEL_DIV64_gc;		break;
+	}
+	TCA0.SPLIT.CTRLA = clksel | TCA_SPLIT_ENABLE_bm;
+}
+
+#undef MX_PWM_M0_PORTIDX_X
+#undef MX_PWM_M0_RES_X
+
+#else	//MX_AVR_MEGA0
 
 //AVR PWM specific defines
 #ifndef MX_PWMTYPE
@@ -925,4 +1112,5 @@ CALFUNCTION(void, FC_CAL_PWM_SetDuty10Bit_, (MX_UINT16 duty))
 #undef MX_PWM_TOCC_X
 #undef MX_PWM_TOCC_TMR_X
 
+#endif	//MX_AVR_MEGA0
 
