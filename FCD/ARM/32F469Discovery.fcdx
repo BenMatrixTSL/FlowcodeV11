@@ -418,128 +418,327 @@
                 </rollover>
             </options>
         </interrupt>
-        <interrupt ident='EXTI0' type='pin' name='EXTI0' handler='#ifndef MX_ISR_INT0\n#define MX_ISR_INT0\nvoid EXTI0_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);\n}\n\nvoid MX_ISR_EXTI0()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI0_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI0_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI0_IRQn);' >
+        <interrupt ident='EXTI0' type='pin' name='EXTI0' handler='#ifndef MX_IRQ_INT0\n#define MX_IRQ_INT0\nvoid EXTI0_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);\n}\n#endif\n#ifndef MX_ISR_INT0\n#define MX_ISR_INT0\nvoid MX_ISR_EXTI0()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI0_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI0_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI0_IRQn);' >
             <options >
-                <edge name='Interrupt Edge Select' >
-                    <entry name='Rising edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING;\n' />
-                    <entry name='Falling edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_FALLING;\n' />
-                    <entry name='Both edges of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING_FALLING;\n' />
-                </edge>
-                <option name='Input Weak Bias' >
-                    <entry name='No bias' value='hMX_GPIO_EXTIn.Pull = GPIO_NOPULL;\n' />
-                    <entry name='Pull up' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLUP;\n' />
-                    <entry name='Pull down' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLDOWN;\n' />
-                </option>
                 <pps name='Port' >
-                    <entry name='GPIOA' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_0;\nHAL_GPIO_Init(GPIOA, &amp;hMX_GPIO_EXTIn);\n' />
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_0,' port='0' pin='0' />
                 </pps>
-            </options>
-        </interrupt>
-        <interrupt ident='EXTI1' type='pin' name='EXTI1' handler='#ifndef MX_ISR_INT1\n#define MX_ISR_INT1\nvoid EXTI1_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_1);\n}\n\nvoid MX_ISR_EXTI1()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI1_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI1_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI1_IRQn);' >
-            <options >
                 <edge name='Interrupt Edge Select' >
-                    <entry name='Rising edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING;\n' />
-                    <entry name='Falling edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_FALLING;\n' />
-                    <entry name='Both edges of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING_FALLING;\n' />
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
                 </edge>
                 <option name='Input Weak Bias' >
-                    <entry name='No bias' value='hMX_GPIO_EXTIn.Pull = GPIO_NOPULL;\n' />
-                    <entry name='Pull up' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLUP;\n' />
-                    <entry name='Pull down' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLDOWN;\n' />
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
                 </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI1' type='pin' name='EXTI1' handler='#ifndef MX_IRQ_INT1\n#define MX_IRQ_INT1\nvoid EXTI1_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_1);\n}\n#endif\n#ifndef MX_ISR_INT1\n#define MX_ISR_INT1\nvoid MX_ISR_EXTI1()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI1_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI1_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI1_IRQn);' >
+            <options >
                 <pps name='Port' >
-                    <entry name='GPIOA' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_1;\nHAL_GPIO_Init(GPIOA, &amp;hMX_GPIO_EXTIn);\n' />
-                    <entry name='GPIOB' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_1;\nHAL_GPIO_Init(GPIOB, &amp;hMX_GPIO_EXTIn);\n' />
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_1,' port='0' pin='1' />
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_1,' port='1' pin='1' />
                 </pps>
-            </options>
-        </interrupt>
-        <interrupt ident='EXTI2' type='pin' name='EXTI2' handler='#ifndef MX_ISR_INT2\n#define MX_ISR_INT2\nvoid EXTI2_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_2);\n}\n\nvoid MX_ISR_EXTI2()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI2_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI2_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI2_IRQn);' >
-            <options >
                 <edge name='Interrupt Edge Select' >
-                    <entry name='Rising edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING;\n' />
-                    <entry name='Falling edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_FALLING;\n' />
-                    <entry name='Both edges of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING_FALLING;\n' />
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
                 </edge>
                 <option name='Input Weak Bias' >
-                    <entry name='No bias' value='hMX_GPIO_EXTIn.Pull = GPIO_NOPULL;\n' />
-                    <entry name='Pull up' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLUP;\n' />
-                    <entry name='Pull down' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLDOWN;\n' />
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
                 </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI2' type='pin' name='EXTI2' handler='#ifndef MX_IRQ_INT2\n#define MX_IRQ_INT2\nvoid EXTI2_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_2);\n}\n#endif\n#ifndef MX_ISR_INT2\n#define MX_ISR_INT2\nvoid MX_ISR_EXTI2()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI2_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI2_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI2_IRQn);' >
+            <options >
                 <pps name='Port' >
-                    <entry name='GPIOA' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_2;\nHAL_GPIO_Init(GPIOA, &amp;hMX_GPIO_EXTIn);\n' />
-                    <entry name='GPIOC' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_2;\nHAL_GPIO_Init(GPIOC, &amp;hMX_GPIO_EXTIn);\n' />
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_2,' port='0' pin='2' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_2,' port='2' pin='2' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_2,' port='3' pin='2' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_2,' port='6' pin='2' />
                 </pps>
-            </options>
-        </interrupt>
-        <interrupt ident='EXTI3' type='pin' name='EXTI3' handler='#ifndef MX_ISR_INT3\n#define MX_ISR_INT3\nvoid EXTI3_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_3);\n}\n\nvoid MX_ISR_EXTI3()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI3_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI3_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI3_IRQn);' >
-            <options >
                 <edge name='Interrupt Edge Select' >
-                    <entry name='Rising edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING;\n' />
-                    <entry name='Falling edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_FALLING;\n' />
-                    <entry name='Both edges of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING_FALLING;\n' />
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
                 </edge>
                 <option name='Input Weak Bias' >
-                    <entry name='No bias' value='hMX_GPIO_EXTIn.Pull = GPIO_NOPULL;\n' />
-                    <entry name='Pull up' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLUP;\n' />
-                    <entry name='Pull down' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLDOWN;\n' />
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
                 </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI3' type='pin' name='EXTI3' handler='#ifndef MX_IRQ_INT3\n#define MX_IRQ_INT3\nvoid EXTI3_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_3);\n}\n#endif\n#ifndef MX_ISR_INT3\n#define MX_ISR_INT3\nvoid MX_ISR_EXTI3()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI3_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI3_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI3_IRQn);' >
+            <options >
                 <pps name='Port' >
-                    <entry name='GPIOC' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_3;\nHAL_GPIO_Init(GPIOC, &amp;hMX_GPIO_EXTIn);\n' />
-                    <entry name='GPIOD' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_3;\nHAL_GPIO_Init(GPIOD, &amp;hMX_GPIO_EXTIn);\n' />
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_3,' port='0' pin='3' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_3,' port='2' pin='3' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_3,' port='3' pin='3' />
+                    <entry name='GPIOK' value='MX_EXTI_PinInit(GPIOK,\n\tGPIO_PIN_3,' port='10' pin='3' />
                 </pps>
-            </options>
-        </interrupt>
-        <interrupt ident='EXTI4' type='pin' name='EXTI4' handler='#ifndef MX_ISR_INT4\n#define MX_ISR_INT4\nvoid EXTI4_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_4);\n}\n\nvoid MX_ISR_EXTI4()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI4_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI4_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI4_IRQn);' >
-            <options >
                 <edge name='Interrupt Edge Select' >
-                    <entry name='Rising edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING;\n' />
-                    <entry name='Falling edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_FALLING;\n' />
-                    <entry name='Both edges of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING_FALLING;\n' />
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
                 </edge>
                 <option name='Input Weak Bias' >
-                    <entry name='No bias' value='hMX_GPIO_EXTIn.Pull = GPIO_NOPULL;\n' />
-                    <entry name='Pull up' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLUP;\n' />
-                    <entry name='Pull down' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLDOWN;\n' />
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
                 </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI4' type='pin' name='EXTI4' handler='#ifndef MX_IRQ_INT4\n#define MX_IRQ_INT4\nvoid EXTI4_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_4);\n}\n#endif\n#ifndef MX_ISR_INT4\n#define MX_ISR_INT4\nvoid MX_ISR_EXTI4()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI4_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI4_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI4_IRQn);' >
+            <options >
                 <pps name='Port' >
-                    <entry name='GPIOA' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_4;\nHAL_GPIO_Init(GPIOA, &amp;hMX_GPIO_EXTIn);\n' />
-                    <entry name='GPIOC' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_4;\nHAL_GPIO_Init(GPIOC, &amp;hMX_GPIO_EXTIn);\n' />
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_4,' port='0' pin='4' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_4,' port='2' pin='4' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_4,' port='3' pin='4' />
                 </pps>
-            </options>
-        </interrupt>
-        <interrupt ident='EXTI6' type='pin' name='EXTI6' handler='#ifndef MX_ISR_INT6\n#define MX_ISR_INT6\nvoid EXTI9_5_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_6);\n}\n\nvoid MX_ISR_EXTI6()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI9_5_IRQn);' >
-            <options >
                 <edge name='Interrupt Edge Select' >
-                    <entry name='Rising edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING;\n' />
-                    <entry name='Falling edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_FALLING;\n' />
-                    <entry name='Both edges of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING_FALLING;\n' />
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
                 </edge>
                 <option name='Input Weak Bias' >
-                    <entry name='No bias' value='hMX_GPIO_EXTIn.Pull = GPIO_NOPULL;\n' />
-                    <entry name='Pull up' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLUP;\n' />
-                    <entry name='Pull down' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLDOWN;\n' />
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
                 </option>
-                <pps name='Port' >
-                    <entry name='GPIOA' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_6;\nHAL_GPIO_Init(GPIOA, &amp;hMX_GPIO_EXTIn);\n' />
-                    <entry name='GPIOH' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_6;\nHAL_GPIO_Init(GPIOH, &amp;hMX_GPIO_EXTIn);\n' />
-                    </pps>
             </options>
         </interrupt>
-        <interrupt ident='EXTI11' type='pin' name='EXTI11' handler='#ifndef MX_ISR_INT11\n#define MX_ISR_INT11\nvoid EXTI15_10_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_11);\n}\n\nvoid MX_ISR_EXTI11()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI15_10_IRQn);' >
+        <interrupt ident='EXTI5' type='pin' name='EXTI5' global='#define MX_EXTI5_DEFINED'
+            handler='#ifndef MX_ISR_INT5\n#define MX_ISR_INT5\nvoid MX_ISR_EXTI5()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_5);' >
             <options >
+                <pps name='Port' >
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_5,' port='2' pin='5' />
+                    <entry name='GPIOD' value='MX_EXTI_PinInit(GPIOD,\n\tGPIO_PIN_5,' port='3' pin='5' />
+                </pps>
                 <edge name='Interrupt Edge Select' >
-                    <entry name='Rising edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING;\n' />
-                    <entry name='Falling edge of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_FALLING;\n' />
-                    <entry name='Both edges of INT' value='hMX_GPIO_EXTIn.Mode = GPIO_MODE_IT_RISING_FALLING;\n' />
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
                 </edge>
                 <option name='Input Weak Bias' >
-                    <entry name='No bias' value='hMX_GPIO_EXTIn.Pull = GPIO_NOPULL;\n' />
-                    <entry name='Pull up' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLUP;\n' />
-                    <entry name='Pull down' value='hMX_GPIO_EXTIn.Pull = GPIO_PULLDOWN;\n' />
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
                 </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI6' type='pin' name='EXTI6' global='#define MX_EXTI6_DEFINED'
+            handler='#ifndef MX_ISR_INT6\n#define MX_ISR_INT6\nvoid MX_ISR_EXTI6()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_6);' >
+            <options >
                 <pps name='Port' >
-                    <entry name='GPIOI' value='hMX_GPIO_EXTIn.Pin = GPIO_PIN_11;\nHAL_GPIO_Init(GPIOI, &amp;hMX_GPIO_EXTIn);\n' />
-                </pps>       
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_6,' port='0' pin='6' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_6,' port='6' pin='6' />
+                    <entry name='GPIOH' value='MX_EXTI_PinInit(GPIOH,\n\tGPIO_PIN_6,' port='7' pin='6' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI7' type='pin' name='EXTI7' global='#define MX_EXTI7_DEFINED'
+            handler='#ifndef MX_ISR_INT7\n#define MX_ISR_INT7\nvoid MX_ISR_EXTI7()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_7);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_7,' port='0' pin='7' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI8' type='pin' name='EXTI8' global='#define MX_EXTI8_DEFINED'
+            handler='#ifndef MX_ISR_INT8\n#define MX_ISR_INT8\nvoid MX_ISR_EXTI8()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_8);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_8,' port='1' pin='8' />
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_8,' port='2' pin='8' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI9' type='pin' name='EXTI9' global='#define MX_EXTI9_DEFINED'
+            handler='#ifndef MX_ISR_INT9\n#define MX_ISR_INT9\nvoid MX_ISR_EXTI9()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_9);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_9,' port='1' pin='9' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_9,' port='6' pin='9' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI10' type='pin' name='EXTI10' global='#define MX_EXTI10_DEFINED'
+            handler='#ifndef MX_ISR_INT10\n#define MX_ISR_INT10\nvoid MX_ISR_EXTI10()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_10);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_10,' port='6' pin='10' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI11' type='pin' name='EXTI11' global='#define MX_EXTI11_DEFINED'
+            handler='#ifndef MX_ISR_INT11\n#define MX_ISR_INT11\nvoid MX_ISR_EXTI11()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_11);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_11,' port='2' pin='11' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_11,' port='6' pin='11' />
+                    <entry name='GPIOI' value='MX_EXTI_PinInit(GPIOI,\n\tGPIO_PIN_11,' port='8' pin='11' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI12' type='pin' name='EXTI12' global='#define MX_EXTI12_DEFINED'
+            handler='#ifndef MX_ISR_INT12\n#define MX_ISR_INT12\nvoid MX_ISR_EXTI12()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_12);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_12,' port='2' pin='12' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_12,' port='6' pin='12' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI13' type='pin' name='EXTI13' global='#define MX_EXTI13_DEFINED'
+            handler='#ifndef MX_ISR_INT13\n#define MX_ISR_INT13\nvoid MX_ISR_EXTI13()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_13);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_13,' port='6' pin='13' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI14' type='pin' name='EXTI14' global='#define MX_EXTI14_DEFINED'
+            handler='#ifndef MX_ISR_INT14\n#define MX_ISR_INT14\nvoid MX_ISR_EXTI14()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_14);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_14,' port='1' pin='14' />
+                    <entry name='GPIOG' value='MX_EXTI_PinInit(GPIOG,\n\tGPIO_PIN_14,' port='6' pin='14' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
+            </options>
+        </interrupt>
+        <interrupt ident='EXTI15' type='pin' name='EXTI15' global='#define MX_EXTI15_DEFINED'
+            handler='#ifndef MX_ISR_INT15\n#define MX_ISR_INT15\nvoid MX_ISR_EXTI15()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
+            enable='HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI15_10_IRQn);' 
+            disable='EXTI->IMR &amp;= ~((uint32_t)GPIO_PIN_15);' >
+            <options >
+                <pps name='Port' >
+                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_15,' port='1' pin='15' />
+                </pps>
+                <edge name='Interrupt Edge Select' >
+                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
+                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
+                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
+                </edge>
+                <option name='Input Weak Bias' >
+                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
+                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
+                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
+                </option>
             </options>
         </interrupt>
         <interrupt ident='RXINT3' type='comms' name='UART RXINT 3'
@@ -590,7 +789,48 @@ int main()
     <interrupt >
         <enable code='' />
         <start code='' />
-        <end code='' />
+        <end code='
+    void EXTI9_5_IRQHandler(void)
+    {
+    #ifdef MX_EXTI5_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_5);
+    #endif
+    #ifdef MX_EXTI6_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_6);
+    #endif
+    #ifdef MX_EXTI7_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_7);
+    #endif
+    #ifdef MX_EXTI8_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_8);
+    #endif
+    #ifdef MX_EXTI9_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_9);
+    #endif
+    }
+
+    void EXTI15_10_IRQHandler(void)
+    {
+    #ifdef MX_EXTI10_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_10);
+    #endif
+    #ifdef MX_EXTI11_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_11);
+    #endif
+    #ifdef MX_EXTI12_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_12);
+    #endif
+    #ifdef MX_EXTI13_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_13);
+    #endif
+    #ifdef MX_EXTI14_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_14);
+    #endif
+    #ifdef MX_EXTI15_DEFINED
+        HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_15);
+    #endif
+    }
+        ' />
         <init code='' />
     </interrupt>
     <config >

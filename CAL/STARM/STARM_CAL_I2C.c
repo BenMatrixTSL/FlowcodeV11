@@ -42,6 +42,7 @@
  * 060219 | LM | Add hardware support
  * 071226 | -- | I2C3/I2C4 channels; STM32H7 HSI kernel clock and real TIMINGR values
  * 071226 | -- | Transaction_Init returned nothing when already initialised
+ * 141226 | BR | STM32F7: HSI kernel clock and real TIMINGR values (was a fixed ~24kHz placeholder)
  */
 
 
@@ -360,6 +361,31 @@ CALFUNCTION(MX_UINT8, FC_CAL_I2C_Transaction_Init_,   (MX_UINT8 SlaveAddress))
 			}
 			#endif
 
+			#if defined (STM32F7)
+			{
+				// Run the I2C from HSI (16MHz) so the timings below do not depend on the bus clocks
+				RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+				__HAL_RCC_HSI_ENABLE();
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) == RESET)
+				{
+				}
+				#if (MX_I2C_CHANNEL_X == 1)
+					PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2C1;
+					PeriphClkInit.I2c1ClockSelection = RCC_I2C1CLKSOURCE_HSI;
+				#elif (MX_I2C_CHANNEL_X == 2)
+					PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2C2;
+					PeriphClkInit.I2c2ClockSelection = RCC_I2C2CLKSOURCE_HSI;
+				#elif (MX_I2C_CHANNEL_X == 3)
+					PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2C3;
+					PeriphClkInit.I2c3ClockSelection = RCC_I2C3CLKSOURCE_HSI;
+				#elif (MX_I2C_CHANNEL_X == 4)
+					PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2C4;
+					PeriphClkInit.I2c4ClockSelection = RCC_I2C4CLKSOURCE_HSI;
+				#endif
+				HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit);
+			}
+			#endif
+
 			#if defined (__STM32F0xx_HAL_I2C_H)
 				RCC_PeriphCLKInitTypeDef PeriphClkInit;
 				PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2C1;
@@ -428,6 +454,16 @@ CALFUNCTION(MX_UINT8, FC_CAL_I2C_Transaction_Init_,   (MX_UINT8 SlaveAddress))
 					MX_I2C_HANDLE_X.Init.Timing = 0x7031050C;		// ~380kHz: PRESC 7, SCLDEL 3, SDADEL 1, SCLH 5, SCLL 12
 				#else
 					MX_I2C_HANDLE_X.Init.Timing = 0x30200408;		// ~950kHz: PRESC 3, SCLDEL 2, SDADEL 0, SCLH 4, SCLL 8
+				#endif
+
+			#elif defined (STM32F7)
+				// I2C kernel clock is HSI 16MHz (set above) - reference manual timing examples for 16MHz
+				#if (MX_I2C_BAUD_X < 300000)
+					MX_I2C_HANDLE_X.Init.Timing = 0x30420F13;		// 100kHz: PRESC 3, SCLDEL 4, SDADEL 2, SCLH 15, SCLL 19
+				#elif (MX_I2C_BAUD_X < 700000)
+					MX_I2C_HANDLE_X.Init.Timing = 0x10320309;		// 400kHz: PRESC 1, SCLDEL 3, SDADEL 2, SCLH 3, SCLL 9
+				#else
+					MX_I2C_HANDLE_X.Init.Timing = 0x00200204;		// 1MHz: PRESC 0, SCLDEL 2, SDADEL 0, SCLH 2, SCLL 4
 				#endif
 			#else
 				// This needs further work ...

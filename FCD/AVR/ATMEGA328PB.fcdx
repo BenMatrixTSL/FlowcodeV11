@@ -155,8 +155,8 @@
             <option name='timer0' count='2' />
             <option name='timer1' count='2' />
             <option name='timer2' count='2' />
-            <option name='timer3' count='0' />
-            <option name='timer4' count='0' />
+            <option name='timer3' count='2' />
+            <option name='timer4' count='2' />
             <option name='timer5' count='0' />
         </timer>
         <prescaler >
@@ -172,6 +172,10 @@
         <out port='1' pin='2' />
         <out port='1' pin='3' />
         <out port='3' pin='3' />
+        <out port='3' pin='0' />
+        <out port='3' pin='2' />
+        <out port='3' pin='1' />
+        <out port='3' pin='2' />
     </pwm>
     <interrupts >
         <interrupt ident='TMR0' regl='TCNT0' regh='' type='timer8' name='Timer 0' handler='#ifndef MX_TIMER0OVF_HANDLER\n#define MX_TIMER0OVF_HANDLER\nISR(TIMER0_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER0 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='TIMSK0 |= (1 &lt;&lt; TOIE0);\n' disable='TIMSK0 &amp;= ~(1 &lt;&lt; TOIE0);\n' >
@@ -201,6 +205,36 @@
                     <entry name='1:1024' value='TCCR1B &amp;= 0xf8;\nTCCR1B |= 0x05;\n' />
                     <entry name='T0 pin, -ve edge' value='TCCR1B &amp;= 0xf8;\nTCCR1B |= 0x06;\n' />
                     <entry name='T0 pin, +ve edge' value='TCCR1B &amp;= 0xf8;\nTCCR1B |= 0x07;\n' />
+                </prescale>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR3' regl='TCNT3L' regh='TCNT3H' type='timer16' name='Timer 3' handler='#ifndef MX_TIMER3OVF_HANDLER\n#define MX_TIMER3OVF_HANDLER\nISR(TIMER3_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER3 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='TIMSK3 |= (1 &lt;&lt; TOIE3);\n' disable='TIMSK3 &amp;= ~(1 &lt;&lt; TOIE3);\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='no clock' value='TCCR3B &amp;= 0xf8;\n' />
+                    <entry name='1:1' value='TCCR3B &amp;= 0xf8;\nTCCR3B |= 0x01;\n' />
+                    <entry name='1:8' value='TCCR3B &amp;= 0xf8;\nTCCR3B |= 0x02;\n' />
+                    <entry name='1:64' value='TCCR3B &amp;= 0xf8;\nTCCR3B |= 0x03;\n' />
+                    <entry name='1:256' value='TCCR3B &amp;= 0xf8;\nTCCR3B |= 0x04;\n' />
+                    <entry name='1:1024' value='TCCR3B &amp;= 0xf8;\nTCCR3B |= 0x05;\n' />
+                    <entry name='T3 pin, -ve edge' value='TCCR3B &amp;= 0xf8;\nTCCR3B |= 0x06;\n' />
+                    <entry name='T3 pin, +ve edge' value='TCCR3B &amp;= 0xf8;\nTCCR3B |= 0x07;\n' />
+                </prescale>
+            </options>
+        </interrupt>
+        <interrupt ident='TMR4' regl='TCNT4L' regh='TCNT4H' type='timer16' name='Timer 4' handler='#ifndef MX_TIMER4OVF_HANDLER\n#define MX_TIMER4OVF_HANDLER\nISR(TIMER4_OVF_vect)\n{\n\tFCM_%n();\n}\n#else\n#warning The &lt;TIMER4 OVF&gt; interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.\n#endif\n' enable='TIMSK4 |= (1 &lt;&lt; TOIE4);\n' disable='TIMSK4 &amp;= ~(1 &lt;&lt; TOIE4);\n' >
+            <timer overflow='65536' extrange='0' />
+            <options >
+                <prescale name='Prescaler Rate' >
+                    <entry name='no clock' value='TCCR4B &amp;= 0xf8;\n' />
+                    <entry name='1:1' value='TCCR4B &amp;= 0xf8;\nTCCR4B |= 0x01;\n' />
+                    <entry name='1:8' value='TCCR4B &amp;= 0xf8;\nTCCR4B |= 0x02;\n' />
+                    <entry name='1:64' value='TCCR4B &amp;= 0xf8;\nTCCR4B |= 0x03;\n' />
+                    <entry name='1:256' value='TCCR4B &amp;= 0xf8;\nTCCR4B |= 0x04;\n' />
+                    <entry name='1:1024' value='TCCR4B &amp;= 0xf8;\nTCCR4B |= 0x05;\n' />
+                    <entry name='T4 pin, -ve edge' value='TCCR4B &amp;= 0xf8;\nTCCR4B |= 0x06;\n' />
+                    <entry name='T4 pin, +ve edge' value='TCCR4B &amp;= 0xf8;\nTCCR4B |= 0x07;\n' />
                 </prescale>
             </options>
         </interrupt>

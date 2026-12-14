@@ -563,25 +563,6 @@
                 </option>
             </options>
         </interrupt>
-        <interrupt ident='EXTI8' type='pin' name='EXTI8' handler='#ifndef MX_IRQ_INT9_5\n#define MX_IRQ_INT9_5\nvoid EXTI9_5_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_8);\n}\n#endif\n#ifndef MX_ISR_INT8\n#define MX_ISR_INT8\nvoid MX_ISR_EXTI8()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI9_5_IRQn);' >
-            <options >
-                <pps name='Port' >
-                    <entry name='GPIOA' value='MX_EXTI_PinInit(GPIOA,\n\tGPIO_PIN_8,' port='0' pin='8' />
-                    <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_8,' port='1' pin='8' />
-                    <entry name='GPIOC' value='MX_EXTI_PinInit(GPIOC,\n\tGPIO_PIN_8,' port='2' pin='8' />
-                </pps>
-                <edge name='Interrupt Edge Select' >
-                    <entry name='Rising edge of INT' value='\n\tGPIO_MODE_IT_RISING,' />
-                    <entry name='Falling edge of INT' value='\n\tGPIO_MODE_IT_FALLING,' />
-                    <entry name='Both edges of INT' value='\n\tGPIO_MODE_IT_RISING_FALLING,' />
-                </edge>
-                <option name='Input Weak Bias' >
-                    <entry name='No bias' value='\n\tGPIO_NOPULL);\n' />
-                    <entry name='Pull up' value='\n\tGPIO_PULLUP);\n' />
-                    <entry name='Pull down' value='\n\tGPIO_PULLDOWN);\n' />
-                </option>
-            </options>
-        </interrupt>
         <interrupt ident='EXTI8' type='pin' name='EXTI8' global='#define MX_EXTI8_DEFINED'
             handler='#ifndef MX_ISR_INT8\n#define MX_ISR_INT8\nvoid MX_ISR_EXTI8()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' 
             enable='HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI9_5_IRQn);' 

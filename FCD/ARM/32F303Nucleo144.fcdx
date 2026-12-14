@@ -448,8 +448,8 @@
             </options>
         </interrupt>
         <interrupt ident='TMR20' reg='TMR20' type='timer16' name='Timer 20'
-            handler='#ifndef MX_ISR_T20\n#define MX_ISR_T20\nvoid TIM20_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM20));\n}\n\nvoid MX_ISR_TIM20()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
-            enable='MX_HANDLE_TIM20.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM20.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM20.Init.RepetitionCounter=0;\n__HAL_RCC_TIM20_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM20_UP_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM20_UP_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE__TIM20));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM20));\n'
+            handler='#ifndef MX_ISR_T20\n#define MX_ISR_T20\nvoid TIM20_UP_IRQHandler(void)\n{\n\tHAL_TIM_IRQHandler( &amp;(MX_HANDLE_TIM20));\n}\n\nvoid MX_ISR_TIM20()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n'
+            enable='MX_HANDLE_TIM20.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;\nMX_HANDLE_TIM20.Init.CounterMode=TIM_COUNTERMODE_UP;\nMX_HANDLE_TIM20.Init.RepetitionCounter=0;\n__HAL_RCC_TIM20_CLK_ENABLE();\nHAL_NVIC_SetPriority(TIM20_UP_IRQn, 3, 0);\nHAL_NVIC_EnableIRQ(TIM20_UP_IRQn);\nHAL_TIM_Base_Init( &amp;(MX_HANDLE_TIM20));\nHAL_TIM_Base_Start_IT( &amp;(MX_HANDLE_TIM20));\n'
             disable='HAL_NVIC_DisableIRQ(TIM20_UP_IRQn);\n'
             global='\nTIM_HandleTypeDef MX_HANDLE_TIM20;\n' >
             <timer overflow='65536' extrange='0' />
@@ -509,7 +509,7 @@
                 </option>
             </options>
         </interrupt>
-        <interrupt ident='EXTI2' type='pin' name='EXTI2' handler='#ifndef MX_IRQ_INT2\n#define MX_IRQ_INT2\nvoid EXTI2_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_2);\n}\n#endif\n#ifndef MX_ISR_INT2\n#define MX_ISR_INT2\nvoid MX_ISR_EXTI2()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI2_TSC_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI2_TSC_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI2_TSC_IRQn);' >
+        <interrupt ident='EXTI2' type='pin' name='EXTI2' handler='#ifndef MX_IRQ_INT2\n#define MX_IRQ_INT2\nvoid EXTI2_TSC_IRQHandler(void)\n{\n\tHAL_GPIO_EXTI_IRQHandler(GPIO_PIN_2);\n}\n#endif\n#ifndef MX_ISR_INT2\n#define MX_ISR_INT2\nvoid MX_ISR_EXTI2()\n{\n\tFCM_%n();\n}\n#else\n#warning &quot;This interrupt has previously been enabled, so the macro &lt;%n&gt; may never get called.&quot;\n#endif\n' enable='HAL_NVIC_SetPriority(EXTI2_TSC_IRQn, 2, 0);\nHAL_NVIC_EnableIRQ(EXTI2_TSC_IRQn);' disable='HAL_NVIC_DisableIRQ(EXTI2_TSC_IRQn);' >
             <options >
                 <pps name='Port' >
                     <entry name='GPIOB' value='MX_EXTI_PinInit(GPIOB,\n\tGPIO_PIN_2,' port='1' pin='2' />

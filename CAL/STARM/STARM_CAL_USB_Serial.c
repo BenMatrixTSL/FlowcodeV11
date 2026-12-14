@@ -46,6 +46,7 @@
  * 071226 | BR | H7 support (USB2 OTG_FS on PA11/PA12, HSI48 + CRS clock, USB voltage detector)
  *        |    | ep0_mps no longer uses DEP0CTL_MPS_64 (removed from current HALs - broke every family)
  *        |    | Optional 1200bps touch reset into a bootloader (MX_USB_1200BPS_MAGIC, e.g. Arduino Giga)
+ * 141226 | BR | F7: USB clock from PLLSAIP when PLLQ is not 48MHz (default F7 configs give 50MHz)
  *
  * Notes:
  *
@@ -67,7 +68,9 @@
  *   - F0 without HSI48 (e.g. F070): PLL output must be 48MHz.
  *   - F3: PLL output must be 72MHz (USB = PLL / 1.5) or 48MHz (USB = PLL),
  *     PLL should be sourced from HSE for USB accuracy.
- *   - F2/F4/F7: PLLQ output (set via the chip configuration) must be 48MHz.
+ *   - F2/F4: PLLQ output (set via the chip configuration) must be 48MHz.
+ *   - F7: PLLQ when it is 48MHz, otherwise PLLSAI is started at 48MHz (CK48MSEL = PLLSAIP),
+ *     so the system clock does not have to be a multiple of 48MHz.
  *   - H7: USB is clocked from HSI48 trimmed by the CRS from USB SOF (crystal-less).
  *
  *  1200bps touch (only when the device file defines MX_USB_1200BPS_MAGIC):
@@ -372,6 +375,43 @@ static void MX_USB_ClockConfig(void)
 	//The USB transceiver supply must be monitored before the PHY will run
 	HAL_PWREx_EnableUSBVoltageDetector();
 
+#elif defined(STM32F7)
+	RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+	uint32_t pllcfgr = RCC->PLLCFGR;
+	uint32_t pllm = (pllcfgr & RCC_PLLCFGR_PLLM) >> RCC_PLLCFGR_PLLM_Pos;
+	uint32_t plln = (pllcfgr & RCC_PLLCFGR_PLLN) >> RCC_PLLCFGR_PLLN_Pos;
+	uint32_t pllq = (pllcfgr & RCC_PLLCFGR_PLLQ) >> RCC_PLLCFGR_PLLQ_Pos;
+	uint32_t pllin, p, n = 0;
+
+	if (pllm == 0)
+		pllm = 1;
+	pllin = ((pllcfgr & RCC_PLLCFGR_PLLSRC) ? HSE_VALUE : HSI_VALUE) / pllm;
+
+	PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_CLK48;
+	PeriphClkInit.Clk48ClockSelection = RCC_CLK48SOURCE_PLL;
+
+	//Use PLLQ when it already gives 48MHz, otherwise run PLLSAI at 48MHz (it shares the PLLM input divider)
+	if ((pllq < 2) || (((pllin * plln) / pllq) != 48000000))
+	{
+		for (p = 2; p <= 8; p += 2)
+		{
+			if (((48000000 * p) % pllin) == 0)
+			{
+				n = (48000000 * p) / pllin;
+				if ((n >= 50) && (n <= 432) && ((48000000 * p) >= 100000000))
+					break;
+			}
+			n = 0;
+		}
+		if (n)
+		{
+			PeriphClkInit.Clk48ClockSelection = RCC_CLK48SOURCE_PLLSAIP;
+			PeriphClkInit.PLLSAI.PLLSAIN = n;
+			PeriphClkInit.PLLSAI.PLLSAIP = (p / 2) - 1;		//RCC_PLLSAIP_DIV2..DIV8
+		}
+	}
+	HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit);
+
 #elif defined(STM32F3)
 	RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
 
@@ -384,7 +424,7 @@ static void MX_USB_ClockConfig(void)
 	HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit);
 
 #endif
-	//F2/F4/F7: 48MHz clock comes from PLLQ which is set up by the chip clock configuration
+	//F2/F4: 48MHz clock comes from PLLQ which is set up by the chip clock configuration
 }
 
 
