@@ -1,5 +1,5 @@
 <root>
-<document scada='0' projtype='1' schema='103' license='1,82702381,95CJQR' title='' description='' fcversion='720898' target='ARD.ATMEGA.Arduino Uno R3 SMD' >
+<document scada='0' projtype='1' schema='103' license='1,82702381,95CJQR' title='' description='' fcversion='720899' target='ARD.ATMEGA.Arduino Uno R3 SMD' >
 	<config data='' clkspd='16000000' simspd='0' usewdt='0' constif='0' Use3V3='0' />
 	<plugins >
 		<dll_models enabled='1' />
@@ -56,33 +56,14 @@
 	</ghost>
 	<components >
 		<settings autoimg='0' center='1' unitscale='0' fixedscale='0' fixedx='25' fixedy='25' fixedz='25' headcode='0' />
-		<definition guid='2c3923f5-3a7d-45f5-84a9-72a99c590622' vstate='40' vmin='3' vmaj='1' srcleaf='Neuron.fcfx' visiblename='Neuron' description='Performs a single-neuron calculation of Z = W · X + B.
-
-Sums weight * input for each input, adds bias, then optionally applies an activation function (Linear, ReLU, Sigmoid, Tanh or Leaky ReLU).
-
-Use SetWeights / SetWeight and SetBias to configure, set inputs with SetInput or pass an array to Calculate / CalculateSingle.
-Use CalculateLoss or CalculateLossFromResult to measure error against a target value.' category='Calculation' category2=' Data' category3='' bIs2dOnly='1' bIs3dOnly='0' bIsWysiwyg='0' catenable='1' author='Matrix TSL' manuname='' manucode='' sysinfo='1052939' keywords='Neuron|MAC|AI|ML|Weight|Bias|ReLU|Sigmoid|Tanh|LeakyReLU|Loss|MSE|MAE' dynamic='1' scadaCompatible='1' embeddedCompatible='1' showmacros='1' iconpath='..\..\Icons\Components\Median.png' />
-		<component class_type='root' codename='Neuron' panelId='-1' x='0' y='0' z='0' xsz='1' ysz='1' zsz='1' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='0' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' >
+		<definition guid='2c3923f5-3a7d-45f5-84a9-72a99c590622' vstate='40' vmin='4' vmaj='1' srcleaf='Neuron.fcfx' visiblename='Neuron' description='Performs a single-neuron calculation of Z = W · X + B.&#10;&#10;Sums weight * input for each input, adds bias, then optionally applies an activation function (Linear, ReLU, Sigmoid, Tanh or Leaky ReLU).&#10;&#10;Use SetWeights / SetWeight and SetBias to configure, set inputs with SetInput or pass an array to Calculate / CalculateSingle.&#10;Use CalculateLoss or CalculateLossFromResult to measure error against a target value.&#10;&#10;Training: call RandomiseWeights, then repeatedly call Train / TrainStored / TrainSingle with a target value and learning rate.&#10;Each call runs the neuron, measures the loss, then nudges every weight and the bias down the loss gradient (stochastic gradient descent).&#10;With the Step activation the classic perceptron learning rule is used instead.' category='Machine Learning' category2=' Data' category3='' bIs2dOnly='1' bIs3dOnly='0' bIsWysiwyg='0' catenable='1' author='Matrix TSL' manuname='' manucode='' sysinfo='1052939' keywords='Neuron|MAC|AI|ML|Weight|Bias|ReLU|Sigmoid|Tanh|LeakyReLU|Step|Perceptron|Loss|MSE|MAE|Train|Gradient|Machine|Learning' dynamic='1' scadaCompatible='1' embeddedCompatible='1' showmacros='1' iconpath='..\..\Icons\Components\Median.png' />
+		<component class_type='root' codename='Neuron' panelId='-1' x='0' y='0' z='0' xsz='1' ysz='1' zsz='1' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='1' layer='0' poslock='0' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='0' >
 			<resources />
 			<properties >
 				<property name='Number of Inputs' target='NumInputs' typeid='21' hidden='0' locked='0' info='Number of inputs (and weights) used by the neuron. Range: 1 to 32.' />
-				<property name='Activation' target='ActivationType' typeid='16' hidden='0' locked='0' info='Activation applied after Z = W · X + B.
-Linear returns Z unchanged.
-ReLU returns max(0, Z).
-Sigmoid returns 1 / (1 + exp(-Z)).
-Tanh returns (2 / (1 + exp(-2Z))) - 1.
-Leaky ReLU returns Z when Z &gt; 0, otherwise Leak Slope * Z.' filter='000Linear
-001ReLU
-002Sigmoid
-003Tanh
-004Leaky ReLU' />
+				<property name='Activation' target='ActivationType' typeid='16' hidden='0' locked='0' info='Activation applied after Z = W · X + B.&#10;Linear returns Z unchanged.&#10;ReLU returns max(0, Z).&#10;Sigmoid returns 1 / (1 + exp(-Z)).&#10;Tanh returns (2 / (1 + exp(-2Z))) - 1.&#10;Leaky ReLU returns Z when Z &gt; 0, otherwise Leak Slope * Z.&#10;Step returns 1 when Z &gt;= 0, otherwise 0 (perceptron; trained with the perceptron rule).' filter='000Linear&#10;001ReLU&#10;002Sigmoid&#10;003Tanh&#10;004Leaky ReLU&#10;005Step' />
 				<property name='Leak Slope' target='LeakSlope' typeid='15' hidden='1' locked='0' info='Slope used for negative values when Activation is Leaky ReLU. Typical value: 0.01.' />
-				<property name='Loss Type' target='LossType' typeid='16' hidden='0' locked='0' info='Error / loss function used by CalculateLoss and CalculateLossFromResult.
-MSE = (Predicted - Target)^2.
-MAE = abs(Predicted - Target).
-Binary Cross Entropy is intended for Sigmoid outputs in the range 0 to 1.' filter='000MSE
-001MAE
-002Binary Cross Entropy' />
+				<property name='Loss Type' target='LossType' typeid='16' hidden='0' locked='0' info='Error / loss function used by CalculateLoss and CalculateLossFromResult.&#10;MSE = (Predicted - Target)^2.&#10;MAE = abs(Predicted - Target).&#10;Binary Cross Entropy is intended for Sigmoid outputs in the range 0 to 1.' filter='000MSE&#10;001MAE&#10;002Binary Cross Entropy' />
 			</properties>
 			<values >
 				<value target='NumInputs' data='1' />
@@ -91,43 +72,56 @@ Binary Cross Entropy is intended for Sigmoid outputs in the range 0 to 1.' filte
 				<value target='LossType' data='000' />
 			</values>
 			<events >
-				<event class='Compile' event='GetVarSize' target='Ev_GetVarSize' />
 				<event class='Components' event='Property' target='Ev_Property' />
+				<event class='Compile' event='GetVarSize' target='Ev_GetVarSize' />
 				<event class='Components' event='Renamed' target='Ev_Renamed' />
 			</events>
 			<apis >
-				<api name='Initialise' alt='Initialise' type='1' proto='1' />
 				<api name='SetInput' alt='SetInput' type='1' proto='1' />
+				<api name='Train' alt='Train' type='1' proto='1' />
 				<api name='SetWeight' alt='SetWeight' type='1' proto='1' />
-				<api name='SetWeights' alt='SetWeights' type='1' proto='1' />
-				<api name='SetBias' alt='SetBias' type='1' proto='1' />
-				<api name='Calculate' alt='Calculate' type='1' proto='1' />
-				<api name='CalculateSingle' alt='CalculateSingle' type='1' proto='1' />
-				<api name='CalculateStored' alt='CalculateStored' type='1' proto='1' />
+				<api name='GetWeight' alt='GetWeight' type='1' proto='1' />
 				<api name='CalculateLoss' alt='CalculateLoss' type='1' proto='1' />
-				<api name='Prv_ApplyActivation' alt='Prv_ApplyActivation' type='0' proto='1' />
-				<api name='Prv_CalculateLossFromResult' alt='Prv_CalculateLossFromResult' type='0' proto='1' />
-				<api name='Prv_GetWeight' alt='Prv_GetWeight' type='0' proto='1' />
-				<api name='Prv_GetBias' alt='Prv_GetBias' type='0' proto='1' />
-				<api name='Prv_GetResult' alt='Prv_GetResult' type='0' proto='1' />
-				<api name='Prv_GetLoss' alt='Prv_GetLoss' type='0' proto='1' />
-				<api name='Prv_GetNumInputs' alt='Prv_GetNumInputs' type='0' proto='1' />
+				<api name='Prv_CalculateDelta' alt='Prv_CalculateDelta' type='0' proto='1' />
+				<api name='Prv_UpdateStored' alt='Prv_UpdateStored' type='0' proto='1' />
+				<api name='SetWeights' alt='SetWeights' type='1' proto='1' />
+				<api name='RandomiseWeights' alt='RandomiseWeights' type='1' proto='1' />
+				<api name='GetGradient' alt='GetGradient' type='1' proto='1' />
 				<api name='Prv_ResetResult' alt='Prv_ResetResult' type='0' proto='1' />
+				<api name='CalculateSingle' alt='CalculateSingle' type='1' proto='1' />
+				<api name='TrainSingle' alt='TrainSingle' type='1' proto='1' />
+				<api name='Calculate' alt='Calculate' type='1' proto='1' />
+				<api name='CalculateLossFromResult' alt='CalculateLossFromResult' type='1' proto='1' />
+				<api name='SetBias' alt='SetBias' type='1' proto='1' />
+				<api name='CalculateStored' alt='CalculateStored' type='1' proto='1' />
+				<api name='TrainStored' alt='TrainStored' type='1' proto='1' />
+				<api name='GetBias' alt='GetBias' type='1' proto='1' />
+				<api name='GetResult' alt='GetResult' type='1' proto='1' />
+				<api name='Prv_ApplyActivation' alt='Prv_ApplyActivation' type='0' proto='1' />
+				<api name='GetLoss' alt='GetLoss' type='1' proto='1' />
+				<api name='GetNumInputs' alt='GetNumInputs' type='1' proto='1' />
+				<api name='Initialise' alt='Initialise' type='1' proto='1' />
 			</apis>
 			<variables >
 				<variable public='1' >
 					<def class_type='variable' name='Result' type='f32' description='Last calculated neuron output after activation' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
 				</variable>
-				<variable public='1' >
-					<def class_type='variable' name='Loss' type='f32' description='Last calculated loss / error value' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
-				</variable>
 				<variable public='0' >
 					<def class_type='variable' name='Bias' type='f32' description='Bias offset added after the weighted sum' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+				</variable>
+				<variable public='1' >
+					<def class_type='variable' name='Loss' type='f32' description='Last calculated loss / error value' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
 				</variable>
 				<variable public='0' >
 					<def class_type='variable' name='Weights' type='f32' description='Stored weight values for each input' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
 						<array size='1' />
 					</def>
+				</variable>
+				<variable public='0' >
+					<def class_type='variable' name='LastZ' type='f32' description='Pre-activation value Z from the last calculation, used for the activation derivative' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+				</variable>
+				<variable public='0' >
+					<def class_type='variable' name='Delta' type='f32' description='Error gradient dLoss/dZ from the last training step' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
 				</variable>
 				<variable public='0' >
 					<def class_type='variable' name='Inputs' type='f32' description='Stored input values used by CalculateStored' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
@@ -137,8 +131,7 @@ Binary Cross Entropy is intended for Sigmoid outputs in the range 0 to 1.' filte
 			</variables>
 			<macros >
 				<macro >
-					<flowline name='SetInput' description='Stores a single input value for later use by CalculateStored.
-Index range: 0 to (Number of Inputs - 1).' statediag='0' >
+					<flowline name='SetInput' description='Stores a single input value for later use by CalculateStored.&#10;Index range: 0 to (Number of Inputs - 1).' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<param name='Index' type='u8' description='Input index (0 based)' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Value' type='f32' description='Input value to store' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
@@ -153,8 +146,30 @@ Index range: 0 to (Number of Inputs - 1).' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='SetWeight' description='Sets a single weight value by index.
-Index range: 0 to (Number of Inputs - 1).' statediag='0' >
+					<flowline name='Train' description='One training step for a full input array.&#10;Copies InputArray into the stored inputs, runs the neuron, measures the loss against Target,&#10;then updates every weight and the bias by gradient descent. Returns the loss measured before the update.&#10;Call repeatedly over a set of examples; the returned loss should fall as the neuron learns.' statediag='0' >
+						<return name='Return' type='f32' description='Loss before the update' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='InputArray' type='f32' description='Array of input values (one per input)' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
+							<array size='32' />
+						</param>
+						<param name='Target' type='f32' description='Expected / target output for these inputs' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='LearningRate' type='f32' description='Step size for each weight update. Typical values 0.01 to 0.5' isconst='0' isHidden='0' isinit='0' usrinit='0.1000000000000000055511151231257827021182' setinit='' />
+						<local name='Index' type='u8' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<command class_type='loop' title='Copy inputs' type='2' forvar='.Index' exp='NumInputs' for1='' for3='' >
+							<flowline >
+								<command class_type='calculation' title='Store input' >
+									<exp exp='Inputs[.Index] = .InputArray[.Index]' />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='call' title='Train on stored inputs' macro='TrainStored' >
+							<return exp='.Return' />
+							<argument exp='.Target' />
+							<argument exp='.LearningRate' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='SetWeight' description='Sets a single weight value by index.&#10;Index range: 0 to (Number of Inputs - 1).' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<param name='Index' type='u8' description='Weight index (0 based)' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<param name='Value' type='f32' description='Weight value to store' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
@@ -169,8 +184,7 @@ Index range: 0 to (Number of Inputs - 1).' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Prv_GetWeight' description='Private helper: returns a stored weight by index.
-Returns 0.0 if the index is out of range.' statediag='0' >
+					<flowline name='GetWeight' description='Returns a stored weight by index.&#10;Returns 0.0 if the index is out of range.' statediag='0' >
 						<return name='Return' type='f32' description='Weight value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<param name='Index' type='u8' description='Weight index (0 based)' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='calculation' title='Default return' >
@@ -187,8 +201,248 @@ Returns 0.0 if the index is out of range.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='SetWeights' description='Copies an array of weight values into the neuron.
-The array must contain at least Number of Inputs elements.' statediag='0' >
+					<flowline name='CalculateLoss' description='Calculates loss between a predicted value and a target value using the Loss Type property.&#10;MSE = (Predicted - Target)^2.&#10;MAE = abs(Predicted - Target).&#10;Binary Cross Entropy = -(Target * log(Predicted) + (1 - Target) * log(1 - Predicted)).&#10;Stores the value in Loss and returns it.' statediag='0' >
+						<return name='Return' type='f32' description='Calculated loss value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='Predicted' type='f32' description='Predicted / output value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='Target' type='f32' description='Expected / target value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<local name='Pred' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='Diff' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<command class_type='switch' title='Loss type' exp='LossType' >
+							<case >
+								<flowline >
+									<command class_type='comment' title='' comment='MSE: (Predicted - Target)^2' />
+									<command class_type='calculation' title='MSE' >
+										<exp exp='.Diff = .Predicted - .Target' />
+										<exp exp='Loss = .Diff * .Diff' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='1' >
+								<flowline >
+									<command class_type='comment' title='' comment='MAE: abs(Predicted - Target)' />
+									<command class_type='calculation' title='MAE' >
+										<exp exp='Loss = fabs(.Predicted - .Target)' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='2' >
+								<flowline >
+									<command class_type='comment' title='' comment='Binary Cross Entropy (clamp Predicted away from 0 and 1)' />
+									<command class_type='calculation' title='Clamp prediction' >
+										<exp exp='.Pred = .Predicted' />
+									</command>
+									<command class_type='decision' title='Pred too low?' exp='.Pred &lt; 0.000001' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Clamp low' >
+												<exp exp='.Pred = 0.000001' />
+											</command>
+										</flowline>
+										<flowline />
+									</command>
+									<command class_type='decision' title='Pred too high?' exp='.Pred &gt; 0.999999' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Clamp high' >
+												<exp exp='.Pred = 0.999999' />
+											</command>
+										</flowline>
+										<flowline />
+									</command>
+									<command class_type='calculation' title='BCE' >
+										<exp exp='Loss = 0.0 - ((.Target * log(.Pred)) + ((1.0 - .Target) * log(1.0 - .Pred)))' />
+									</command>
+								</flowline>
+							</case>
+						</command>
+						<command class_type='calculation' title='Return loss' >
+							<exp exp='.Return = Loss' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_CalculateDelta' description='Private helper: error gradient dLoss/dZ for the last calculation, by chain rule&#10;(loss slope times activation slope). Stores it in Delta.' statediag='0' >
+						<return name='Return' type='f32' description='dLoss / dZ' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='Target' type='f32' description='Expected / target output' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<local name='Y' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='Pred' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='dLdY' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='dYdZ' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<command class_type='calculation' title='Start' >
+							<exp exp='.Y = Result' />
+							<exp exp='.dLdY = 0.0' />
+							<exp exp='.dYdZ = 1.0' />
+						</command>
+						<command class_type='switch' title='dLoss / dY' exp='LossType' >
+							<case >
+								<flowline >
+									<command class_type='comment' title='' comment='MSE: d/dY (Y - T)^2 = 2(Y - T)' />
+									<command class_type='calculation' title='MSE slope' >
+										<exp exp='.dLdY = 2.0 * (.Y - .Target)' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='1' >
+								<flowline >
+									<command class_type='comment' title='' comment='MAE: slope is the sign of (Y - T)' />
+									<command class_type='decision' title='Y &gt; T?' exp='.Y &gt; .Target' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Positive' >
+												<exp exp='.dLdY = 1.0' />
+											</command>
+										</flowline>
+										<flowline >
+											<command class_type='decision' title='Y &lt; T?' exp='.Y &lt; .Target' swap='0' >
+												<flowline >
+													<command class_type='calculation' title='Negative' >
+														<exp exp='.dLdY = 0.0 - 1.0' />
+													</command>
+												</flowline>
+												<flowline />
+											</command>
+										</flowline>
+									</command>
+								</flowline>
+							</case>
+							<case exp='2' >
+								<flowline >
+									<command class_type='comment' title='' comment='Binary Cross Entropy: (Y - T) / (Y(1 - Y)), Y clamped away from 0 and 1' />
+									<command class_type='calculation' title='Copy' >
+										<exp exp='.Pred = .Y' />
+									</command>
+									<command class_type='decision' title='Pred too low?' exp='.Pred &lt; 0.000001' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Clamp low' >
+												<exp exp='.Pred = 0.000001' />
+											</command>
+										</flowline>
+										<flowline />
+									</command>
+									<command class_type='decision' title='Pred too high?' exp='.Pred &gt; 0.999999' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Clamp high' >
+												<exp exp='.Pred = 0.999999' />
+											</command>
+										</flowline>
+										<flowline />
+									</command>
+									<command class_type='calculation' title='BCE slope' >
+										<exp exp='.dLdY = (.Y - .Target) / (.Pred * (1.0 - .Pred))' />
+									</command>
+								</flowline>
+							</case>
+						</command>
+						<command class_type='switch' title='dY / dZ' exp='ActivationType' >
+							<case >
+								<flowline >
+									<command class_type='comment' title='' comment='Linear: slope 1' />
+									<command class_type='calculation' title='Linear' >
+										<exp exp='.dYdZ = 1.0' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='1' >
+								<flowline >
+									<command class_type='decision' title='Z &gt; 0?' exp='LastZ &gt; 0.0' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Active' >
+												<exp exp='.dYdZ = 1.0' />
+											</command>
+										</flowline>
+										<flowline >
+											<command class_type='calculation' title='Inactive' >
+												<exp exp='.dYdZ = 0.0' />
+											</command>
+										</flowline>
+									</command>
+								</flowline>
+							</case>
+							<case exp='2' >
+								<flowline >
+									<command class_type='comment' title='' comment='Sigmoid: Y(1 - Y)' />
+									<command class_type='calculation' title='Sigmoid' >
+										<exp exp='.dYdZ = .Y * (1.0 - .Y)' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='3' >
+								<flowline >
+									<command class_type='comment' title='' comment='Tanh: 1 - Y^2' />
+									<command class_type='calculation' title='Tanh' >
+										<exp exp='.dYdZ = 1.0 - (.Y * .Y)' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='4' >
+								<flowline >
+									<command class_type='decision' title='Z &gt; 0?' exp='LastZ &gt; 0.0' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Active' >
+												<exp exp='.dYdZ = 1.0' />
+											</command>
+										</flowline>
+										<flowline >
+											<command class_type='calculation' title='Leaky' >
+												<exp exp='.dYdZ = LeakSlope' />
+											</command>
+										</flowline>
+									</command>
+								</flowline>
+							</case>
+							<case exp='5' >
+								<flowline >
+									<command class_type='comment' title='' comment='Step: no usable slope, perceptron rule applied below' />
+								</flowline>
+							</case>
+						</command>
+						<command class_type='calculation' title='Chain rule' >
+							<exp exp='Delta = .dLdY * .dYdZ' />
+						</command>
+						<command class_type='decision' title='Step activation?' exp='ActivationType = 5' swap='0' >
+							<flowline >
+								<command class_type='comment' title='' comment='Perceptron rule: w = w + rate * (T - Y) * x' />
+								<command class_type='calculation' title='Perceptron error' >
+									<exp exp='Delta = .Y - .Target' />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='decision' title='Sigmoid?' exp='ActivationType = 2' swap='0' >
+							<flowline >
+								<command class_type='decision' title='With BCE?' exp='LossType = 2' swap='0' >
+									<flowline >
+										<command class_type='comment' title='' comment='Sigmoid + BCE simplifies to Y - T (numerically stable)' />
+										<command class_type='calculation' title='Simplified' >
+											<exp exp='Delta = .Y - .Target' />
+										</command>
+									</flowline>
+									<flowline />
+								</command>
+							</flowline>
+							<flowline />
+						</command>
+						<command class_type='calculation' title='Return delta' >
+							<exp exp='.Return = Delta' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='Prv_UpdateStored' description='Private helper: gradient descent step on the stored inputs using Delta.&#10;w[i] = w[i] - rate * Delta * x[i], b = b - rate * Delta.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='LearningRate' type='f32' description='Step size for each weight update. Typical values 0.01 to 0.5' isconst='0' isHidden='0' isinit='0' usrinit='0.1000000000000000055511151231257827021182' setinit='' />
+						<local name='Index' type='u8' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<command class_type='loop' title='Update each weight' type='2' forvar='.Index' exp='NumInputs' for1='' for3='' >
+							<flowline >
+								<command class_type='calculation' title='w = w - rate * delta * x' >
+									<exp exp='Weights[.Index] = Weights[.Index] - (.LearningRate * Delta * Inputs[.Index])' />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='calculation' title='b = b - rate * delta' >
+							<exp exp='Bias = Bias - (.LearningRate * Delta)' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='SetWeights' description='Copies an array of weight values into the neuron.&#10;The array must contain at least Number of Inputs elements.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<param name='WeightArray' type='f32' description='Array of weight values (one per input)' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
 							<array size='32' />
@@ -204,6 +458,43 @@ The array must contain at least Number of Inputs elements.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
+					<flowline name='RandomiseWeights' description='Sets every weight and the bias to a random value between -Range and +Range.&#10;Call once before training so learning does not start from all zeros.&#10;The random sequence repeats after each reset unless the generator is seeded.' statediag='0' >
+						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
+						<param name='Range' type='f32' description='Weights and bias are set randomly between -Range and +Range. Typical value 0.5' isconst='0' isHidden='0' isinit='0' usrinit='0.5' setinit='' />
+						<local name='Index' type='u8' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<local name='Raw' type='u16' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<local name='Value' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<command class_type='loop' title='Each weight' type='2' forvar='.Index' exp='NumInputs' for1='' for3='' >
+							<flowline >
+								<command class_type='calculation' title='Random weight' >
+									<exp exp='.Raw = random() &amp; 0xFF' />
+									<exp exp='.Value = .Raw' />
+									<exp exp='Weights[.Index] = ((.Value / 127.5) - 1.0) * .Range' />
+								</command>
+							</flowline>
+						</command>
+						<command class_type='calculation' title='Random bias' >
+							<exp exp='.Raw = random() &amp; 0xFF' />
+							<exp exp='.Value = .Raw' />
+							<exp exp='Bias = ((.Value / 127.5) - 1.0) * .Range' />
+						</command>
+						<command class_type='calculation' title='Clear state' >
+							<exp exp='Result = 0.0' />
+							<exp exp='Loss = 0.0' />
+							<exp exp='LastZ = 0.0' />
+							<exp exp='Delta = 0.0' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GetGradient' description='Returns the error gradient dLoss/dZ from the last training step.&#10;This is also the bias gradient; the gradient for weight i is this value multiplied by input i.' statediag='0' >
+						<return name='Return' type='f32' description='Last error gradient' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<command class_type='calculation' title='Return delta' >
+							<exp exp='.Return = Delta' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
 					<flowline name='Prv_ResetResult' description='Private helper: clears the public Result variable to 0.0.' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
 						<command class_type='calculation' title='Clear result' >
@@ -212,8 +503,7 @@ The array must contain at least Number of Inputs elements.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='CalculateSingle' description='Convenience for a single-input neuron: Z = Weight[0] * X + Bias, then activation.
-Uses only input index 0. Ideal when Number of Inputs is 1.' statediag='0' >
+					<flowline name='CalculateSingle' description='Convenience for a single-input neuron: Z = Weight[0] * X + Bias, then activation.&#10;Uses only input index 0. Ideal when Number of Inputs is 1.' statediag='0' >
 						<return name='Return' type='f32' description='Neuron output after activation' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<param name='X' type='f32' description='Single input value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<local name='Z' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
@@ -227,78 +517,34 @@ Uses only input index 0. Ideal when Number of Inputs is 1.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Prv_ApplyActivation' description='Private helper: applies the selected activation function to value Z.
-Also stores the activated value in Result.' statediag='0' >
-						<return name='Return' type='f32' description='Activated output' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<param name='Z' type='f32' description='Pre-activation value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<command class_type='switch' title='Apply activation' exp='ActivationType' >
-							<case >
-								<flowline >
-									<command class_type='comment' title='' comment='Linear: return Z unchanged' />
-									<command class_type='calculation' title='Linear' >
-										<exp exp='Result = .Z' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='1' >
-								<flowline >
-									<command class_type='comment' title='' comment='ReLU: max(0, Z)' />
-									<command class_type='decision' title='Z &gt; 0?' exp='.Z &gt; 0.0' swap='0' >
-										<flowline >
-											<command class_type='calculation' title='Positive' >
-												<exp exp='Result = .Z' />
-											</command>
-										</flowline>
-										<flowline >
-											<command class_type='calculation' title='Clamp to zero' >
-												<exp exp='Result = 0.0' />
-											</command>
-										</flowline>
-									</command>
-								</flowline>
-							</case>
-							<case exp='2' >
-								<flowline >
-									<command class_type='comment' title='' comment='Sigmoid: 1 / (1 + exp(-Z))' />
-									<command class_type='calculation' title='Sigmoid' >
-										<exp exp='Result = 1.0 / (1.0 + exp(0.0 - .Z))' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='3' >
-								<flowline >
-									<command class_type='comment' title='' comment='Tanh: (2 / (1 + exp(-2Z))) - 1' />
-									<command class_type='calculation' title='Tanh' >
-										<exp exp='Result = (2.0 / (1.0 + exp(0.0 - (2.0 * .Z)))) - 1.0' />
-									</command>
-								</flowline>
-							</case>
-							<case exp='4' >
-								<flowline >
-									<command class_type='comment' title='' comment='Leaky ReLU: Z if Z &gt; 0, else LeakSlope * Z' />
-									<command class_type='decision' title='Z &gt; 0?' exp='.Z &gt; 0.0' swap='0' >
-										<flowline >
-											<command class_type='calculation' title='Positive' >
-												<exp exp='Result = .Z' />
-											</command>
-										</flowline>
-										<flowline >
-											<command class_type='calculation' title='Leaky negative' >
-												<exp exp='Result = LeakSlope * .Z' />
-											</command>
-										</flowline>
-									</command>
-								</flowline>
-							</case>
+					<flowline name='TrainSingle' description='One training step for a single-input neuron (weight 0 and bias only).&#10;Runs CalculateSingle, measures the loss against Target, then updates weight 0 and the bias.&#10;Returns the loss measured before the update.' statediag='0' >
+						<return name='Return' type='f32' description='Loss before the update' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='X' type='f32' description='Single input value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='Target' type='f32' description='Expected / target output for these inputs' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='LearningRate' type='f32' description='Step size for each weight update. Typical values 0.01 to 0.5' isconst='0' isHidden='0' isinit='0' usrinit='0.1000000000000000055511151231257827021182' setinit='' />
+						<local name='Output' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='Grad' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<command class_type='call' title='Forward pass' macro='CalculateSingle' >
+							<return exp='.Output' />
+							<argument exp='.X' />
 						</command>
-						<command class_type='calculation' title='Return result' >
-							<exp exp='.Return = Result' />
+						<command class_type='call' title='Measure loss' macro='CalculateLoss' >
+							<return exp='.Return' />
+							<argument exp='Result' />
+							<argument exp='.Target' />
+						</command>
+						<command class_type='call' title='Error gradient' macro='Prv_CalculateDelta' >
+							<return exp='.Grad' />
+							<argument exp='.Target' />
+						</command>
+						<command class_type='calculation' title='Adjust weight 0 and bias' >
+							<exp exp='Weights[0] = Weights[0] - (.LearningRate * Delta * .X)' />
+							<exp exp='Bias = Bias - (.LearningRate * Delta)' />
 						</command>
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Calculate' description='Calculates Z = sum(Weight[i] * Input[i]) + Bias, then applies the selected activation.
-Returns the activated output and also stores it in Result.' statediag='0' >
+					<flowline name='Calculate' description='Calculates Z = sum(Weight[i] * Input[i]) + Bias, then applies the selected activation.&#10;Returns the activated output and also stores it in Result.' statediag='0' >
 						<return name='Return' type='f32' description='Neuron output after activation' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<param name='InputArray' type='f32' description='Array of input values (one per input)' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' >
 							<array size='32' />
@@ -366,6 +612,17 @@ Returns the activated output and also stores it in Result.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
+					<flowline name='CalculateLossFromResult' description='Calculates loss using the last Result as the predicted value and the supplied Target.' statediag='0' >
+						<return name='Return' type='f32' description='Calculated loss value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='Target' type='f32' description='Expected / target value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<command class_type='call' title='Loss from Result' macro='CalculateLoss' >
+							<return exp='.Return' />
+							<argument exp='Result' />
+							<argument exp='.Target' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
 					<flowline name='Ev_Renamed' description='' statediag='0' >
 						<return name='Return' type='u32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<local name='Name' type='T8' description='' isconst='0' isHidden='0' isinit='0' usrinit='&quot;&quot;' setinit='' >
@@ -392,8 +649,7 @@ Returns the activated output and also stores it in Result.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='CalculateStored' description='Same as Calculate, but uses the inputs previously stored with SetInput.
-Useful when filling inputs one at a time.' statediag='0' >
+					<flowline name='CalculateStored' description='Same as Calculate, but uses the inputs previously stored with SetInput.&#10;Useful when filling inputs one at a time.' statediag='0' >
 						<return name='Return' type='f32' description='Neuron output after activation' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<local name='Index' type='u8' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
 						<local name='Z' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
@@ -445,7 +701,31 @@ Useful when filling inputs one at a time.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Prv_GetBias' description='Private helper: returns the current bias offset B.' statediag='0' >
+					<flowline name='TrainStored' description='One training step using the inputs previously stored with SetInput.&#10;Runs the neuron, measures the loss against Target, then moves every weight and the bias a small step&#10;in the direction that reduces the loss. Returns the loss measured before the update.' statediag='0' >
+						<return name='Return' type='f32' description='Loss before the update' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='Target' type='f32' description='Expected / target output for these inputs' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='LearningRate' type='f32' description='Step size for each weight update. Typical values 0.01 to 0.5' isconst='0' isHidden='0' isinit='0' usrinit='0.1000000000000000055511151231257827021182' setinit='' />
+						<local name='Output' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='Grad' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<command class_type='call' title='Forward pass' macro='CalculateStored' >
+							<return exp='.Output' />
+						</command>
+						<command class_type='call' title='Measure loss' macro='CalculateLoss' >
+							<return exp='.Return' />
+							<argument exp='Result' />
+							<argument exp='.Target' />
+						</command>
+						<command class_type='call' title='Error gradient' macro='Prv_CalculateDelta' >
+							<return exp='.Grad' />
+							<argument exp='.Target' />
+						</command>
+						<command class_type='call' title='Adjust weights and bias' macro='Prv_UpdateStored' >
+							<argument exp='.LearningRate' />
+						</command>
+					</flowline>
+				</macro>
+				<macro >
+					<flowline name='GetBias' description='Returns the current bias offset B.' statediag='0' >
 						<return name='Return' type='f32' description='Bias value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<command class_type='calculation' title='Read bias' >
 							<exp exp='.Return = Bias' />
@@ -453,7 +733,7 @@ Useful when filling inputs one at a time.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Prv_GetResult' description='Private helper: returns the last value stored in Result.' statediag='0' >
+					<flowline name='GetResult' description='Returns the last neuron output stored in Result.' statediag='0' >
 						<return name='Return' type='f32' description='Last neuron output' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<command class_type='calculation' title='Return stored result' >
 							<exp exp='.Return = Result' />
@@ -461,80 +741,96 @@ Useful when filling inputs one at a time.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='CalculateLoss' description='Calculates loss between a predicted value and a target value using the Loss Type property.
-MSE = (Predicted - Target)^2.
-MAE = abs(Predicted - Target).
-Binary Cross Entropy = -(Target * log(Predicted) + (1 - Target) * log(1 - Predicted)).
-Stores the value in Loss and returns it.' statediag='0' >
-						<return name='Return' type='f32' description='Calculated loss value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<param name='Predicted' type='f32' description='Predicted / output value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<param name='Target' type='f32' description='Expected / target value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<local name='Pred' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
-						<local name='Diff' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
-						<command class_type='switch' title='Loss type' exp='LossType' >
+					<flowline name='Prv_ApplyActivation' description='Private helper: applies the selected activation function to value Z.&#10;Also stores the activated value in Result.' statediag='0' >
+						<return name='Return' type='f32' description='Activated output' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<param name='Z' type='f32' description='Pre-activation value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<command class_type='calculation' title='Remember Z for training' >
+							<exp exp='LastZ = .Z' />
+						</command>
+						<command class_type='switch' title='Apply activation' exp='ActivationType' >
 							<case >
 								<flowline >
-									<command class_type='comment' title='' comment='MSE: (Predicted - Target)^2' />
-									<command class_type='calculation' title='MSE' >
-										<exp exp='.Diff = .Predicted - .Target' />
-										<exp exp='Loss = .Diff * .Diff' />
+									<command class_type='comment' title='' comment='Linear: return Z unchanged' />
+									<command class_type='calculation' title='Linear' >
+										<exp exp='Result = .Z' />
 									</command>
 								</flowline>
 							</case>
 							<case exp='1' >
 								<flowline >
-									<command class_type='comment' title='' comment='MAE: abs(Predicted - Target)' />
-									<command class_type='calculation' title='MAE' >
-										<exp exp='Loss = fabs(.Predicted - .Target)' />
+									<command class_type='comment' title='' comment='ReLU: max(0, Z)' />
+									<command class_type='decision' title='Z &gt; 0?' exp='.Z &gt; 0.0' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Positive' >
+												<exp exp='Result = .Z' />
+											</command>
+										</flowline>
+										<flowline >
+											<command class_type='calculation' title='Clamp to zero' >
+												<exp exp='Result = 0.0' />
+											</command>
+										</flowline>
 									</command>
 								</flowline>
 							</case>
 							<case exp='2' >
 								<flowline >
-									<command class_type='comment' title='' comment='Binary Cross Entropy (clamp Predicted away from 0 and 1)' />
-									<command class_type='calculation' title='Clamp prediction' >
-										<exp exp='.Pred = .Predicted' />
+									<command class_type='comment' title='' comment='Sigmoid: 1 / (1 + exp(-Z))' />
+									<command class_type='calculation' title='Sigmoid' >
+										<exp exp='Result = 1.0 / (1.0 + exp(0.0 - .Z))' />
 									</command>
-									<command class_type='decision' title='Pred too low?' exp='.Pred &lt; 0.000001' swap='0' >
+								</flowline>
+							</case>
+							<case exp='3' >
+								<flowline >
+									<command class_type='comment' title='' comment='Tanh: (2 / (1 + exp(-2Z))) - 1' />
+									<command class_type='calculation' title='Tanh' >
+										<exp exp='Result = (2.0 / (1.0 + exp(0.0 - (2.0 * .Z)))) - 1.0' />
+									</command>
+								</flowline>
+							</case>
+							<case exp='4' >
+								<flowline >
+									<command class_type='comment' title='' comment='Leaky ReLU: Z if Z &gt; 0, else LeakSlope * Z' />
+									<command class_type='decision' title='Z &gt; 0?' exp='.Z &gt; 0.0' swap='0' >
 										<flowline >
-											<command class_type='calculation' title='Clamp low' >
-												<exp exp='.Pred = 0.000001' />
+											<command class_type='calculation' title='Positive' >
+												<exp exp='Result = .Z' />
 											</command>
 										</flowline>
-										<flowline />
-									</command>
-									<command class_type='decision' title='Pred too high?' exp='.Pred &gt; 0.999999' swap='0' >
 										<flowline >
-											<command class_type='calculation' title='Clamp high' >
-												<exp exp='.Pred = 0.999999' />
+											<command class_type='calculation' title='Leaky negative' >
+												<exp exp='Result = LeakSlope * .Z' />
 											</command>
 										</flowline>
-										<flowline />
 									</command>
-									<command class_type='calculation' title='BCE' >
-										<exp exp='Loss = 0.0 - ((.Target * log(.Pred)) + ((1.0 - .Target) * log(1.0 - .Pred)))' />
+								</flowline>
+							</case>
+							<case exp='5' >
+								<flowline >
+									<command class_type='comment' title='' comment='Step: 1 if Z &gt;= 0, else 0 (perceptron)' />
+									<command class_type='decision' title='Z &gt;= 0?' exp='.Z &gt;= 0.0' swap='0' >
+										<flowline >
+											<command class_type='calculation' title='Fire' >
+												<exp exp='Result = 1.0' />
+											</command>
+										</flowline>
+										<flowline >
+											<command class_type='calculation' title='Off' >
+												<exp exp='Result = 0.0' />
+											</command>
+										</flowline>
 									</command>
 								</flowline>
 							</case>
 						</command>
-						<command class_type='calculation' title='Return loss' >
-							<exp exp='.Return = Loss' />
+						<command class_type='calculation' title='Return result' >
+							<exp exp='.Return = Result' />
 						</command>
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Prv_CalculateLossFromResult' description='Private helper: calculates loss using the last Result as the predicted value and the supplied Target.' statediag='0' >
-						<return name='Return' type='f32' description='Calculated loss value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<param name='Target' type='f32' description='Expected / target value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<command class_type='call' title='Loss from Result' macro='CalculateLoss' >
-							<return exp='.Return' />
-							<argument exp='Result' />
-							<argument exp='.Target' />
-						</command>
-					</flowline>
-				</macro>
-				<macro >
-					<flowline name='Prv_GetLoss' description='Private helper: returns the last value stored in Loss.' statediag='0' >
+					<flowline name='GetLoss' description='Returns the last value stored in Loss.' statediag='0' >
 						<return name='Return' type='f32' description='Last loss value' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
 						<command class_type='calculation' title='Return stored loss' >
 							<exp exp='.Return = Loss' />
@@ -542,7 +838,7 @@ Stores the value in Loss and returns it.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Prv_GetNumInputs' description='Private helper: returns the Number of Inputs property value.' statediag='0' >
+					<flowline name='GetNumInputs' description='Returns the Number of Inputs property value.' statediag='0' >
 						<return name='Return' type='u8' description='Configured number of inputs' isconst='0' isHidden='0' isinit='0' usrinit='0' setinit='' />
 						<command class_type='calculation' title='Read property' >
 							<exp exp='.Return = NumInputs' />
@@ -550,26 +846,41 @@ Stores the value in Loss and returns it.' statediag='0' >
 					</flowline>
 				</macro>
 				<macro >
-					<flowline name='Main' description='Example: single-input neuron Z = 2.0 * X + 0.5 with Linear activation, then MSE loss against target 3.5.' statediag='0' >
+					<flowline name='Main' description='Example: trains a single-input Linear neuron to learn Y = 2X + 0.5 from four examples, then tests X = 1.5 (expect 3.5).' statediag='0' >
 						<return name='Return' type='v0' description='' isconst='0' isHidden='0' isinit='0' usrinit='' setinit='' />
-						<local name='Output' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
-						<local name='Error' type='f32' description='' isconst='0' isHidden='0' isinit='0' usrinit='0.0' setinit='' />
+						<local name='Epoch' type='u8' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<local name='Sample' type='u8' description='' isconst='0' isHidden='0' isinit='1' usrinit='0' setinit='0' />
+						<local name='X' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='Target' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='Error' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<local name='Output' type='f32' description='' isconst='0' isHidden='0' isinit='1' usrinit='0.0' setinit='0.0' />
+						<command class_type='comment' title='' comment='Train a single-input Linear neuron with MSE loss to learn Y = 2X + 0.5 from four examples.' />
 						<command class_type='call' title='Initialise neuron' macro='Initialise' />
-						<command class_type='call' title='Set weight W0 = 2.0' macro='SetWeight' >
-							<argument exp='0' />
-							<argument exp='2.0' />
-						</command>
-						<command class_type='call' title='Set bias B = 0.5' macro='SetBias' >
+						<command class_type='call' title='Random starting weight and bias' macro='RandomiseWeights' >
 							<argument exp='0.5' />
 						</command>
-						<command class_type='call' title='CalculateSingle Z = 2.0 * 1.5 + 0.5' macro='CalculateSingle' >
+						<command class_type='loop' title='200 epochs' type='2' forvar='.Epoch' exp='200' for1='' for3='' >
+							<flowline >
+								<command class_type='loop' title='X = 0 to 3' type='2' forvar='.Sample' exp='4' for1='' for3='' >
+									<flowline >
+										<command class_type='calculation' title='Example and target' >
+											<exp exp='.X = .Sample' />
+											<exp exp='.Target = (2.0 * .X) + 0.5' />
+										</command>
+										<command class_type='call' title='Train one step' macro='TrainSingle' >
+											<return exp='.Error' />
+											<argument exp='.X' />
+											<argument exp='.Target' />
+											<argument exp='0.05' />
+										</command>
+									</flowline>
+								</command>
+							</flowline>
+						</command>
+						<command class_type='comment' title='' comment='Weight 0 should now be close to 2.0 and Bias close to 0.5' />
+						<command class_type='call' title='Test X = 1.5 (expect 3.5)' macro='CalculateSingle' >
 							<return exp='.Output' />
 							<argument exp='1.5' />
-						</command>
-						<command class_type='call' title='MSE loss vs target 3.5' macro='CalculateLoss' >
-							<return exp='.Error' />
-							<argument exp='Result' />
-							<argument exp='3.5' />
 						</command>
 					</flowline>
 				</macro>
@@ -589,16 +900,17 @@ Stores the value in Loss and returns it.' statediag='0' >
 							<exp exp='Bias = 0.0' />
 							<exp exp='Result = 0.0' />
 							<exp exp='Loss = 0.0' />
+							<exp exp='LastZ = 0.0' />
+							<exp exp='Delta = 0.0' />
 						</command>
 					</flowline>
 				</macro>
 			</macros>
-			<component class_type='ref' guid='58be670e-18fb-477e-ab09-61fde14b23ec' vmin='0' vmaj='1' codename='LibraryComponent1' panelId='0' x='67' y='-65.5' z='0' xsz='100.707' ysz='100.893' zsz='100' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='0' layer='2' poslock='1' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' comp2dType='0' >
+			<component class_type='ref' guid='58be670e-18fb-477e-ab09-61fde14b23ec' vmin='0' vmaj='1' codename='LibraryComponent1' panelId='0' x='67' y='-65.5' z='0' xsz='100.707' ysz='100.893' zsz='100' xang='0' yang='0' zang='0' xquat='0' yquat='0' zquat='0' wquat='1' visible='1' scadavisible='1' interactive='1' solid='0' layer='2' poslock='1' ancTop='0' ancBottom='0' ancLeft='0' ancRight='0' ancMinX='0' ancMinY='0' angle2d='0' comp2dType='0' >
 				<resources />
 				<properties />
 				<values >
-					<value target='Text::sText' data='Neuron
-Z=WX+B' />
+					<value target='Text::sText' data='Neuron&#10;Z=WX+B' />
 					<value target='Name' data='' />
 					<value target='Peripheral::sText' data='' />
 					<value target='Text::nVerticalAlignment' data='002' />
@@ -623,10 +935,10 @@ Z=WX+B' />
 	<keymap />
 	<panel2d shadows='0' lighting='2' brightness='0' >
 		<background rgb='7292207' img='' style='0' />
-		<camera xe='0' ye='0' ze='2111.94' xt='0' yt='0' zt='0' xquat='0' yquat='0' zquat='0' wquat='1' />
-		<viewport dx='466' dy='849' zoom='26.6987' fix_topleft='0' />
+		<camera xe='0' ye='0' ze='1821.89' xt='0' yt='0' zt='0' xquat='0' yquat='0' zquat='0' wquat='1' />
+		<viewport dx='402' dy='849' zoom='26.6987' fix_topleft='0' />
 		<page x='1000' y='1000' show='0' rgb='0' />
-		<winpos ID='7005' RectRecentFloat='0,-852,1146,-70' RectRecentDocked='0,0,466,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
+		<winpos ID='7005' RectRecentFloat='0,-852,1146,-70' RectRecentDocked='0,0,402,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
 	</panel2d>
 	<panel3d shadows='0' lighting='2' brightness='0' perspective='1' >
 		<background rgb='8409120' img='' style='0' />
@@ -639,35 +951,42 @@ Z=WX+B' />
 		<camerakey4 xe='-300' ye='-6.66134e-14' ze='6.66134e-14' xt='0' yt='0' zt='0' xquat='-0.5' yquat='0.5' zquat='0.5' wquat='0.5' />
 		<camerakey5 xe='300' ye='-6.66134e-14' ze='6.66134e-14' xt='0' yt='0' zt='0' xquat='-0.5' yquat='-0.5' zquat='-0.5' wquat='0.5' />
 		<camerakey6 xe='-173.205' ye='-173.205' ze='173.205' xt='0' yt='0' zt='0' xquat='-0.424708' yquat='0.17592' zquat='0.339851' wquat='0.820473' />
-		<winpos ID='7004' RectRecentFloat='0,425,654,1002' RectRecentDocked='0,0,462,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
+		<winpos ID='7004' RectRecentFloat='0,425,654,1002' RectRecentDocked='0,0,322,872' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='0' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='0' />
 	</panel3d>
 	<panels2d count='1' >
 		<panel2d_0 id='0' name='2D Panel' type='0' >
-			<winpos ID='1171' RectRecentFloat='0,483,650,933' RectRecentDocked='927,141,1393,1013' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='1' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='1' />
+			<winpos ID='1171' RectRecentFloat='0,483,650,933' RectRecentDocked='960,141,1486,1013' RecentFrameAlignment='16384' RecentRowIndex='0' IsFloating='1' MRUWidth='32767' PinState='0' IsMaximized='0' IsVisible='1' />
 			<background fill='72057594037927935' showgrid='1' gridstyle='1' gridsize='10' gridbrush='71776119075691740' snaptogrid='1' fitcomp='0' disp_x='300' disp_y='400' scale='100' disp_col='16777215' />
 		</panel2d_0>
 	</panels2d>
 	<layout >
-		<view type='0' name='Main' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Initialise' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='SetWeights' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='SetWeight' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_GetWeight' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='SetBias' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_GetBias' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='SetInput' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_ApplyActivation' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Calculate' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='CalculateSingle' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='CalculateStored' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_GetResult' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='CalculateLoss' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_CalculateLossFromResult' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_GetLoss' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_ResetResult' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Prv_GetNumInputs' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_Property' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
-		<view type='0' name='Ev_GetVarSize' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAYAAAAnwMAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Main' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Initialise' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='SetWeights' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='SetWeight' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GetWeight' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='SetBias' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GetBias' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='SetInput' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_ApplyActivation' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Calculate' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='CalculateSingle' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='CalculateStored' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GetResult' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='CalculateLoss' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='CalculateLossFromResult' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GetLoss' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_ResetResult' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GetNumInputs' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_Property' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Ev_GetVarSize' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Train' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='TrainStored' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='TrainSingle' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='RandomiseWeights' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='GetGradient' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_CalculateDelta' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
+		<view type='0' name='Prv_UpdateStored' mode='0' placement='LAAAAAAAAAABAAAA---------------------wUAAAAbAAAAGAQAAGMDAAA' zoom='100' scrollx='0' scrolly='0' flags='0' />
 	</layout>
 </document>
 </root>
